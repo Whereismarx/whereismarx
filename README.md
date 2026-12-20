@@ -28,3 +28,10 @@ npm run dev
 - 页面：`src/pages/`（首页 `index.astro`、文章 `essays/[slug].astro`、关于 `about.astro`）
 - 后台字段：`keystatic.config.tsx`
 - 旧网站备份：`_old-site/`
+
+## 一次性设置：让线上后台能用 GitHub 登录
+
+1. 在这个文件夹里运行 `npm install`，再运行 `npm run setup-github`。
+2. 浏览器打开 http://localhost:4321/keystatic → 用 GitHub 登录 → 按提示 **Create GitHub App**（Deployed URL 填 `https://whereismarx.com`），然后把 App 安装到 `Whereismarx/whereismarx` 仓库。
+3. 完成后文件夹里会多出 `.env`（里面是密钥，不要发给任何人，也不会被提交）。把其中四项 `KEYSTATIC_GITHUB_CLIENT_ID`、`KEYSTATIC_GITHUB_CLIENT_SECRET`、`KEYSTATIC_SECRET`、`PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` 逐个添加到 Vercel → 项目 → Settings → Environment Variables，然后 Redeploy。
+4. 如果登录时 GitHub 提示 redirect_uri 不匹配：GitHub App 设置里添加回调地址 `https://whereismarx.com/api/keystatic/github/oauth/callback`。
