@@ -1,3 +1,246 @@
 ---
-return Astro.redirect('/zh');
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Header from '../components/Header.astro';
+import { getEssays, getAbout, strongLinks, LENSES, LZ, weight, ym } from '../lib/content';
+
+const list = await getEssays();
+const about = await getAbout();
+const strong = strongLinks(list);
+const idx = new Map(list.map((a, i) => [a.slug, i]));
+const data = list.map((a) => ({
+  s: a.slug,
+  t: a.title,
+  zt: a.zhTitle || a.title,
+  q: a.question || a.title,
+  zq: a.zhQuestion || a.question || a.zhTitle || a.title,
+  m: [a.main],
+  a: a.secondary,
+  ym: ym(a.date),
+  no: a.no,
+  fic: a.fiction,
+  plan: a.status === 'forthcoming',
+  draft: a.status === 'draft',
+  rel: [...strong.get(a.slug)!].map(([s, t]) => [idx.get(s), t]),
+}));
+const readable = list.filter((a) => a.status !== 'forthcoming');
+const published = list.filter((a) => a.status === 'published').length;
+const forth = list.filter((a) => a.status === 'forthcoming').length;
+const first = readable[0];
+const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}</span><span class="zh">${zh}</span></span>`;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 ---
+<Base title="Whereismarx" titleZh="Whereismarx · 观测档案" bodyClass="home">
+<Scene id="scene" birds="320-780" />
+<Header current="home" />
+
+<section id="card" aria-live="polite"><div class="in">
+  <div id="cm" class="lab"><span class="bi"><span class="en" id="cmE"></span><span class="zh" id="cmZ"></span></span></div>
+  <a href={first ? '/essays/' + first.slug : '/about'} id="clink"><span id="cq" class="bi b"><span class="en" id="cqE">{first ? first.question || first.title : about.question}</span><span class="zh" id="cqZ">{first ? first.zhQuestion || first.question : about.questionZh}</span></span><span id="ct"><span class="bi"><span class="en" id="ctE">{first ? first.title : 'About'}</span><span class="zh" id="ctZ">{first ? first.zhTitle || first.title : '关于'}</span></span><span class="ar" aria-hidden="true">→</span></span></a>
+  <div id="cr" class="readout" aria-label="Lenses used"></div>
+</div></section>
+
+<aside id="panel">
+  <div id="tabs" class="bi b" role="tablist" aria-label="Lenses">
+    {(['en', 'zh'] as const).map((lg) => (
+      <div class={'trow ' + lg}>
+        {[null, ...LENSES].map((n) => (
+          <button type="button" data-l={n || ''} class={n ? '' : 'on'}>{lg === 'en' ? n || 'All' : n ? LZ[n] : '全部'}</button>
+        ))}
+      </div>
+    ))}
+  </div>
+  <div class="hd lab"><span set:html={bi('No.', '编号')} /><span set:html={bi('Title', '标题')} /><span class="ln" set:html={bi('Lens', '视角')} /><span set:html={bi('Year', '年份')} /></div>
+  <div id="rows">
+    {list.length === 0 && <p class="empty lab" set:html={bi('The archive is being catalogued.', '档案正在编目中。')} />}
+    {list.map((a, i) => (
+      <a class={'row' + (a.status === 'forthcoming' ? ' plan' : '')} href={a.status === 'forthcoming' ? undefined : '/essays/' + a.slug} data-i={i} role="link" tabindex="0">
+        <span class={'no lab' + (a.status === 'draft' ? ' draftmark' : '')}>{a.status === 'draft' ? 'draft' : a.no}</span>
+        <span class="ti"><span class="tt bi"><span class="en">{a.title + (a.fiction ? ' †' : '')}</span><span class="zh">{(a.zhTitle || a.title) + (a.fiction ? ' †' : '')}</span></span><span class="rt lab bi"><span class="en"></span><span class="zh"></span></span></span>
+        <span class="ln lab bi" title={a.main}><span class="en">{a.main.slice(0, 3).toLowerCase()}</span><span class="zh">{LZ[a.main][0]}</span></span>
+        <span class="yr lab">{a.date ? a.date.slice(0, 4) : '—'}</span>
+      </a>
+    ))}
+  </div>
+</aside>
+<div class="foot l lab"><span class="bi"><span class="en" id="stE"></span><span class="zh" id="stZ"></span></span></div>
+<div class="foot r lab"><a href="/rss.xml">RSS</a><button type="button" id="motionB" data-motion set:html={bi('Motion <i data-motion-en>on</i>', '动效 <i data-motion-zh>开</i>')} /></div>
+
+<script type="application/json" id="wim-data" set:html={JSON.stringify({ list: data, counts: [published, forth] }).replace(/</g, '\\u003c')} />
+
+<style is:global>
+body.home{height:100vh;overflow:hidden;background:var(--s2)}
+body.home #scene{position:fixed;inset:0;z-index:0}
+body.home .site-head{position:fixed;pointer-events:none}
+body.home .site-head>*{pointer-events:auto}
+:root{--pw:clamp(380px,38vw,540px)}
+#card{position:fixed;left:var(--m);bottom:30vh;width:calc(100vw - var(--pw) - var(--m) * 3);z-index:3}
+#card .in{transition:opacity 1.1s ease,transform 1.4s cubic-bezier(.2,.7,.2,1),filter 1.1s ease}
+#card.swap .in{opacity:0;transform:translateY(6px);filter:blur(3px)}
+#cm{color:var(--ink);opacity:.7;margin-bottom:16px}
+#clink{display:block;color:inherit;text-decoration:none}
+#cq{display:grid;font-weight:400;letter-spacing:-.01em;line-height:1.06;font-size:var(--fs,72px);max-width:15em;text-wrap:balance;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+#cq .zh{line-height:1.3;letter-spacing:.02em;font-weight:300}
+#ct{display:flex;align-items:baseline;margin-top:22px;font-size:17px;color:var(--dim);transition:color .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
+#ct::before{content:"\2014\2002"}
+#ct .ar{display:inline-block;opacity:0;transform:translateX(-10px);margin-left:.5em;transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
+#clink:hover #cq,#clink:focus-visible #cq{transform:translateX(10px)}
+#clink:hover #ct,#clink:focus-visible #ct{color:var(--ink);transform:translateX(10px)}
+#clink:hover .ar,#clink:focus-visible .ar{opacity:1;transform:none}
+#cr{margin-top:18px}
+#cr em{font-size:10px}
+#panel{position:fixed;top:0;right:0;bottom:0;width:var(--pw);padding:98px var(--m) 46px 30px;background:var(--panel);border-left:1px solid var(--line);z-index:4;display:flex;flex-direction:column;font-size:17px;line-height:1.5}
+#tabs{font-size:15px;margin-bottom:18px;white-space:nowrap}
+#tabs .trow{display:flex;flex-wrap:wrap;gap:6px 18px}
+#tabs button{color:var(--dim);transition:color .3s;padding:4px 0;flex:none;border-bottom:1px solid transparent}
+#tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.hd,.row{display:grid;grid-template-columns:34px minmax(0,1fr) 34px 38px;gap:12px;align-items:baseline}
+.hd{color:var(--dim);padding-bottom:8px;border-bottom:1px solid var(--line)}
+#rows{overflow-y:auto;flex:1;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 48px),transparent);mask-image:linear-gradient(#000 calc(100% - 48px),transparent);padding-bottom:40px}
+#rows::-webkit-scrollbar{display:none}
+.row{width:100%;padding:8px 0;border-bottom:1px solid var(--line);transition:opacity .5s,background .3s;text-decoration:none;cursor:pointer}
+.row .no,.row .ln,.row .yr{color:var(--dim)}
+.row .no.draftmark{color:#c9905a;font-size:12px}
+.row .ln{white-space:nowrap}
+.row .rt{color:var(--dim);margin-left:10px;white-space:nowrap}
+.row .ti{line-height:1.3}
+.row.plan{cursor:default}
+.row.plan .ti{color:var(--dim)}
+.row:hover,.row.cur{background:var(--line)}
+.lensed .row{opacity:.28}
+.lensed .row.match{opacity:1}
+.rowsHov .row{opacity:.45}
+.rowsHov .row.cur,.rowsHov .row.rel{opacity:1}
+.empty{color:var(--dim);padding:14px 0}
+.foot{position:fixed;bottom:16px;z-index:6}
+.foot.l{left:var(--m);color:rgba(230,236,240,.75)}
+.foot.r{right:var(--m);display:flex;gap:18px;color:var(--dim)}
+.foot.r a{text-decoration:none}
+.foot button,.foot a{color:var(--dim);transition:color .3s}
+.foot button:hover,.foot a:hover{color:var(--ink)}
+@media(max-width:900px){
+  body.home{height:auto;overflow-x:hidden;overflow-y:auto}
+  body.home .site-head{position:absolute}
+  #card{position:relative;left:0;bottom:auto;width:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:120px var(--m) 140px}
+  #panel{position:relative;width:auto;padding:28px var(--m) 70px;border-left:0;border-top:1px solid var(--line)}
+  #rows{overflow:visible;-webkit-mask-image:none;mask-image:none;padding-bottom:0}
+  .hd,.row{grid-template-columns:34px minmax(0,1fr) 40px}
+  .ln{display:none}
+  #tabs{overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--m) * -1);padding-right:var(--m)}
+  #tabs::-webkit-scrollbar{display:none}
+  #tabs .trow{flex-wrap:nowrap}
+  .foot.l{display:none}
+  .foot.r{position:absolute;bottom:auto;margin-top:-50px}
+}
+</style>
+
+<script>
+import { initCommon, state, $, root, toast, tx } from '../scripts/common';
+type Row = { s: string; t: string; zt: string; q: string; zq: string; m: string[]; a: string[]; ym: string; no: string; fic: boolean; plan: boolean; draft: boolean; rel: [number, string][] };
+const L = ['Desire', 'Norm', 'Value', 'Impermanence', 'Sign', 'Form'];
+const LZ: Record<string, string> = { Desire: '欲望', Norm: '规则', Value: '价值', Impermanence: '无常', Sign: '符号', Form: '形式' };
+const REL: Record<string, string> = { extends: '延伸', contrasts: '对照', context: '背景', responds: '回应' };
+const { list: A, counts } = JSON.parse($('wim-data').textContent || '{}') as { list: Row[]; counts: [number, number] };
+
+initCommon();
+
+const rowsEl = [...document.querySelectorAll<HTMLElement>('#rows .row')];
+const rel = A.map(() => new Map<number, string>());
+A.forEach((a, i) => a.rel.forEach(([j, t]) => { if (j !== undefined) rel[i].set(j, t); }));
+const wt = (a: Row, l: string) => (a.m.includes(l) ? 2 : a.a.includes(l) ? 1 : 0);
+const canHover = matchMedia('(hover:hover) and (min-width:901px)');
+let lens: string | null = null;
+
+function status() {
+  const [r, f] = counts;
+  $('stE').textContent = r + ' entries · ' + f + ' forthcoming · lens: ' + (lens ? lens.toLowerCase() : 'all') + ' · † fiction';
+  $('stZ').textContent = r + ' 篇 · ' + f + ' 篇待写 · 视角：' + (lens ? LZ[lens] : '全部') + ' · † 虚构 · 中文版由 AI 翻译';
+}
+function setLens(n: string | null) {
+  lens = n;
+  document.querySelectorAll<HTMLElement>('#tabs button').forEach((b) => b.classList.toggle('on', (n || '') === b.dataset.l));
+  $('panel').classList.toggle('lensed', !!n);
+  rowsEl.forEach((el, i) => el.classList.toggle('match', !!n && wt(A[i], n) > 0));
+  status();
+}
+document.querySelectorAll<HTMLElement>('#tabs button').forEach((b) => (b.onclick = () => setLens(b.dataset.l || null)));
+
+const readable = A.map((_, i) => i).filter((i) => !A[i].plan);
+let feat = readable.length ? readable[Math.floor(Math.random() * readable.length)] : -1;
+let shown: number | null = null, swapT: number | undefined, hoverCard = false, hoverRow = false;
+
+function fsize(t: string) {
+  const mob = innerWidth <= 900, w = mob ? innerWidth - 40 : innerWidth - Math.min(540, Math.max(380, innerWidth * 0.38)) - 120;
+  const n = [...t].reduce((s, c) => s + (/[\u3000-\u9fff\uff00-\uffef]/.test(c) ? 2.4 : 1), 0);
+  const base = n < 24 ? 96 : n < 40 ? 82 : n < 56 ? 70 : 62;
+  return Math.round(Math.max(34, Math.min(mob ? base * 0.62 : base, w / (n < 24 ? 7 : 9))));
+}
+const fsz = (en: string, zh: string) => Math.min(fsize(en), fsize(zh)) + 'px';
+
+function fill(i: number) {
+  const a = A[i], ls = a.m.concat(a.a);
+  $('cmE').textContent = (a.draft ? 'draft' : 'No.' + a.no) + ' — ' + ls.map((l) => l.toLowerCase()).join(' · ') + ' — ' + (a.plan ? 'forthcoming' : a.ym);
+  $('cmZ').textContent = (a.draft ? '草稿' : 'No.' + a.no) + ' — ' + ls.map((l) => LZ[l]).join(' · ') + ' — ' + (a.plan ? '待写' : a.ym);
+  $('cqE').textContent = a.q;
+  $('cqZ').textContent = a.zq;
+  $('ctE').textContent = a.t + (a.plan ? ' (forthcoming)' : '');
+  $('ctZ').textContent = a.zt + (a.plan ? '（待写）' : '');
+  ($('clink') as HTMLAnchorElement).href = a.plan ? '#' : '/essays/' + a.s;
+  $('cr').innerHTML = L.map((l) => { const w = wt(a, l); return '<div><u class="' + (w === 2 ? 'm' : w === 1 ? 'a' : '') + '"></u><em class="lab bi"><span class="en">' + l.slice(0, 3).toLowerCase() + '</span><span class="zh">' + LZ[l][0] + '</span></em></div>'; }).join('');
+  root.style.setProperty('--fs', fsz(a.q, a.zq));
+  shown = i;
+  $('card').classList.remove('swap');
+}
+function card(i: number, instant?: boolean) {
+  if (i === shown || i < 0) return;
+  clearTimeout(swapT);
+  if (instant) return fill(i);
+  $('card').classList.add('swap');
+  swapT = window.setTimeout(() => fill(i), 900);
+}
+function show(i: number) {
+  rowsEl.forEach((el, j) => {
+    const r = i >= 0 ? rel[i].get(j) || '' : '';
+    el.classList.toggle('cur', j === i);
+    el.classList.toggle('rel', !!r);
+    el.querySelector('.rt .en')!.textContent = r ? '↳ ' + r : '';
+    el.querySelector('.rt .zh')!.textContent = r ? '↳ ' + REL[r] : '';
+  });
+  $('panel').classList.toggle('rowsHov', i >= 0);
+  hoverRow = i >= 0;
+  card(i < 0 ? feat : i);
+}
+rowsEl.forEach((el, i) => {
+  el.onmouseenter = () => { if (canHover.matches) show(i); };
+  el.onmouseleave = () => { if (canHover.matches) show(-1); };
+  if (A[i].plan) el.onclick = () => toast(tx('Forthcoming — not yet written', '待写 —— 尚未完成'));
+  el.onkeydown = (e) => { if (e.key === 'Enter' && !A[i].plan) location.href = '/essays/' + A[i].s; };
+});
+$('clink').onclick = (e) => { if (shown !== null && A[shown]?.plan) { e.preventDefault(); toast(tx('Forthcoming — not yet written', '待写 —— 尚未完成')); } };
+$('clink').onmouseenter = () => (hoverCard = true);
+$('clink').onmouseleave = () => (hoverCard = false);
+
+let rot: number | undefined;
+function next() {
+  clearTimeout(rot);
+  if (readable.length < 2) return;
+  rot = window.setTimeout(() => {
+    if (!hoverCard && !hoverRow) {
+      let n = feat;
+      while (n === feat) n = readable[Math.floor(Math.random() * readable.length)];
+      feat = n;
+      card(feat);
+    }
+    next();
+  }, Math.min(5000, 3000 + (state.lang === 'zh' ? A[feat].zq : A[feat].q).length * 30) + 2000);
+}
+
+setLens(null);
+if (feat >= 0) card(feat, true);
+else $('cr').innerHTML = L.map((l) => '<div><u></u><em class="lab bi"><span class="en">' + l.slice(0, 3).toLowerCase() + '</span><span class="zh">' + LZ[l][0] + '</span></em></div>').join('');
+if (feat < 0) root.style.setProperty('--fs', fsz($('cqE').textContent || '', $('cqZ').textContent || ''));
+next();
+let rz: number | undefined;
+addEventListener('resize', () => { clearTimeout(rz); rz = window.setTimeout(() => { if (shown !== null) root.style.setProperty('--fs', fsz(A[shown].q, A[shown].zq)); }, 150); });
+</script>
+</Base>

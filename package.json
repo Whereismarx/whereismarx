@@ -1,17 +1,29 @@
 {
-  "name": "my-clean-site",
+  "name": "whereismarx",
   "type": "module",
-  "version": "0.0.1",
+  "version": "1.0.0",
+  "private": true,
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
+    "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "^6.1.5"
+    "@astrojs/markdoc": "^2.1.7",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/vercel": "^12.0.2",
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/noto-serif-sc": "^5.3.2",
+    "@keystatic/astro": "^6.0.0",
+    "@keystatic/core": "^0.6.10",
+    "@markdoc/markdoc": "^0.7.0",
+    "astro": "^7.5.2",
+    "katex": "^0.19.1",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

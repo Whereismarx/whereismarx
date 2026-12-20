@@ -1,0 +1,43 @@
+---
+import '@fontsource-variable/cormorant-garamond/wght.css';
+import '@fontsource-variable/noto-serif-sc/wght.css';
+import '../styles/global.css';
+
+interface Props { title: string; titleZh?: string; description?: string; image?: string; bodyClass?: string }
+const { title, titleZh = title, description = 'Whereismarx — an observatory archive of essays read through six lenses: desire, norm, value, impermanence, sign and form.', image, bodyClass } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en={title} data-title-zh={titleZh}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Whereismarx">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+{image && <meta property="og:image" content={new URL(image, Astro.site)}>}
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="Whereismarx" href="/rss.xml">
+<script is:inline>
+/* Before the first paint: restore this visit's language, day/night and motion choices. */
+(function(){
+  var g=function(k){try{return sessionStorage.getItem(k)}catch(e){return null}};
+  var r=document.documentElement,l=g('wim-lang')||'en',t=g('wim-theme')||'night';
+  r.dataset.lang=l;
+  if(l==='zh'){document.title=r.dataset.titleZh}
+  if(t==='day'){var d={s1:'#c9d2d8',s2:'#e9ecec',r1:'#b4bec5',r2:'#96a3ad',r3:'#6f7d88',r4:'#46525d',mist:'rgba(240,243,244,.75)',ink:'#1b232a',dim:'#56636d',paper:'#eceeee',panel:'rgba(236,239,240,.62)',line:'rgba(27,35,42,.12)',lampo:'0'};for(var k in d)r.style.setProperty('--'+k,d[k])}
+  if(g('wim-motion')==='off')r.classList.add('still');
+})();
+</script>
+</head>
+<body class={bodyClass}>
+<slot />
+<div id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,339 @@
+---
+import 'katex/dist/katex.min.css';
+import Base from '../../layouts/Base.astro';
+import Scene from '../../components/Scene.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { getEssays, relatedFor, LENSES, LZ, REL_ZH, weight, ym, ymd, type Essay } from '../../lib/content';
+import type { Rendered } from '../../lib/render';
+
+export async function getStaticPaths() {
+  const list = await getEssays();
+  return list.filter((a) => a.status !== 'forthcoming').map((a) => ({ params: { slug: a.slug }, props: { slug: a.slug } }));
+}
+const list = await getEssays();
+const a = list.find((x) => x.slug === Astro.props.slug) as Essay;
+const url = new URL('/essays/' + a.slug, Astro.site).href;
+const zhTitle = a.zhTitle || a.title;
+const zhQ = a.zhQuestion || a.question;
+const both = !!(a.en && a.zh);
+const only: Rendered | null = a.en || a.zh; // single-language body
+const onlyLang = a.en ? 'en' : 'zh';
+const minutes = a.en ? Math.max(1, Math.round(a.en.words / 230)) : a.zh ? Math.max(1, Math.round(a.zh.chars / 400)) : 0;
+const lensEn = [a.main, ...a.secondary].map((l) => l.toLowerCase()).join(' · ');
+const lensZh = [a.main, ...a.secondary].map((l) => LZ[l]).join(' · ');
+const rel = relatedFor(a, list);
+const notes = both ? [...a.en!.notes.map((n) => ({ ...n, c: 'en' })), ...a.zh!.notes.map((n) => ({ ...n, c: 'zh' }))] : (only?.notes || []).map((n) => ({ ...n, c: '' }));
+const zhNote = a.zh ? '中文版由 AI 翻译，以英文原文为准' : '本文暂无中文版，以下为英文原文';
+const enNote = a.en ? '' : 'This entry is currently available in Chinese only.';
+const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}</span><span class="zh">${zh}</span></span>`;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const refs = (r: Rendered, p: string, zh: boolean) =>
+  r.refs.length
+    ? `<section class="refs"><span class="lab">${zh ? '参考文献' : 'References'}</span><ol>${r.refs.map((s, i) => `<li id="${p}r${i + 1}">${esc(s)}</li>`).join('')}</ol></section>`
+    : '';
+const toc = (r: Rendered) => r.heads.map((h) => `<a href="#${h.id}">${esc(h.num + ' ' + h.text)}</a>`).join('');
+const desc = a.question || a.zhQuestion || a.title;
+---
+<Base title={a.title + ' — Whereismarx'} titleZh={zhTitle + ' — Whereismarx'} description={desc}>
+<section class="hero">
+  <Scene id="scene" />
+  <Header current="essay" />
+  <div class="head"><div class="wrap">
+    <div class="kicker lab">
+      <span class={a.status === 'draft' ? 'draftmark' : ''}>{a.status === 'draft' ? 'DRAFT — not public' : 'No.' + a.no}</span>
+      {a.date && <span>{ym(a.date)}</span>}
+      {minutes > 0 && <span set:html={bi((a.en ? a.en.words.toLocaleString('en-US') + ' words · ' : '') + minutes + ' min', '约 ' + minutes + ' 分钟')} />}
+      <span set:html={bi(lensEn, lensZh)} />
+      {a.fiction && <span set:html={bi('† fiction', '† 虚构')} />}
+    </div>
+    <h1><span class="bi"><span class="en">{a.title}</span><span class="zh">{zhTitle}</span></span></h1>
+    {(a.question || zhQ) && <p class="q"><span class="bi"><span class="en">{a.question}</span><span class="zh">{zhQ}</span></span></p>}
+    <div class="mt lab">
+      <div class="readout" aria-label="Lenses used">
+        {LENSES.map((l) => { const w = weight(a, l); return <div><u class={w === 2 ? 'm' : w === 1 ? 'a' : ''}></u><em class="bi"><span class="en">{l.slice(0, 3).toLowerCase()}</span><span class="zh">{LZ[l][0]}</span></em></div>; })}
+      </div>
+      <span set:html={bi((a.revised ? 'Revised ' + ymd(a.revised) : '') + (enNote ? (a.revised ? ' · ' : '') + enNote : ''), (a.revised ? '修订于 ' + ymd(a.revised) + ' · ' : '') + zhNote)} />
+    </div>
+  </div></div>
+</section>
+
+<main id="page">
+  <nav id="toc" aria-label="Sections">
+    {(both ? a.en!.heads.length || a.zh!.heads.length : only?.heads.length) ? <span class="lab" set:html={bi('Contents', '目录')} /> : null}
+    {both ? <div class="bi b"><div class="en tocl" set:html={toc(a.en!)} /><div class="zh tocl" set:html={toc(a.zh!)} /></div> : only && <div class="tocl" set:html={toc(only)} />}
+    <div class="share"><span class="lab" set:html={bi('Share', '分享')} />
+      <button type="button" data-sh="x">X</button>
+      <button type="button" data-sh="in">LinkedIn</button>
+      <button type="button" data-sh="wx" set:html={bi('WeChat', '微信')} />
+      <button type="button" data-sh="copy" set:html={bi('Copy link', '复制链接')} />
+    </div>
+  </nav>
+
+  <article id="text">
+    {both ? (
+      <div class="bi b body">
+        <div class="en" set:html={a.en!.html + refs(a.en!, '', false)} />
+        <div class="zh" set:html={a.zh!.html + refs(a.zh!, 'z', true)} />
+      </div>
+    ) : only ? (
+      <>
+        <p class="langnote lab" set:html={onlyLang === 'en' ? bi('', '本文暂无中文版，以下为英文原文。') : bi('This entry is currently available in Chinese only.', '')} />
+        <div class={'body' + (onlyLang === 'zh' ? ' zhonly' : '')} set:html={only.html + refs(only, onlyLang === 'zh' ? 'z' : '', onlyLang === 'zh')} />
+      </>
+    ) : (
+      <p class="langnote" set:html={bi('This entry has no text yet.', '这篇文章还没有正文。')} />
+    )}
+
+    <div id="share2" class="lab"><span set:html={bi('Share', '分享')} /><button type="button" data-sh="x">X</button><button type="button" data-sh="in">LinkedIn</button><button type="button" data-sh="wx" set:html={bi('WeChat', '微信')} /><button type="button" data-sh="copy" set:html={bi('Copy link', '复制链接')} /></div>
+
+    {rel.length > 0 && (
+      <section id="related"><span class="lab" set:html={bi('Continue through the archive', '沿着档案继续读')} />
+        {rel.map(({ e, type }) => (
+          <a href={e.status === 'forthcoming' ? undefined : '/essays/' + e.slug} class={e.status === 'forthcoming' ? 'plan' : ''} data-plan={e.status === 'forthcoming' ? '1' : undefined}>
+            <span class="lab" set:html={bi('↳ ' + (type === 'shares' ? 'shares a lens' : type), '↳ ' + REL_ZH[type])} />
+            <span set:html={bi(esc(e.title + (e.status === 'forthcoming' ? ' (forthcoming)' : '')), esc((e.zhTitle || e.title) + (e.status === 'forthcoming' ? '（待写）' : '')))} />
+          </a>
+        ))}
+      </section>
+    )}
+  </article>
+
+  <aside id="margin" aria-label="Notes">
+    {notes.map((n) => (
+      <div class={'mn ' + n.c} data-for={n.id}><span class="lab">{n.c === 'zh' || (!n.c && onlyLang === 'zh') ? '批注' : 'Note'}</span>{n.text}</div>
+    ))}
+  </aside>
+</main>
+<Footer />
+
+<div id="qbar" role="toolbar" aria-label="Selection"><button type="button" id="qCard"></button><button type="button" id="qX"></button></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="box"><div id="mbody"></div><div class="row lab"><span id="mnote"></span><button type="button" id="mclose"></button></div></div></div>
+<script type="application/json" id="wim-essay" set:html={JSON.stringify({ url, t: a.title, zt: zhTitle, no: a.no }).replace(/</g, '\\u003c')} />
+
+<style is:global>
+html{scroll-behavior:smooth;scroll-padding-top:40px}
+body{overflow-x:clip}
+.hero .mt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 26px;margin-top:22px;color:var(--dim)}
+.hero .readout em{font-size:12px}
+#page{display:grid;grid-template-columns:200px minmax(0,640px) 280px;gap:0 56px;justify-content:center;padding:20px var(--m) 100px}
+#toc{position:sticky;top:40px;align-self:start;font-size:17px;padding-top:6px}
+#toc>.lab{color:var(--dim);display:block;margin-bottom:12px}
+#toc .tocl a{display:block;text-decoration:none;color:var(--dim);padding:5px 0;line-height:1.3;transition:color .4s,transform .5s}
+#toc .tocl a.on{color:var(--ink);transform:translateX(6px)}
+.share{margin-top:34px;display:flex;flex-direction:column;gap:6px}
+.share>.lab{color:var(--dim)}
+.share button{color:var(--dim);font-size:17px;transition:color .3s}
+.share button:hover{color:var(--ink)}
+#text .body p{margin:0 0 22px;hyphens:auto}
+#text .body .zh p,#text .body.zhonly p{font-weight:400;font-size:19px;line-height:1.95;letter-spacing:.02em}
+#text h2{font-weight:500;font-size:30px;line-height:1.2;margin:56px 0 18px;letter-spacing:-.005em}
+#text .body>div>h2:first-child,#text .body>h2:first-child{margin-top:20px}
+#text .zh h2{font-weight:400;font-size:26px;letter-spacing:.03em}
+#text h2 .n{color:var(--dim);margin-right:14px;font-weight:400}
+#text h3{font-weight:500;font-size:23px;margin:36px 0 12px}
+#text blockquote{margin:28px 0;padding-left:22px;border-left:2px solid var(--line);color:var(--dim)}
+#text ul,#text ol{padding-left:1.2em;margin:0 0 22px}
+#text hr{border:0;border-top:1px solid var(--line);margin:44px 0}
+#text table{border-collapse:collapse;width:100%;margin:28px 0;font-size:17px}
+#text th,#text td{border-bottom:1px solid var(--line);padding:6px 10px 6px 0;text-align:left}
+#text .body a:not(.ref){text-decoration-color:var(--line);text-underline-offset:3px}
+#text code{font-size:.85em}
+.ref{font-size:.62em;vertical-align:super;line-height:0;color:var(--dim);text-decoration:none;padding:0 1px}
+.ref:hover{color:var(--ink)}
+.na{background:linear-gradient(transparent 62%,var(--line) 62%)}
+.na.hot{background:linear-gradient(transparent 62%,rgba(150,160,170,.38) 62%)}
+.eq{margin:30px 0;overflow-x:auto;overflow-y:hidden;font-size:21px}
+.im .katex{font-size:1em}
+#margin{position:relative;font-size:17px;line-height:1.45}
+.mn{position:absolute;left:0;right:0;color:var(--dim);transition:opacity .5s ease .18s,visibility 0s,top .4s,color .4s}
+.mn.zh{font-size:15px;line-height:1.75}
+.mn .lab{display:block;margin-bottom:3px;font-size:13px}
+.mn.hot{color:var(--ink)}
+#text figure{margin:34px 0}
+#text figure img{display:block;width:100%;height:auto}
+#text figcaption{font-size:16.5px;line-height:1.4;color:var(--dim);margin-top:10px}
+#text .zh figcaption{font-size:14px;line-height:1.7}
+#text figcaption .lab{color:var(--ink);margin-right:8px}
+#text figure.zoom{cursor:zoom-in}
+#text figure.side{float:right;width:44%;margin:8px 0 14px 30px}
+.refs{clear:both;margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:17px;line-height:1.45}
+.refs ol{padding-left:22px;margin:12px 0 0}
+.refs li{margin-bottom:8px;color:var(--dim)}
+.refs li:target{color:var(--ink)}
+.refs>.lab,#related>.lab{color:var(--dim)}
+.langnote{color:var(--dim);margin:0 0 18px}
+#related{clear:both;margin-top:56px}
+#related a{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+#related a:hover{transform:translateX(8px)}
+#related a>span:first-child{color:var(--dim)}
+#related a.plan{color:var(--dim);cursor:default}
+#share2{display:none;gap:22px;margin-top:40px;color:var(--dim);clear:both}
+#share2 button{color:var(--ink)}
+.mobnote{display:none}
+@media(max-width:1180px){#page{grid-template-columns:minmax(0,640px) 260px;gap:0 44px}#toc{display:none}#share2{display:flex}}
+@media(max-width:860px){#page{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto}#margin{display:none}#text figure.side{float:none;width:100%;margin:28px 0}.mobnote{display:block;font-size:17px;line-height:1.45;color:var(--dim);border-left:2px solid var(--line);padding-left:14px;margin:-6px 0 24px}.zh .mobnote{font-size:15px;line-height:1.75}.mobnote .lab{display:block;font-size:13px}}
+#qbar{position:absolute;z-index:8;display:none;gap:4px;background:var(--ink);color:var(--paper);padding:6px 8px;font-size:15px;transform:translate(-50%,-100%);margin-top:-10px}
+#qbar button{color:var(--paper);padding:4px 8px;opacity:.85}
+#qbar button:hover{opacity:1}
+#modal{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(8,12,18,.72);padding:24px}
+#modal.show{display:flex}
+#modal .box{max-width:min(1000px,96vw);max-height:92vh;overflow:auto;background:var(--paper);padding:22px}
+#modal .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;gap:16px;color:var(--dim)}
+#modal .row button{color:var(--ink)}
+#modal img,#modal svg{display:block;max-width:100%;height:auto;margin:0 auto}
+</style>
+
+<script>
+import qrcode from 'qrcode-generator';
+import { initCommon, state, $, root, toast, tx, PALETTE } from '../../scripts/common';
+const E = JSON.parse($('wim-essay').textContent || '{}') as { url: string; t: string; zt: string; no: string };
+initCommon();
+const title = () => (state.lang === 'zh' ? E.zt : E.t);
+
+function labels() {
+  $('qCard').textContent = tx('Quote card', '生成引用卡片');
+  $('qX').textContent = tx('Share on X', '分享到 X');
+  $('mclose').textContent = tx('Close', '关闭');
+  requestAnimationFrame(placeNotes);
+}
+addEventListener('wim:lang', labels);
+
+/* margin notes line up with the words they belong to */
+function placeNotes() {
+  const mg = $('margin');
+  if (!mg || getComputedStyle(mg).display === 'none') return;
+  const base = mg.getBoundingClientRect().top + scrollY;
+  let mx = 0;
+  const groups: Record<string, HTMLElement[]> = {};
+  mg.querySelectorAll<HTMLElement>('.mn').forEach((n) => { const k = n.classList.contains('zh') ? 'zh' : n.classList.contains('en') ? 'en' : 'all'; (groups[k] ||= []).push(n); });
+  Object.values(groups).forEach((ns) => {
+    let last = 0;
+    ns.forEach((n) => {
+      const a = document.querySelector<HTMLElement>('.na[data-note="' + n.dataset.for + '"]');
+      if (!a) return;
+      const t = a.getBoundingClientRect().top + scrollY - base - 3, top = Math.max(t, last);
+      n.style.top = top + 'px';
+      last = top + n.offsetHeight + 20;
+    });
+    mx = Math.max(mx, last);
+  });
+  mg.style.height = mx + 'px';
+}
+document.querySelectorAll<HTMLElement>('.na').forEach((a) => {
+  const n = document.querySelector<HTMLElement>('.mn[data-for="' + a.dataset.note + '"]');
+  if (!n) return;
+  const on = (v: boolean) => { a.classList.toggle('hot', v); n.classList.toggle('hot', v); };
+  a.onmouseenter = () => on(true); a.onmouseleave = () => on(false);
+  n.onmouseenter = () => on(true); n.onmouseleave = () => on(false);
+});
+
+/* section index follows the reader */
+const io = new IntersectionObserver((es) => {
+  es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    document.querySelectorAll<HTMLElement>('#toc .tocl a').forEach((l) => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+document.querySelectorAll('#text h2[id]').forEach((h) => io.observe(h));
+
+/* sharing */
+function modal(node: Node, note?: string) {
+  $('mbody').innerHTML = '';
+  $('mbody').appendChild(node);
+  $('mnote').textContent = note || '';
+  $('modal').classList.add('show');
+}
+function share(k: string, quote?: string) {
+  if (k === 'x') window.open('https://x.com/intent/post?text=' + encodeURIComponent(quote ? '“' + quote + '” — ' + title() : title() + ' — Whereismarx') + '&url=' + encodeURIComponent(E.url), '_blank', 'noopener');
+  else if (k === 'in') window.open('https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(E.url), '_blank', 'noopener');
+  else if (k === 'copy') navigator.clipboard.writeText(E.url).then(() => toast(tx('Link copied', '链接已复制')), () => toast(E.url));
+  else if (k === 'wx') {
+    const d = document.createElement('div');
+    const q = qrcode(0, 'M'); q.addData(E.url); q.make();
+    d.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    const s = d.firstElementChild as SVGElement; s.style.width = '240px'; s.style.background = '#fff';
+    modal(d, tx('Scan with WeChat to open on your phone, then share from there.', '用微信扫码，在手机上打开后转发。'));
+  }
+}
+document.querySelectorAll<HTMLElement>('[data-sh]').forEach((b) => (b.onclick = () => share(b.dataset.sh!)));
+
+/* copying keeps the source attached */
+document.addEventListener('copy', (e) => {
+  const s = getSelection(), t = String(s);
+  if (!s || !t.trim() || !$('text').contains(s.anchorNode)) return;
+  e.clipboardData!.setData('text/plain', t + '\n\n— ' + (state.lang === 'zh' ? '《' + E.zt + '》' : E.t) + ', Whereismarx\n' + E.url);
+  e.preventDefault();
+  toast(tx('Copied with source attached', '已复制，并附上出处'));
+});
+
+/* select text → quote card / share on X */
+const qbar = $('qbar');
+let qtext = '';
+document.addEventListener('mouseup', () => setTimeout(() => {
+  const s = getSelection(), t = String(s).trim();
+  if (!s || t.length < 8 || t.length > 320 || !$('text').contains(s.anchorNode)) { qbar.style.display = 'none'; return; }
+  const r = s.getRangeAt(0).getBoundingClientRect();
+  qtext = t;
+  qbar.style.left = r.left + r.width / 2 + scrollX + 'px';
+  qbar.style.top = r.top + scrollY + 'px';
+  qbar.style.display = 'flex';
+}, 10));
+document.addEventListener('mousedown', (e) => { if (!qbar.contains(e.target as Node)) qbar.style.display = 'none'; });
+$('qX').onclick = () => { share('x', qtext); qbar.style.display = 'none'; };
+$('qCard').onclick = () => { qbar.style.display = 'none'; quoteCard(qtext); };
+
+function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
+  const cjk = /[\u3000-\u9fff]/.test(text), parts = cjk ? [...text] : text.split(' '), lines: string[] = [];
+  let cur = '';
+  parts.forEach((w) => { const t = cur ? (cjk ? cur + w : cur + ' ' + w) : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+  if (cur) lines.push(cur);
+  return lines;
+}
+function quoteCard(t: string) {
+  const c = document.createElement('canvas'), W = 1200, H = 1500;
+  c.width = W; c.height = H;
+  const x = c.getContext('2d')!, p = PALETTE[state.theme], F = '"Cormorant Garamond Variable","Noto Serif SC Variable",serif';
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, p.s1); g.addColorStop(0.7, p.s2); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const k = W / 1600, oy = H - 900 * k;
+  ['L1', 'L2', 'L3', 'L4'].forEach((id, i) => { x.save(); x.translate(0, oy + 60); x.scale(k, k); x.fillStyle = [p.r1, p.r2, p.r3, p.r4][i]; x.fill(new Path2D(document.querySelector('#scene .' + id)!.getAttribute('d')!)); x.restore(); });
+  x.fillStyle = p.ink; x.globalAlpha = 0.75; x.font = '500 30px ' + F; x.fillText((E.no && /\d/.test(E.no) ? 'No.' + E.no + ' — ' : '') + 'Whereismarx', 90, 130); x.globalAlpha = 1;
+  const zh = /[\u3000-\u9fff]/.test(t), fs = t.length < (zh ? 40 : 90) ? (zh ? 62 : 74) : t.length < (zh ? 80 : 170) ? (zh ? 50 : 60) : (zh ? 40 : 48);
+  x.font = (zh ? '300 ' : '400 ') + fs + 'px ' + F;
+  let y = 230 + fs;
+  wrapLines(x, '“' + t + '”', W - 180).forEach((l) => { x.fillText(l, 90, y); y += fs * (zh ? 1.5 : 1.12); });
+  x.globalAlpha = 0.8; x.font = '500 34px ' + F; x.fillText('— ' + (state.lang === 'zh' ? '《' + E.zt + '》' : E.t), 90, y + 40); x.globalAlpha = 1;
+  x.font = '500 26px ' + F; x.fillStyle = 'rgba(230,236,240,.85)'; x.fillText('whereismarx.com', 90, H - 70);
+  c.toBlob((b) => {
+    const img = new Image(); img.src = URL.createObjectURL(b!); img.alt = 'Quote card'; img.style.width = 'min(420px,80vw)';
+    const wrap = document.createElement('div'); wrap.appendChild(img);
+    const file = new File([b!], 'whereismarx-quote.png', { type: 'image/png' });
+    const act = document.createElement('div'); act.className = 'lab'; act.style.cssText = 'display:flex;gap:18px;justify-content:center;margin-top:14px';
+    const dl = document.createElement('a'); dl.href = img.src; dl.download = 'whereismarx-quote.png'; dl.textContent = tx('Download', '下载图片');
+    act.appendChild(dl);
+    if ((navigator as any).canShare?.({ files: [file] })) {
+      const sh = document.createElement('button'); sh.type = 'button'; sh.textContent = tx('Share', '分享'); sh.onclick = () => navigator.share({ files: [file], title: title(), url: E.url }).catch(() => {});
+      act.appendChild(sh);
+    }
+    wrap.appendChild(act);
+    modal(wrap);
+  }, 'image/png');
+}
+
+/* figures open larger */
+document.querySelectorAll<HTMLElement>('#text figure.zoom').forEach((f) => {
+  const go = () => { const im = f.querySelector('img')!.cloneNode() as HTMLImageElement; im.removeAttribute('loading'); im.style.width = 'min(900px,88vw)'; modal(im, f.querySelector('figcaption')?.textContent || ''); };
+  f.onclick = go; f.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+});
+$('mclose').onclick = () => $('modal').classList.remove('show');
+$('modal').onclick = (e) => { if (e.target === $('modal')) $('modal').classList.remove('show'); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape') $('modal').classList.remove('show'); });
+document.querySelectorAll<HTMLElement>('#related a[data-plan]').forEach((a) => (a.onclick = () => toast(tx('Forthcoming — not yet written', '待写 —— 尚未完成'))));
+
+labels();
+addEventListener('resize', () => { clearTimeout((window as any).__r); (window as any).__r = setTimeout(placeNotes, 120); });
+document.fonts?.ready.then(placeNotes);
+addEventListener('load', placeNotes);
+document.querySelectorAll('#text img').forEach((i) => i.addEventListener('load', placeNotes));
+</script>
+</Base>

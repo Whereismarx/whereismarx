@@ -1,0 +1,31 @@
+## 拿得太久的仓位
+
+每个交易员都有一个关于“卖不掉的仓位”的故事。价格跌了，又跌了，每一次离场的决定，都被一个听起来很合理的念头推迟：{% note text="我采访过的交易员几乎都说过这句话，只是语言不同。" %}它会涨回来的{% /note %}。屏幕上的亏损是真实的，却还不“感觉”真实，因为它尚未被兑现。
+
+{% figure src="/images/essays/impermanence-and-the-stop-loss/winners-and-losers.svg" size="small" caption="盈利者早早卖出，亏损者一直持有。" alt="两条价格路径" /%}
+
+经济学家给这种现象起了名字。投资者倾向于过早卖出盈利的仓位，而过久地持有亏损的仓位，这被称为处置效应{% cite source="Shefrin, H., & Statman, M. (1985). The disposition to sell winners too early and ride losers too long. The Journal of Finance, 40(3), 777–790." /%}。奥迪恩分析了一万个券商账户的交易记录，发现个人投资者兑现收益的比例明显高于兑现亏损{% cite source="Odean, T. (1998). Are investors reluctant to realize their losses? The Journal of Finance, 53(5), 1775–1798." /%}。
+
+## 痛苦的不对称
+
+为什么纸面上的亏损，比到手的亏损更容易承受？前景理论给出了一种解释：人们以某个参照点来衡量得失，而同等大小的损失，分量要重于收益{% cite source="Kahneman, D., & Tversky, A. (1979). Prospect theory: An analysis of decision under risk. Econometrica, 47(2), 263–291." /%}。在其后来的累积形式中，价值函数通常写作{% cite source="Tversky, A., & Kahneman, D. (1992). Advances in prospect theory: Cumulative representation of uncertainty. Journal of Risk and Uncertainty, 5, 297–323." /%}：
+
+{% math tex="v(x)=\\begin{cases} x^{\\alpha} & x \\ge 0 \\\\ -\\lambda\\,(-x)^{\\beta} & x < 0 \\end{cases}" /%}
+
+按常被引用的估计值 {% m tex="\\alpha = \\beta \\approx 0.88" /%}、{% m tex="\\lambda \\approx 2.25" /%}，一笔损失带来的痛苦，略多于同等收益带来的快乐的两倍。卖出亏损的仓位，等于把纸面亏损变成已实现的亏损，也就越过了曲线最陡峭的那一段。
+
+{% figure src="/images/essays/impermanence-and-the-stop-loss/value-function.svg" size="full" caption="α = β = 0.88、λ = 2.25 时的价值函数。损失一侧的曲线更陡。" alt="价值函数" /%}
+
+这条曲线解释了人们的迟疑，却没有告诉我们该怎么办。为此，交易员从工程学而非心理学那里借来了一个装置：止损单——一张预先挂好的指令，价格一旦越过某条线，就自动卖出。
+
+## 经中怎么说
+
+在一部早期经典中，佛陀问听众：色、受、想是常还是无常？而无常之物，能否恰当地视为{% note text="巴利语原句是 etaṃ mama, eso’ham asmi, eso me attā：这是我的，这是我，这是我的自我。" %}“这是我的”{% /note %}{% cite source="Saṃyutta Nikāya 22.59, Anattalakkhaṇa Sutta." /%}？这个论证并不是说事物毫无价值，而是说，把它们执取为“我”，是一种范畴错误。
+
+把它和交易文献放在一起读，这种对应令人不安。亏损的仓位之所以被死死拿着，并不是因为它很可能反弹，而是因为一旦卖出，这笔亏损就成了“我的”。那个参照点，是一个小小的、私人的自我。
+
+## 把放下写成规则
+
+这样看来，止损单是{% note text="一位以交易为生的朋友，把它称作“给未来的自己写一封信”。" %}一个预先立下的誓愿{% /note %}。它在亏损到来之前就接受了无常——那时心还足够平静，能看清价格总在变动，屏幕上没有任何东西是“我”。僧人每天修习这一点；交易员则把它写进了委托单。
+
+两种修行都无法消除痛苦。它们共同提供的，是一种不把痛苦误当成论据的方式。

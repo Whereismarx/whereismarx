@@ -1,0 +1,16 @@
+---
+const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}</span><span class="zh">${zh}</span></span>`;
+const year = new Date().getFullYear();
+---
+<footer class="site-foot lab">
+  <span>Whereismarx · {year}</span>
+  <span class="links"><a href="/" set:html={bi('Archive', '档案')} /><a href="/about" set:html={bi('About', '关于')} /><a href="/rss.xml">RSS</a><button type="button" data-motion set:html={bi('Motion <i data-motion-en>on</i>', '动效 <i data-motion-zh>开</i>')} /></span>
+</footer>
+<style is:global>
+.site-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;padding:26px var(--m) 30px;border-top:1px solid var(--line);color:var(--dim)}
+.site-foot .links{display:flex;gap:20px}
+.site-foot a{text-decoration:none;color:var(--dim);transition:color .3s}
+.site-foot a:hover,.site-foot button:hover{color:var(--ink)}
+.site-foot button{color:var(--dim)}
+.site-foot i{font-style:normal}
+</style>

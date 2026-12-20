@@ -1,0 +1,183 @@
+import Markdoc from '@markdoc/markdoc';
+const { Tag } = Markdoc;
+import type { Config, Node, RenderableTreeNode } from '@markdoc/markdoc';
+import katex from 'katex';
+
+export type Lang = 'en' | 'zh';
+export type Rendered = {
+  html: string;
+  heads: { id: string; text: string; num: string }[];
+  notes: { id: string; text: string }[];
+  refs: string[];
+  words: number;
+  chars: number;
+};
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
+const HAN = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十'];
+
+const textOf = (n: Node): string => {
+  let s = '';
+  for (const c of n.walk()) if (c.type === 'text' && typeof c.attributes.content === 'string') s += c.attributes.content;
+  return s;
+};
+
+/** Is there anything written in this body? */
+export const hasBody = (doc: Node | undefined | null) =>
+  !!doc && (doc.children || []).some((c) => c.type === 'tag' || textOf(c).trim().length > 0);
+
+/**
+ * Render one language's body to HTML at build time.
+ * Citations are numbered by first appearance (the same text = the same number),
+ * margin notes get ids, level-2 headings feed the section index,
+ * formulas are rendered with KaTeX.
+ */
+export function renderBody(doc: Node, lang: Lang): Rendered {
+  const p = lang === 'zh' ? 'z' : '';
+  const refs: string[] = [];
+  const refNo = new Map<string, number>();
+  // Markdoc copies nodes before transforming, so ids are handed out by order of appearance
+  let hN = 0, nN = 0, fN = 0;
+  const notes: Rendered['notes'] = [];
+  const heads: Rendered['heads'] = [];
+
+  for (const n of doc.walk()) {
+    if (n.type === 'tag' && n.tag === 'cite') {
+      const s = String(n.attributes.source || '').trim();
+      if (s && !refNo.has(s)) {
+        refs.push(s);
+        refNo.set(s, refs.length);
+      }
+    } else if (n.type === 'tag' && n.tag === 'note') {
+      const id = p + 'n' + (notes.length + 1);
+      notes.push({ id, text: String(n.attributes.text || '') });
+    } else if (n.type === 'heading' && n.attributes.level === 2) {
+      const k = heads.length;
+      const id = p + 's' + (k + 1);
+      heads.push({ id, text: textOf(n), num: lang === 'zh' ? HAN[k] || String(k + 1) : (ROMAN[k] || String(k + 1)) + '.' });
+    }
+  }
+
+  const raw: string[] = [];
+  const rawTok = (html: string) => {
+    raw.push(html);
+    return '\u0000' + (raw.length - 1) + '\u0000';
+  };
+  const tex = (s: string, display: boolean) =>
+    rawTok(katex.renderToString(String(s || ''), { displayMode: display, throwOnError: false, output: 'html' }));
+
+  const figure = (n: Node, src: string, alt: string, caption: string, size: string) => {
+    const no = ++fN;
+    const kids: RenderableTreeNode[] = [new Tag('img', { src, alt: alt || caption || '', loading: 'lazy', decoding: 'async' })];
+    const cap: RenderableTreeNode[] = [new Tag('span', { class: 'lab' }, [lang === 'zh' ? '图 ' + no : 'Fig. ' + no])];
+    if (caption) cap.push(caption);
+    kids.push(new Tag('figcaption', {}, cap));
+    return new Tag('figure', { class: 'zoom ' + (size === 'small' ? 'side' : 'full'), tabindex: '0' }, kids);
+  };
+
+  const config: Config = {
+    nodes: {
+      document: { transform: (n, c) => n.transformChildren(c) as any },
+      heading: {
+        transform(n, c) {
+          const kids = n.transformChildren(c);
+          const lv = Number(n.attributes.level) || 2;
+          if (lv === 2) {
+            const h = heads[hN++];
+            if (!h) return new Tag('h2', {}, kids);
+            return new Tag('h2', { id: h.id }, [new Tag('span', { class: 'n' }, [h.num]), ...kids]);
+          }
+          return new Tag('h' + Math.min(Math.max(lv, 3), 4), {}, kids);
+        },
+      },
+      paragraph: {
+        transform(n, c) {
+          const kids = n.transformChildren(c);
+          const out: RenderableTreeNode[] = [new Tag('p', {}, kids)];
+          for (const x of n.walk())
+            if (x.type === 'tag' && x.tag === 'note')
+              out.push(
+                new Tag('aside', { class: 'mobnote' }, [
+                  new Tag('span', { class: 'lab' }, [lang === 'zh' ? '批注' : 'Note']),
+                  String(x.attributes.text || ''),
+                ])
+              );
+          return out as any;
+        },
+      },
+      image: {
+        attributes: { src: { type: String }, alt: { type: String }, title: { type: String } },
+        transform(n) {
+          const a = n.attributes;
+          return figure(n, a.src, a.alt, a.title || '', 'full');
+        },
+      },
+      link: {
+        attributes: { href: { type: String }, title: { type: String } },
+        transform(n, c) {
+          const href = String(n.attributes.href || '');
+          const ext = /^https?:\/\//.test(href) && !href.includes('whereismarx.com');
+          return new Tag('a', ext ? { href, target: '_blank', rel: 'noopener' } : { href }, n.transformChildren(c));
+        },
+      },
+    },
+    tags: {
+      note: {
+        attributes: { text: { type: String } },
+        transform(n, c) {
+          const note = notes[nN++];
+          return new Tag('span', { class: 'na', 'data-note': note ? note.id : '' }, n.transformChildren(c));
+        },
+      },
+      cite: {
+        selfClosing: true,
+        inline: true,
+        attributes: { source: { type: String } },
+        transform(n) {
+          const k = refNo.get(String(n.attributes.source || '').trim());
+          if (!k) return '';
+          return new Tag('a', { class: 'ref', href: '#' + p + 'r' + k }, [String(k)]);
+        },
+      },
+      math: {
+        selfClosing: true,
+        attributes: { tex: { type: String } },
+        transform(n) {
+          return new Tag('div', { class: 'eq' }, [tex(n.attributes.tex, true)]);
+        },
+      },
+      m: {
+        selfClosing: true,
+        inline: true,
+        attributes: { tex: { type: String } },
+        transform(n) {
+          return new Tag('span', { class: 'im' }, [tex(n.attributes.tex, false)]);
+        },
+      },
+      figure: {
+        selfClosing: true,
+        attributes: { src: { type: String }, size: { type: String }, caption: { type: String }, alt: { type: String } },
+        transform(n) {
+          const a = n.attributes;
+          let src = String(a.src || '');
+          if (src && !src.startsWith('/') && !/^https?:/.test(src)) src = '/images/essays/' + src;
+          return figure(n, src, a.alt, a.caption, a.size);
+        },
+      },
+    },
+  };
+
+  const tree = Markdoc.transform(doc as any, config);
+  let html = Markdoc.renderers.html(tree);
+  html = html.replace(/\u0000(\d+)\u0000/g, (_, i) => raw[Number(i)]);
+
+  const plain = textOf(doc);
+  return {
+    html,
+    heads,
+    notes,
+    refs,
+    words: (plain.match(/[A-Za-z0-9\u00C0-\u024F’'-]+/g) || []).length,
+    chars: (plain.match(/[\u3400-\u9fff]/g) || []).length,
+  };
+}

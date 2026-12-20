@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Header from '../components/Header.astro';
+---
+<Base title="Not found — Whereismarx" titleZh="未找到 — Whereismarx">
+<section class="hero" style="height:100vh">
+  <Scene id="scene" />
+  <Header current="essay" />
+  <div class="head"><div class="wrap">
+    <div class="kicker lab">404</div>
+    <h1><span class="bi"><span class="en">Lost in the fog</span><span class="zh">在雾里走丢了</span></span></h1>
+    <p class="q"><a href="/" style="text-decoration:none"><span class="bi"><span class="en">Back to the archive →</span><span class="zh">回到档案 →</span></span></a></p>
+  </div></div>
+</section>
+<script>
+import { initCommon } from '../scripts/common';
+initCommon();
+</script>
+</Base>

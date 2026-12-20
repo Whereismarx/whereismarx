@@ -1,0 +1,14 @@
+---
+interface Props { current?: 'home' | 'about' | 'essay' }
+const { current = 'essay' } = Astro.props;
+const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}</span><span class="zh">${zh}</span></span>`;
+---
+<header class="site-head">
+  <a class="brand" href="/">Whereismarx<small class="lab" set:html={bi('Observatory archive · vol. 1', '观测档案 · 第一卷')} /></a>
+  <nav>
+    {current !== 'home' && <a href="/" set:html={bi('Archive', '档案')} />}
+    <a href="/about" class={current === 'about' ? 'cur' : ''} set:html={bi('About', '关于')} />
+    <span class="tog lab"><button type="button" data-set-lang="en">EN</button><span>/</span><button type="button" data-set-lang="zh">中</button></span>
+    <span class="tog lab"><button type="button" data-set-theme="day" set:html={bi('Day', '昼')} /><span>/</span><button type="button" data-set-theme="night" set:html={bi('Night', '夜')} /></span>
+  </nav>
+</header>

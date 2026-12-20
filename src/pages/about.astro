@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getEssays, getAbout } from '../lib/content';
+
+const list = await getEssays();
+const about = await getAbout();
+const count = (l: string) => list.filter((a) => a.status === 'published' && a.main === l).length;
+const LENS = [
+  ['Desire', '欲望', 'Psychoanalysis', '精神分析', 'Why we want what we want, identify with whom we do, and return to what hurts.', '我们为何想要所想要的，认同所认同的，又一再回到伤害我们的地方。'],
+  ['Norm', '规则', 'Law and social theory', '法学与社会理论', 'How rules are made, whom they protect, and who is left to pay for them.', '规则如何形成，保护了谁，又把代价留给了谁。'],
+  ['Value', '价值', 'Economics and finance', '经济与金融', 'How worth is judged, priced and distributed, and how the future is bet on.', '价值如何被判断、定价与分配，未来又如何被下注。'],
+  ['Impermanence', '无常', 'Buddhist thought', '佛学', 'Change, loss and attachment, and the long practice of letting go.', '变化、失去与执着，以及放下这门漫长的功课。'],
+  ['Sign', '符号', 'Cultural studies', '文化研究', 'How symbols, tastes and subcultures let people recognise one another and draw borders.', '符号、品味与亚文化，如何让人彼此辨认，又划出边界。'],
+  ['Form', '形式', 'Aesthetics', '美学', 'How art, film and performance change the way we see and feel.', '艺术、电影与表演，如何改变我们观看与感受的方式。'],
+];
+const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}</span><span class="zh">${zh}</span></span>`;
+---
+<Base title="About — Whereismarx" titleZh="关于 — Whereismarx" description="About Marx, the observer behind Whereismarx, and the six lenses the archive is read through.">
+<section class="hero">
+  <Scene id="scene" />
+  <Header current="about" />
+  <div class="head"><div class="wrap">
+    <div class="kicker lab" set:html={bi('About the observer', '关于观测者')} />
+    <h1><span class="bi"><span class="en">About</span><span class="zh" style="letter-spacing:.06em">关于</span></span></h1>
+    <p class="q"><span class="bi"><span class="en">{about.question}</span><span class="zh">{about.questionZh}</span></span></p>
+  </div></div>
+</section>
+
+<main>
+  <section class="sec" id="bio">
+    <div class="side lab" set:html={bi('Profile', '简介')} />
+    <div>
+      <div class="bi b"><p class="en">Marx is, by temperament, perpetually short of energy.</p><p class="zh">Marx日常精力不足。</p></div>
+      <div class="bi b"><p class="en">Though he spends the greater part of his days asleep, in his waking hours Marx reads voraciously: books, periodicals, the occasional footnote. A devotee of opera, theatre and contemporary art, he is an habitué of museums and opera houses, and those who wander far enough online may yet chance upon him in the remotest recesses of the internet. He nurses a particular penchant for folklore, horror cinema and interactive games.</p><p class="zh">尽管大部分时间都在睡觉，在Marx醒着的时候，他会读很多书和杂志。Marx喜欢歌剧、话剧和当代艺术，你可以在博物馆和歌剧院找到他。如果你经常网上冲浪，你也有可能不小心在互联网的最深处发现他。Marx对民俗文化、恐怖电影和互动式游戏有特殊的兴趣。</p></div>
+      <div class="bi b"><p class="en">Marx is an inveterate observer of the world and an explorer of the interior life. Though schooled in commerce, law and Buddhist thought, he reserves his keenest curiosity for the subtle matters that resist being put into words.</p><p class="zh">Marx热衷于观察这个世界，以及探究人的精神空间。虽然有商业、法律和佛学的教育背景，但Marx最感兴趣的还是那些难以被言说的微妙话题。</p></div>
+      <div class="bi b"><p class="en">His name is a variant of Marcus, after Mars, the Roman god of war, and carries no particular political connotation. Should one insist, his politics might best be described as critical fully automated luxury LGBTQIA+ space communism.</p><p class="zh">Marx的名字是Marcus的变体，来自于罗马神话中的战神马尔斯，没有什么特殊政治含义。如果非要说有的话，Marx的政治倾向是：批判式全自动奢华LGBTQIA+太空共产主义。</p></div>
+      {about.email && <div class="bi b"><p class="en">Correspondence, should you wish it: <a href={'mailto:' + about.email}>{about.email}</a></p><p class="zh">来信请寄：<a href={'mailto:' + about.email}>{about.email}</a></p></div>}
+    </div>
+    <figure id="portrait"><div class="ph"><img src="/images/about.webp" width="900" height="1200" alt="Portrait of Marx in front of a large monochrome painting"></div><figcaption class="label"><div class="bi b"><div class="en"><b>Marx, Awake</b><span>c. 2026</span><span>Mixed media: corduroy, cotton, mild insomnia</span><span>Dimensions variable</span><span>On loan from the subject. Rarely on view; best observed after noon.</span><span class="acc">Acc. no. WIM.001</span></div><div class="zh"><b>《Marx，醒着》</b><span>约 2026 年</span><span>综合材料：灯芯绒、棉、轻度失眠</span><span>尺寸可变</span><span>本人惠借。极少展出，午后观测为宜。</span><span class="acc">藏品编号 WIM.001</span></div></div></figcaption></figure>
+  </section>
+
+  <section class="sec" id="statement">
+    <div class="side lab" set:html={bi('Statement', '题记')} />
+    <div><div class="bi b"><p class="en">The age burns like a tempest. We live amid a resplendent garden of consumer spectacle, and at the same time upon the ruins of collapsed grand narratives; in a condition strung together from discontinuous instants, among fragments where feeling and reality brush past one another. What will tomorrow bring? Marx has not abandoned the search for answers.</p><p class="zh">时代像暴风一样燃烧着。我们生活在一个高度繁华的消费景观园林之中，同时也生活在一个宏大叙事坍塌的废墟之上。我们活在不连续的瞬间串联成的状态里，活在情感与现实擦肩而过的片段间。明天会发生什么呢？Marx没有放弃对问题答案的追寻。</p></div></div>
+    <div></div>
+  </section>
+
+  <section class="sec" id="lenses">
+    <div class="side lab" set:html={bi('Instruments', '观测工具')} />
+    <div>
+      <h2 set:html={bi('Six lenses', '六个视角')} />
+      <div class="bi b"><p class="en">The archive is not sorted by subject. Each essay is filed under the lens it mostly looks through, and often a second or third lens beside it. Choose a lens on the index and the archive rearranges itself around it.</p><p class="zh">这个档案馆不按题材分类。每篇文章按它主要借助的视角归档，往往还同时用到第二、第三个视角。在目录里选择一个视角，整个档案就会围绕它重新排列。</p></div>
+      <div id="lensList">
+        {LENS.map((l, i) => { const n = count(l[0]); return (
+          <div class="lens">
+            <div>
+              <span class="nm bi"><span class="en">{l[0]}</span><span class="zh">{l[1]}</span></span>
+              <span class="disc lab bi"><span class="en">{l[2]}</span><span class="zh">{l[3]}</span></span>
+              <span class="rd">{LENS.map((_, j) => <u class={j === i ? 'm' : ''}></u>)}</span>
+            </div>
+            <div>
+              <div class="bi b"><p class="en">{l[4]}</p><p class="zh">{l[5]}</p></div>
+              {n > 0 && <span class="ct lab bi"><span class="en">{n + (n === 1 ? ' entry' : ' entries') + ' read mainly through this lens'}</span><span class="zh">{n + ' 篇以此为主视角'}</span></span>}
+            </div>
+          </div>
+        ); })}
+      </div>
+      <div id="key" class="lab">
+        <span><span class="rd"><u class="m"></u></span><span set:html={bi('main lens', '主视角')} /></span>
+        <span><span class="rd"><u class="a"></u></span><span set:html={bi('a lens beside it', '辅视角')} /></span>
+        <span set:html={bi('† fiction', '† 虚构')} />
+        <span set:html={bi('··· forthcoming', '··· 待写')} />
+      </div>
+    </div>
+    <div></div>
+  </section>
+
+  <section class="sec" id="colophon">
+    <div class="side lab" set:html={bi('Colophon', '版本说明')} />
+    <div>
+      <h2 set:html={bi('Colophon', '版本说明')} />
+      <div class="bi b"><p class="en">Written in English; the Chinese edition is translated with the help of AI, and the English text prevails. Set in Cormorant Garamond and Noto Serif SC. The landscape is drawn in code and changes between day and night.</p><p class="zh">本站以英文写作，中文版借助 AI 翻译，以英文原文为准。字体为 Cormorant Garamond 与思源宋体。风景由代码绘制，随昼夜变化。</p></div>
+    </div>
+    <div></div>
+  </section>
+</main>
+<Footer />
+
+<style is:global>
+.sec{display:grid;grid-template-columns:200px minmax(0,640px) 280px;gap:0 56px;justify-content:center;padding:0 var(--m)}
+.sec>.side{padding-top:8px;color:var(--dim)}
+.sec p{margin:0 0 22px}
+.sec p.zh{font-size:19px;line-height:2}
+#bio{padding-top:20px}
+#portrait{margin:6px 0 0;position:sticky;top:40px;align-self:start}
+#portrait .ph{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--r3)}
+#portrait img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(.95) brightness(.92)}
+#portrait .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,var(--paper));opacity:.55;pointer-events:none}
+#portrait figcaption.label{margin-top:14px;padding:12px 14px;border:1px solid var(--line);font-size:15px;line-height:1.45;color:var(--dim);max-width:260px}
+#portrait .label b{display:block;font-weight:500;color:var(--ink);font-size:17px;margin-bottom:2px}
+#portrait .label span{display:block}
+#portrait .label .acc{margin-top:8px;font-size:13px;letter-spacing:.04em}
+#portrait .label .zh{font-size:14px;line-height:1.7}
+#portrait .label .zh b{font-size:15px}
+#statement{margin-top:70px}
+#lenses{margin-top:90px}
+#lenses h2,#colophon h2{font-weight:500;font-size:30px;line-height:1.2;margin:0 0 12px}
+#lenses h2 .zh,#colophon h2 .zh{font-weight:400;font-size:26px}
+.lens{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 28px;padding:22px 0;border-bottom:1px solid var(--line)}
+.lens:first-of-type{border-top:1px solid var(--line)}
+.lens .nm{font-size:22px;line-height:1.2}
+.lens .nm .zh{font-size:20px}
+.lens .disc{display:grid;color:var(--dim);margin-top:6px}
+.lens .rd{display:flex;gap:4px;margin-top:12px}
+.lens .rd u,#key .rd u{display:block;width:18px;height:3px;background:var(--line);text-decoration:none}
+.lens .rd u.m,#key .rd u.m{background:var(--ink)}
+#key .rd u.a{background:linear-gradient(90deg,var(--ink) 50%,var(--line) 50%)}
+.lens p{margin:0}
+.lens .ct{display:grid;color:var(--dim);margin-top:8px}
+#key{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:28px;color:var(--dim);font-size:17px}
+#key .rd{display:inline-flex;gap:4px;vertical-align:middle;margin-right:10px}
+#colophon{margin:90px 0 110px}
+#colophon p{color:var(--dim);font-size:18px}
+@media(max-width:1180px){.sec{grid-template-columns:minmax(0,640px) 240px;gap:0 44px}.sec>.side{display:none}}
+@media(max-width:860px){.sec{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto}#portrait{position:static;order:-1;max-width:320px;margin:10px 0 30px}.lens{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>
+import { initCommon } from '../scripts/common';
+initCommon();
+</script>
+</Base>

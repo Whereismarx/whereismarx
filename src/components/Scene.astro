@@ -1,0 +1,43 @@
+---
+/* The landscape: layered ridges and pine forest, drawn once at build time. Same seed on every page. */
+interface Props { id?: string; birds?: string }
+const { id = 'scene', birds = '900-1350' } = Astro.props;
+let s = 3;
+const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+const ridge = (base: number, amp: number, f: number) => {
+  const ph = [r() * 6, r() * 6, r() * 6]; let d = 'M0 900L0 ' + base;
+  for (let x = 0; x <= 1600; x += 16) { const y = base - amp * (Math.sin(x * f + ph[0]) * .55 + Math.sin(x * f * 2.3 + ph[1]) * .3 + Math.sin(x * f * 5.1 + ph[2]) * .15) - r() * amp * .06; d += 'L' + x + ' ' + y.toFixed(1); }
+  return d + 'L1600 900Z';
+};
+const f1 = (n: number) => +n.toFixed(1);
+const trees = (base: number, hmin: number, hmax: number, gap: number, wob: number) => {
+  let d = 'M0 900L0 ' + base;
+  for (let x = -20; x < 1640; x += gap * (.55 + r() * .9)) {
+    const y0 = base + Math.sin(x * .004 + wob) * 18, h = hmin + r() * (hmax - hmin), w = h * (.2 + r() * .08);
+    d += 'L' + f1(x - w) + ' ' + f1(y0) + 'L' + f1(x - w * .45) + ' ' + f1(y0 - h * .52) + 'L' + f1(x - w * .68) + ' ' + f1(y0 - h * .48) + 'L' + f1(x) + ' ' + f1(y0 - h) + 'L' + f1(x + w * .68) + ' ' + f1(y0 - h * .48) + 'L' + f1(x + w * .45) + ' ' + f1(y0 - h * .52) + 'L' + f1(x + w) + ' ' + f1(y0);
+  }
+  return d + 'L1640 ' + base + 'L1640 900Z';
+};
+const L1 = ridge(560, 80, .003), L2 = ridge(650, 60, .0045), L3 = trees(790, 30, 85, 16, 1), L4 = trees(885, 60, 150, 30, 3);
+const stars = Array.from({ length: 70 }, () => ({ cx: (r() * 1600).toFixed(0), cy: (r() * 360).toFixed(0), r: (r() * .9 + .3).toFixed(2), o: (r() * .6 + .2).toFixed(2) }));
+---
+<svg id={id} class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" data-birds={birds}>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset=".62" style="stop-color:var(--s2)"/></linearGradient>
+    <linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--mist);stop-opacity:0"/><stop offset=".55" style="stop-color:var(--mist)"/><stop offset="1" style="stop-color:var(--mist);stop-opacity:0"/></linearGradient>
+    <linearGradient id="mtg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eaf1f7" stop-opacity="0"/><stop offset="1" stop-color="#eaf1f7" stop-opacity=".9"/></linearGradient>
+    <radialGradient id="lg"><stop offset="0" stop-color="#f2b86c" stop-opacity=".55"/><stop offset="1" stop-color="#f2b86c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <g style="opacity:var(--lampo)">{stars.map((t) => <circle cx={t.cx} cy={t.cy} r={t.r} fill="#dfe7ee" opacity={t.o}/>)}</g>
+  <g class="meteors" style="opacity:var(--lampo)"></g>
+  <path class="L1" d={L1} style="fill:var(--r1)"/>
+  <g class="mistg"><rect x="-100" y="480" width="1800" height="150" fill="url(#mg)"/></g>
+  <path class="L2" d={L2} style="fill:var(--r2)"/>
+  <g class="mistg b"><rect x="-100" y="600" width="1800" height="160" fill="url(#mg)"/></g>
+  <path class="L3" d={L3} style="fill:var(--r3)"/>
+  <g style="opacity:var(--lampo)"><g class="lamp"><circle cx="430" cy="768" r="40" fill="url(#lg)"/><rect x="426" y="764" width="7" height="5" fill="#f6c27a"/></g></g>
+  <g class="birds"></g>
+  <g class="mistg"><rect x="-100" y="740" width="1800" height="120" fill="url(#mg)" opacity=".7"/></g>
+  <path class="L4" d={L4} style="fill:var(--r4)"/>
+</svg>
