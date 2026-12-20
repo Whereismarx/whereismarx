@@ -11,6 +11,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   devToolbar: { enabled: false },
+  // the writing backend (/keystatic) is a large app; its size is expected
+  vite: { build: { chunkSizeWarningLimit: 4000 } },
   // old addresses from the first version of the site
   redirects: {
     '/zh': '/',
