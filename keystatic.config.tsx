@@ -101,7 +101,8 @@ const body = (label: string) =>
   });
 
 export default config({
-  storage: import.meta.env.PROD
+  // Online (and with `npm run setup-github`) the content is saved to GitHub; `npm run dev` edits local files.
+  storage: import.meta.env.PROD || import.meta.env.MODE === 'github'
     ? { kind: 'github', repo: 'Whereismarx/whereismarx' }
     : { kind: 'local' },
   ui: {

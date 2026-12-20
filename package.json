@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "setup-github": "astro dev --mode github",
     "build": "astro build",
     "preview": "astro preview"
   },
