@@ -28,9 +28,11 @@ const zhNote = a.zh ? '中文版由 AI 翻译，以英文原文为准' : '本文
 const enNote = a.en ? '' : 'This entry is currently available in Chinese only.';
 const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}</span><span class="zh">${zh}</span></span>`;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// *italic* in a reference becomes italic; web addresses become links
+const fmtRef = (s: string) => esc(s).replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/(https?:\/\/[^\s<]+[^\s<.,;)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
 const refs = (r: Rendered, p: string, zh: boolean) =>
   r.refs.length
-    ? `<section class="refs"><span class="lab">${zh ? '参考文献' : 'References'}</span><ol>${r.refs.map((s, i) => `<li id="${p}r${i + 1}">${esc(s)}</li>`).join('')}</ol></section>`
+    ? `<section class="refs"><span class="lab">${zh ? '参考文献' : 'References'}</span><ol>${r.refs.map((s, i) => `<li id="${p}r${i + 1}">${fmtRef(s)}</li>`).join('')}</ol></section>`
     : '';
 const toc = (r: Rendered) => r.heads.map((h) => `<a href="#${h.id}">${esc(h.num + ' ' + h.text)}</a>`).join('');
 const desc = a.question || a.zhQuestion || a.title;
@@ -141,6 +143,7 @@ body{overflow-x:clip}
 #text code{font-size:.85em}
 .ref{font-size:.62em;vertical-align:super;line-height:0;color:var(--dim);text-decoration:none;padding:0 1px}
 .ref:hover{color:var(--ink)}
+.ref+.ref::before{content:","}
 .na{background:linear-gradient(transparent 62%,var(--line) 62%)}
 .na.hot{background:linear-gradient(transparent 62%,rgba(150,160,170,.38) 62%)}
 .eq{margin:30px 0;overflow-x:auto;overflow-y:hidden;font-size:21px}
@@ -161,6 +164,11 @@ body{overflow-x:clip}
 .refs ol{padding-left:22px;margin:12px 0 0}
 .refs li{margin-bottom:8px;color:var(--dim)}
 .refs li:target{color:var(--ink)}
+.refs li{overflow-wrap:anywhere}
+.refs li a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}
+#text table .katex{font-size:1.02em}
+#text th{font-weight:500;color:var(--dim);font-size:15px;letter-spacing:.02em}
+#text td,#text th{vertical-align:top}
 .refs>.lab,#related>.lab{color:var(--dim)}
 .langnote{color:var(--dim);margin:0 0 18px}
 #related{clear:both;margin-top:56px}
@@ -172,7 +180,7 @@ body{overflow-x:clip}
 #share2 button{color:var(--ink)}
 .mobnote{display:none}
 @media(max-width:1180px){#page{grid-template-columns:minmax(0,640px) 260px;gap:0 44px}#toc{display:none}#share2{display:flex}}
-@media(max-width:860px){#page{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto}#margin{display:none}#text figure.side{float:none;width:100%;margin:28px 0}.mobnote{display:block;font-size:17px;line-height:1.45;color:var(--dim);border-left:2px solid var(--line);padding-left:14px;margin:-6px 0 24px}.zh .mobnote{font-size:15px;line-height:1.75}.mobnote .lab{display:block;font-size:13px}}
+@media(max-width:860px){#text table{display:block;overflow-x:auto;font-size:15px}#page{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto}#margin{display:none}#text figure.side{float:none;width:100%;margin:28px 0}.mobnote{display:block;font-size:17px;line-height:1.45;color:var(--dim);border-left:2px solid var(--line);padding-left:14px;margin:-6px 0 24px}.zh .mobnote{font-size:15px;line-height:1.75}.mobnote .lab{display:block;font-size:13px}}
 #qbar{position:absolute;z-index:8;display:none;gap:4px;background:var(--ink);color:var(--paper);padding:6px 8px;font-size:15px;transform:translate(-50%,-100%);margin-top:-10px}
 #qbar button{color:var(--paper);padding:4px 8px;opacity:.85}
 #qbar button:hover{opacity:1}
@@ -198,6 +206,18 @@ function labels() {
   requestAnimationFrame(placeNotes);
 }
 addEventListener('wim:lang', labels);
+
+/* a wide formula shrinks to fit the column instead of being cut off */
+function fitEq() {
+  document.querySelectorAll<HTMLElement>('#text .eq').forEach((e) => {
+    e.style.fontSize = '';
+    const k = e.clientWidth / e.scrollWidth;
+    if (k < 1) e.style.fontSize = Math.max(0.55, k * 0.98) * parseFloat(getComputedStyle(e).fontSize) + 'px';
+  });
+}
+fitEq();
+addEventListener('resize', fitEq);
+document.fonts?.ready.then(fitEq);
 
 /* margin notes line up with the words they belong to */
 function placeNotes() {

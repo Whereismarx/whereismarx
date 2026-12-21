@@ -1,0 +1,611 @@
+## In brief
+
+- On a rushed exam, extra time helps almost anyone. A working estimate puts the boost at about half a standard deviation of ability.
+- On a curve, one student’s gain is another’s loss. For a student in the middle of the class, extra time is worth about 18 percentile points and raises her chance of clearing the Big Law cut-off from about 25 to 42 per cent, whatever her classmates do.
+- If a quarter of the class holds extra time it does not need, everyone else, students with a genuine disability included, loses about 4 points, and that quarter takes about 9 of every 25 Big Law places instead of 6.
+- The rules make applying easy and cheap, and the officials who approve requests face lawsuits for refusing but nothing for approving.
+- Conscience is the last barrier, and it weakens as more students apply. The best available estimate suggests this triples the effect of any change without tipping a class into near-universal use.
+- Grades stay broadly informative, but the top of the class is distorted. Students holding unneeded extra time fill about 42 per cent of the top tenth.
+- Making exams less rushed for everyone removes the incentive without burdening students who genuinely need help.
+
+## A half-empty examination hall
+
+You have revised for weeks, and you know what is at stake. In the first year of an American law school, grades are curved, so your mark depends less on what you know than on how you compare with the person sitting next to you. Those first-year grades, more than anything else on your record, decide whether the big commercial firms, known in the profession as “Big Law”, invite you to interview for jobs with starting salaries well into six figures.
+
+On the morning of the final, you take your seat and notice that nearly half the room is empty. Three hours later, having typed the last of your six thousand permitted words with seconds to spare, you find out where your classmates went. They took the same exam in another room, with an extra hour and a half, some with more, as an accommodation for ADHD. You leave feeling that something is not quite fair.
+
+Some background for readers who have not been through an American law school. A typical first-year exam is a single sitting of three or four hours in which students write a long essay analysing a made-up set of facts. They earn credit for each legal issue they spot and argue well, so faster writers tend to cover more ground. Because grades are curved, the share of each grade is fixed in advance, and one student’s gain is another’s loss. Federal disability law entitles students with a qualifying condition to “reasonable accommodations”. Extra time is by far the most common, and each school decides who qualifies.
+
+For ADHD, the usual route is short. Many schools refer students to an outside psychiatrist, who reaches a diagnosis over two sessions of about forty-five minutes each. The assessment leans heavily on the student’s own account and on standard rating scales, which makes a diagnosis comparatively easy to obtain. That reliance has a professional pedigree. The Association on Higher Education and Disability, whose [2012 guidance on documentation](https://uagcmedia.static.arizona.edu/AU/PDF/AHEAD_Supporting-Accommodation-Requests%5B2%5D.pdf) is widely used by university disability offices, treats the student’s own account as the primary source of evidence and says it may be enough on its own to establish a disability and the need for an accommodation.{% cite source="Association on Higher Education and Disability. (2012). *Supporting accommodation requests: Guidance on documentation practices*. https://uagcmedia.static.arizona.edu/AU/PDF/AHEAD_Supporting-Accommodation-Requests%5B2%5D.pdf" /%} With student health insurance, each session typically costs less than thirty dollars. In the author’s experience, law schools also tend to ask for far less documentation than the Law School Admission Council, which administers the LSAT, or the state boards that run the bar exam.
+
+This essay sets aside whether that sense of unfairness is justified and asks a narrower question. Under the current rules, what would a rational student do, and what does her choice mean for everyone else in the room?
+
+## What an examination score is made of
+
+Start with the score itself. Suppose every student sits the same timed exam, and her score is the sum of four parts.
+
+{% math tex="y_i = \\theta_i - h\\cdot\\mathbf{1}[t_i = D] + \\beta_{t_i}\\, a_i + \\varepsilon_i" /%}
+
+{% math tex="\\theta_i \\sim N(0,1), \\qquad \\varepsilon_i \\sim N(0,\\sigma_\\varepsilon^2)" /%}
+
+{% table %}
+* Symbol
+* Meaning
+---
+* {% m tex="y_{i}" /%}
+* the student’s score on the exam
+---
+* {% m tex="\\theta_{i}" /%}
+* her underlying ability, measured in standard deviations
+---
+* {% m tex="t_{i}" /%}
+* her type, D if a disability genuinely affects her timed performance and N otherwise
+---
+* h
+* the penalty a disability imposes under standard time
+---
+* {% m tex="\\mathbf{1}[t_{i} = D]" /%}
+* a switch that equals 1 for a type-D student and 0 for everyone else
+---
+* {% m tex="a_{i}" /%}
+* a switch that equals 1 if she receives extra time
+---
+* {% m tex="\\beta_{t_i}" /%}
+* the boost from extra time, {% m tex="\\beta_{D}" /%} for type D and {% m tex="\\beta_{N}" /%} for type N
+---
+* {% m tex="\\varepsilon_{i}" /%}
+* luck on the day
+---
+* {% m tex="\\sigma_{\\varepsilon}^{2}" /%}
+* how much luck varies on a single exam
+---
+* N(0, 1)
+* a bell curve centred on 0 with a standard deviation of 1
+{% /table %}
+
+The first part is ability. The second is the penalty a disability imposes under standard time, and it applies only to students whose condition genuinely affects timed performance. The third is the boost from extra time, which a student gets only if her school grants it. The fourth is luck on the day. The penalty depends on who the student is; the boost depends on what she asks for and what the school allows. The rest of this essay looks at when a student will choose to ask.
+
+We assume ability and luck both follow the familiar bell curve. Ability serves as the unit of measurement, so every effect in the model is expressed in standard deviations of ability, and we set the luck of a single exam to vary as much as ability does, so that σε² = 1. Nobody has measured this for law school exams, and the choice is an assumption. The bell curve keeps the arithmetic simple. The specific numbers that follow depend on that choice. The direction of the results depends only on how students rank against one another, so it holds under any reasonably smooth distribution.
+
+Everything turns on one quantity, the gain that extra time gives a student without a relevant disability.
+
+{% math tex="\\beta_N = \\text{gain from extra time for a type-}N\\text{ student}" /%}
+
+If that gain were zero, nobody would bother to seek an accommodation she did not need. The evidence suggests the gain is real. A 2025 [review by Ofqual](https://www.gov.uk/government/publications/extra-time-in-assessments/extra-time-in-assessments-a-review-of-the-research-literature-on-the-effect-of-extra-time-on-assessment-outcomes-for-different-students), England’s exam regulator, finds that extra time helps whoever is short of time. Students without disabilities gain when a test stays rushed for everyone, and gain little when candidates already have enough time.{% cite source="Cuff, B. M. P., Keys, E., Churchward, D., Kennedy, L., & Holmes, S. (2025). *Extra time in assessments: A review of the research literature on the effect of extra time on assessment outcomes for different students* (Research Report 25/7267/1). Ofqual. https://www.gov.uk/government/publications/extra-time-in-assessments" /%} William Henderson’s [study of two American law schools](https://core.ac.uk/download/232649121.pdf) suggests that law school exams belong to the rushed kind. The LSAT, itself a timed test, predicted grades on three-hour in-class exams much better than grades on take-home exams or papers, while undergraduate grades predicted all three about equally well.{% cite source="Henderson, W. D. (2004). The LSAT, law school exams, and meritocracy: The surprising and undertheorized role of test-taking speed. *Texas Law Review, 82*, 975–1050. https://core.ac.uk/download/232649121.pdf" /%} Something the LSAT shares with in-class exams, and not with work done at leisure, affects who ends up on top. Speed is the obvious candidate.
+
+Henderson shows which way the effect runs, but nobody has measured how large it is in a law school essay exam. For a working figure, we borrow from the LSAT. Data from the [Law School Admission Council](https://www.lsac.org/sites/default/files/research/TR-26-01.pdf) show that candidates who took the test twice with extra time most often improved by about two points, while those who switched from standard to extra time most often improved by about seven. The difference, roughly five points or about half a standard deviation, is our default.{% cite source="Kelly, R., & Morgan, J. (2026). *LSAT performance with regional, gender, racial/ethnic, repeater, and accommodation breakdowns: 2018–2019 through 2024–2025 testing years* (Technical Report TR 26-01). Law School Admission Council. https://www.lsac.org/sites/default/files/research/TR-26-01.pdf" /%}
+
+{% math tex="\\beta_N \\approx 0.5" /%}
+
+We treat this figure as a reference point. The candidates who switched chose to do so, often after a disappointing first attempt, and they include students with and without disabilities. We set no upper limit on the gain, and we allow students without disabilities to gain as much as those with them. In a long essay exam, they may well do so.
+
+Two simplifications complete the setup.
+
+{% math tex="\\beta_N\\ \\text{is the same for every type-}N\\text{ student}, \\qquad \\beta_D = h" /%}
+
+The first is for convenience. In reality the gain varies from student to student, and those who stand to gain most are the most likely to apply, so this simplification understates both the temptation and its cost to others. The second gives the policy full credit on its own terms. Extra time may in practice overcompensate a student with a genuine disability; we assume it restores her exactly to where her ability would place her. That leaves a sharper question. Can a policy that does exactly what it is meant to do still reward the wrong people for seeking it?
+
+## From scores to rankings
+
+On a curve, a score matters only through the ranking it produces. Your rank is simply the share of classmates you outscore. Beat seventy of a hundred and you sit at the seventieth percentile.
+
+{% math tex="r_i = \\frac{1}{N-1}\\sum_{j \\neq i} \\mathbf{1}[\\,y_j < y_i\\,] \\;\\approx\\; \\Phi(z_i), \\qquad z_i = \\frac{y_i}{\\sigma_y}, \\qquad \\sigma_y = \\sqrt{1+\\sigma_\\varepsilon^2}" /%}
+
+{% table %}
+* Symbol
+* Meaning
+---
+* {% m tex="r_{i}" /%}
+* the student’s rank, the share of classmates who score below her
+---
+* N
+* the number of students in the class
+---
+* {% m tex="z_{i}" /%}
+* how many standard deviations her score sits above or below the middle of the class
+---
+* {% m tex="\\sigma_{y}" /%}
+* the spread of scores in the class, which combines the spread of ability and the spread of luck
+---
+* Φ
+* the bell-curve lookup that turns a position into a percentile
+{% /table %}
+
+The formula works much like a paediatrician’s growth chart. A doctor does not need to measure every child in the country to tell a parent that their daughter is taller than three-quarters of her peers. Because heights follow a known shape, one look at the chart is enough. Exam scores work the same way. Once we know that scores form a bell curve, we can read off the share of the class below any given score. All we need is the distance from the middle, measured in standard deviations. A student half a standard deviation above the middle outscores about 69 per cent of the class, and one a full standard deviation above outscores about 84 per cent.
+
+The curve also makes the contest zero-sum. Every pair of students has exactly one winner, so the total number of wins in a class is fixed, and the average rank is always one half.
+
+{% math tex="\\frac{1}{N}\\sum_{i} r_i = \\frac{1}{2}" /%}
+
+Whatever anyone scores, the class shares out the same total. When one student moves up, someone else moves down.
+
+Economists call this kind of contest a tournament. In a classic [1981 paper](https://www.nber.org/papers/w0401), Edward Lazear and Sherwin Rosen showed that paying people by rank can allocate effort as efficiently as paying them by output. They also showed that when the organiser knows each competitor’s ability in advance, a system of handicaps lets people of different abilities compete efficiently in the same contest.{% cite source="Lazear, E. P., & Rosen, S. (1981). Rank-order tournaments as optimum labor contracts. *Journal of Political Economy, 89*(5), 841–864. Working paper version at https://www.nber.org/papers/w0401" /%} An accommodation is just such a handicap. It returns to a student the time her condition takes from her. Lazear and Rosen’s condition is the catch. Their handicaps work because the organiser knows who needs one. In a law school, the student largely tells the school herself.
+
+Pradeep Dubey and John Geanakoplos sharpen the point. Their [model of grading](https://cowles.yale.edu/sites/default/files/2022-08/d1710.pdf) imagines students who care only about status, gaining a point for every classmate they outrank and losing one for every classmate who outranks them. On their analysis, grading on an absolute scale gives students stronger reasons to work than grading on a curve, at least when students’ scores are independent of one another.{% cite source="Dubey, P., & Geanakoplos, J. (2010). Grading exams: 100, 99, 98, … or A, B, C? *Games and Economic Behavior, 69*(1), 72–94. Working paper version, Cowles Foundation Discussion Paper No. 1710, at https://cowles.yale.edu/sites/default/files/2022-08/d1710.pdf" /%} For our purposes the lesson is simpler. Under absolute grading, one student’s extra time raises her own mark and leaves everyone else’s alone. The curve turns a private benefit into a cost borne by the rest of the room.
+
+What, then, is a place in the ranking worth? Two things matter. Each step up helps a little, through a stronger transcript and a wider choice of jobs. And some thresholds matter a great deal. In the author’s experience, large firms tend to screen out first-year applicants below a GPA of about 3.6, while the curve at many schools sets the median near 3.45 on a 4.3 scale and places roughly a fifth of students in the A range. On those figures the Big Law line falls close to the top quarter of the class. We therefore give rank a value that rises steadily and then jumps once, at the line. Figure 1 shows where that line falls.
+
+{% figure src="/images/essays/at-whose-cost/figure-1.png" size="full" caption="Where the Big Law line falls. First-semester GPAs on a strict curve with a median of 3.45 and a spread of about 0.23, so that a cut-off of 3.6 leaves about a quarter of the class above it. Figures are in the author’s experience and illustrative." alt="Bell curve of first-semester GPAs with the median at 3.45 and the Big Law cut-off at 3.6, about the 75th percentile, leaving roughly a quarter of the class above it." /%}
+
+{% math tex="W(r) = V \\cdot r \\;+\\; \\bar V \\cdot \\mathbf{1}[\\,r \\ge \\bar r\\,], \\qquad \\bar r \\approx 0.75" /%}
+
+{% table %}
+* Symbol
+* Meaning
+---
+* W(r)
+* what a rank of r is worth to the student
+---
+* V
+* the value of climbing one step up the ranking
+---
+* V̄
+* the extra value of clearing the Big Law line
+---
+* r̄
+* the rank at which that line falls, about the 75th percentile
+{% /table %}
+
+These figures vary from school to school and from year to year. Changing them moves the line up or down the class and changes how many students crowd around it. The direction of every result that follows stays the same.
+
+One more feature matters. A student who weighs extra time in her first semester can only guess where she will finish. If she expects to finish right around the line, she might put her chances of clearing 3.6 at around even. Extra time lifts those chances. And because the line sits near the crowded middle of the class, a great many students stand close enough to it to care. The next section measures how much extra time is worth to them.
+
+## What extra time is worth to one student
+
+Take a student at the exact middle of her class and give her extra time. On every exam she sits, she gains half a standard deviation of ability. What that buys her depends on how widely her classmates’ results are spread. On a single exam, luck spreads results out a great deal, so the gain amounts to only about a third of a standard deviation of that exam’s scores. Her first-semester GPA, however, averages five or so exams. Luck partly cancels out across them and GPAs bunch more tightly, while extra time keeps working on every paper. Measured against her classmates’ GPAs, the same gain grows to almost half a standard deviation, roughly a tenth of a GPA point. At the middle of the class, that lifts her rank by about 14 percentile points on a single exam and by about 18 across the semester. Averaging washes out luck, but it leaves the benefit of extra time intact.
+
+{% math tex="b_K = \\frac{\\beta_N}{\\sqrt{1 + \\sigma_\\varepsilon^2 / K}}, \\qquad b_1 = \\frac{0.5}{\\sqrt{1 + 1}} \\approx 0.35, \\qquad b_5 = \\frac{0.5}{\\sqrt{1 + 1/5}} \\approx 0.46" /%}
+
+That tenth of a point moves her past every classmate who stood between her old position and her new one. How many people that is depends on how crowded that stretch of the ranking is. In the middle of the class, where students bunch together, she overtakes nearly a fifth of the class. Near the top, where the field thins out, the same push gains her very little.
+
+{% math tex="\\Delta r_i = \\Phi(z_i + b) - \\Phi(z_i) \\;\\approx\\; b \\cdot \\phi(z_i)" /%}
+
+The formula reads the ranking twice, once after the move and once before, and takes the difference. The shorthand on the right says the same thing more plainly. The gain equals the distance moved times the density of classmates at the student’s position.
+
+What her classmates do barely changes this sum. Suppose a classmate also has extra time. Without it, our student would fall behind him; with it, she keeps pace. Suppose instead he sits the exam under standard conditions. Then extra time carries her past him. Either way, the improvement she buys is about the same.
+
+{% math tex="\\Delta r_i(p) = (1-p)\\,[\\Phi(z_i+b) - \\Phi(z_i)] \\;+\\; p\\,[\\Phi(z_i) - \\Phi(z_i-b)]" /%}
+
+Here p is the share of the class holding extra time it does not need. The first term counts the classmates without extra time whom she overtakes, the second the classmates with unneeded extra time whom she no longer trails. Near the middle of the class the two bracketed differences are equal, so the total stays about the same whatever p is. The value of the decision to apply, measured against not applying, hardly depends on p at all. Every student, looking at her own position, sees the same reason to apply, however many others have already done so. The consequences of that come in the next section.
+
+Then there is the Big Law line. A first-year student cannot know where she will finish. Her classmates arrived with similar LSAT scores and similar undergraduate records, and they sit the same classes at the same pace, so any early guess at her own GPA is rough. We assume her guess may miss by about one standard deviation, roughly a quarter of a GPA point. Her chance of clearing 3.6 depends on how far her expected position sits from the line, relative to that uncertainty. Extra time shifts the expected position up and raises the chance.
+
+{% math tex="\\Pr(\\text{clearing the line}) = \\Phi\\Big(\\frac{\\bar z_i - z^*}{u}\\Big), \\qquad u = 1" /%}
+
+{% table %}
+* Symbol
+* Meaning
+---
+* b
+* the gain from extra time, measured against the spread of first-semester GPAs
+---
+* K
+* the number of exams in the first semester, about five
+---
+* φ
+* how densely students crowd together at a given position
+---
+* p
+* the share of the class holding extra time it does not need
+---
+* z̄
+* where the student expects to finish, in standard deviations from the middle
+---
+* z\*
+* where the Big Law line falls, about 0.67 standard deviations above the middle
+---
+* u
+* how far her expectation may be off, set at one standard deviation
+{% /table %}
+
+Putting the two parts together gives the value of extra time at each point in the class, as Figure 2 shows.
+
+{% figure src="/images/essays/at-whose-cost/figure-2.png" size="full" caption="What extra time does for seven students at different points in the class. Each grey dot is where the student stands without extra time and each arrow shows where extra time takes her, measured by her final percentile on the left and her chance of clearing the Big Law cut-off on the right. Model calculations with a boost of half a standard deviation." alt="Arrows for seven students starting at different percentiles. Left panel shows how far extra time moves each up the class, from 4.3 points at the 93rd percentile to 17.6 at the 50th. Right panel shows each one's chance of clearing the Big Law cut-off rising, by 6.5 points at the 16th percentile and by about 18 points between the 62nd and 74th." /%}
+
+The two kinds of gain peak in neighbouring places. The general climb up the ranking is largest at the middle of the class. The jump in the chance of reaching Big Law is largest from about the 60th to the 75th percentile, just below the line. Together they make extra time most valuable to the broad band of students between the 30th and 85th percentiles, which is to say most of the class. Extra time matters least to those at the very top, who will clear the line anyway, and to those near the bottom, for whom it remains out of reach.
+
+The exact figures depend on assumptions we cannot pin down precisely. A larger or smaller gain from extra time, a different cutoff or a sharper sense of one’s own standing would move the numbers. The shape stays the same. Extra time is worth most to the crowded middle and upper middle of the class, where the competition for a place above the line is fiercest.
+
+## One student’s gain, everyone else’s loss
+
+Return to the examination hall. Its half-empty rows are a figure of speech. For the calculations we assume that about 35 per cent of the class sits the exam with extra time, and that 10 per cent of the class has a disability that genuinely calls for it, a figure that may well be on the high side. That leaves a quarter of the class holding an accommodation it does not need. We call that share p and the genuine share π.
+
+Because the ranking is zero-sum, every place an accommodated student gains comes from someone else. She gains against classmates who sat the exam under standard conditions and against those whose extra time only offsets a disability. Against others holding unneeded extra time, she merely keeps pace. This is a different quantity from the one in the previous section. There we asked how much better off she is applying than not applying, given what others do, and the answer barely depended on p. Here we ask how far she ends up ahead of where she would stand if nobody held unneeded extra time. That net gain shrinks as p grows, because more of her classmates have done the same. The students left in the room lose a little to each classmate who moved ahead of them, so their loss grows with p.
+
+{% math tex="\\text{gain to a student with unneeded extra time} = (1-p)\\,[\\Phi(z+b) - \\Phi(z)]" /%}
+
+{% math tex="\\text{loss to every other student} = p\\,[\\Phi(z) - \\Phi(z-b)]" /%}
+
+For a student in the middle of the class, the arithmetic is simple. Alone, extra time would lift her by about 18 percentile points. When a quarter of the class does the same, she keeps three-quarters of that gain, about 13 points, because only three-quarters of her classmates are left to overtake. Every other student loses a quarter of it, about 4.4 points, because a quarter of the class has moved ahead of them.
+
+{% table %}
+* Share of the class with unneeded extra time (p)
+* Rank gained by each such student (percentile points)
+* Rank lost by everyone else (percentile points)
+---
+* 10%
+* 15.8
+* 1.8
+---
+* 25%
+* 13.2
+* 4.4
+---
+* 50%
+* 8.8
+* 8.8
+---
+* 90%, every student without a disability
+* 1.8
+* 15.8
+{% /table %}
+
+The students who lose include the very people the policy was meant to protect. We assumed that extra time restores a student with a genuine disability exactly to where her ability would place her. That puts her on the same footing as a classmate who sits the exam under standard conditions. But that classmate is losing ground, and so is she. At p of one quarter, each of them drops about 4.4 percentile points. The accommodation gives her a fair start in a race that others are quietly rigging.
+
+The Big Law line makes the same point more sharply. Under a strict curve, a GPA of 3.6 always corresponds to roughly the top quarter of the class, so the number of students above the line is fixed. In a class of a hundred, that means twenty-five places. Without their extra time, the quarter of the class holding unneeded accommodations would win about a quarter of those places, six or so. With it, they win about nine. The other seventy-five students share what is left, and each one’s chance of clearing the line falls from 25 per cent to about 21 per cent. Figure 3 shows the count.
+
+{% figure src="/images/essays/at-whose-cost/figure-3.png" size="full" caption="Big Law places in a class of a hundred. With a quarter of the class holding unneeded extra time, those students take about nine of the twenty-five places above the line, against six if extra time gave them no edge. Model calculation." alt="Two rows of 25 dots. In the first, 6 are dark, the fair share. In the second, 9 are dark, the places actually won by students holding unneeded extra time." /%}
+
+None of this makes the class as a whole any better off. The total of everyone’s rank never changes, and neither does the number of places above the Big Law line, so the only net effect is the cost that every applicant pays to obtain an accommodation.
+
+{% math tex="\\sum_i r_i = \\frac{N}{2}, \\qquad \\text{total welfare} = \\frac{N V}{2} + \\bar V \\times (\\text{places above the line}) - c \\times (\\text{number of students with unneeded extra time})" /%}
+
+That cost is what turns the arithmetic into a trap. Seeking an accommodation takes time, money and a little paperwork. Suppose those add up to the equivalent of 5 percentile points. This figure covers only the practical side. It leaves out the moral cost of claiming a condition one does not have, including any worry about what classmates might think, which we take up later. Consider two students deciding at the same moment.
+
+{% table %}
+* 
+* The other student applies
+* The other student does not
+---
+* You apply
+* you −5, the other −5
+* you +13, the other −18
+---
+* You do not
+* you −18, the other +13
+* you 0, the other 0
+{% /table %}
+
+Whatever the other student does, applying leaves you better off. If she applies, applying saves you from a loss of 18 and costs you only 5. If she does not, applying wins you 13. Yet if both of you follow that logic, you end up where you started, each 5 points poorer. Game theorists call this structure a prisoner’s dilemma, and economists have used it to explain [doping in sport](https://mpra.ub.uni-muenchen.de/37322/), where each athlete faces the same choice against a field of rivals.{% cite source="Berentsen, A. (2002). The economics of doping. *European Journal of Political Economy, 18*(1), 109–127. https://mpra.ub.uni-muenchen.de/37322/" /%}
+
+The 5-point cost is an illustration, and in practice it is probably smaller. And the money involved, two short sessions largely covered by student health insurance, is trivial next to a lifetime of higher earnings. The smaller the cost, the stronger the pull of the trap.
+
+{% table %}
+* Symbol
+* Meaning
+---
+* p
+* the share of the class holding extra time it does not need, set at one quarter
+---
+* c
+* the practical cost of obtaining an accommodation, in time and money
+---
+* V
+* the value of climbing one step up the ranking
+{% /table %}
+
+## Why a rational student applies
+
+A student weighing an application does what anyone does before a decision. She compares what she stands to gain with what it will cost her. She applies when the first outweighs the second.
+
+{% math tex="a_i = 1 \\iff q \\cdot \\Delta W_i \\cdot (1-\\lambda) \\;>\\; c^{\\$} + c^{m}(p) + \\rho F" /%}
+
+{% table %}
+* Symbol
+* Meaning
+---
+* q
+* the chance that an application is approved
+---
+* {% m tex="\\Delta W_{i}" /%}
+* what extra time is worth to her, from the previous sections
+---
+* λ
+* how much an accommodation would count against her if others knew of it
+---
+* {% m tex="c^{\\$}" /%}
+* the money and time an application takes
+---
+* {% m tex="c^{m}" /%}(p)
+* the unease of conscience, which shrinks as more classmates apply
+---
+* ρ
+* the chance of being found out
+---
+* F
+* the penalty if she is
+{% /table %}
+
+Start with the left-hand side. The value of extra time we already know. For a student in the middle of the class it means about 18 percentile points and a jump from 25 to 42 per cent in her chance of reaching Big Law. The chance of approval, q, is close to certain for anyone who applies, given how much the assessment rests on her own account. And nothing discounts the prize. The [Law School Admission Council](https://lsac.org/lsat/lsac-policy-accommodations-test-takers-disabilities) reports accommodated LSAT scores exactly like any other and tells no law school who tested with extra time.{% cite source="Law School Admission Council. (n.d.). *LSAT accommodations*. Retrieved December 20, 2026, from https://lsac.org/lsat/lsac-policy-accommodations-test-takers-disabilities" /%} Law school transcripts, in the author’s experience, are just as silent. Employers see the grade and nothing behind it, so λ is zero.
+
+Now the right-hand side. Two short sessions, largely covered by insurance, cost little in money or time. The chance of being found out is close to nil. In the author’s experience, schools rarely if ever revisit a diagnosis once they have granted an accommodation, and the records stay confidential. That leaves conscience, which is real but grows weaker as more classmates apply and the practice comes to feel normal.
+
+The costs also fall unevenly. Families with money and know-how find their way to a sympathetic clinician more easily. The pattern starts well before law school. A [Wall Street Journal analysis](https://www.axios.com/2019/05/21/wealthy-students-standardized-tests-sat-act) of federal data found that 4.2 per cent of students held 504 plans, which grant accommodations such as extra time, in public schools where few pupils qualify for free lunches, against 1.6 per cent in schools where most do.{% cite source="Fernandez, M. (2019, May 21). Wealthy students disproportionately receive extra time on standardized tests. *Axios*. https://www.axios.com/2019/05/21/wealthy-students-standardized-tests-sat-act" /%}
+
+Put the two sides together and the result is stark. Across most of the class, the benefit dwarfs every cost except conscience. Only the very strongest students, who will clear the line anyway, gain too little to bother. For everyone else, conscience is the one thing left standing in the way. On the assumptions used later in this essay, it still holds back about seven in ten students without a disability.
+
+None of these terms is a law of nature. Each is set by someone, whether a school, a regulator, a clinician or the students themselves. The table below shows who sets each one and where it stands today.
+
+{% table %}
+* Term
+* Who sets it
+* Where it sits today
+* Effect
+---
+* q, the chance of approval
+* schools, disability offices, outside clinicians, federal rules
+* assessment rests largely on self-report
+* encourages applying
+---
+* ΔW, the value of extra time
+* exam design and grading policy
+* three-hour timed exams on a strict curve
+* encourages applying
+---
+* λ, the signal to others
+* disclosure rules at LSAC and law schools
+* complete confidentiality
+* encourages applying
+---
+* {% m tex="c^{\\$}" /%}, money and time
+* insurers and assessment practice
+* two short, cheap sessions
+* encourages applying
+---
+* {% m tex="c^{m}" /%}(p), conscience
+* classmates
+* weakens as more apply
+* encourages applying
+---
+* ρ, the chance of being caught
+* school audit practice
+* close to nil
+* encourages applying
+{% /table %}
+
+Every lever points the same way. The student who applies does nothing strange. She responds sensibly to the rules she finds.
+
+The LSAT offers a glimpse of how strongly students respond when those levers move. Until 2014 the Law School Admission Council flagged the scores of candidates who tested with extra time. A [federal consent decree](https://www.justice.gov/opa/pr/2014/May/14-crt-536.html) that year ended the practice and required broad reforms to how LSAC handled requests, which set λ to zero and raised q.{% cite source="U.S. Department of Justice. (2014, May 20). *Law School Admission Council agrees to systemic reforms and $7.73 million payment to settle Justice Department’s nationwide disability discrimination lawsuit* [Press release]. https://www.justice.gov/opa/pr/2014/May/14-crt-536.html" /%} In the years that followed, [according to LSAC](https://lsac.org/docs/default-source/research-%28lsac-resources%29/TR-17-03.pdf), requests for accommodations more than doubled, from 1,581 in 2012–13 to 3,789 in 2016–17, and the share approved rose from 46 to 79 per cent.{% cite source="Law School Admission Council. (2017). *Accommodated test-taker trends and performance for the June 2012 through February 2017 LSAT administrations* (Technical Report TR 17-03). https://lsac.org/docs/default-source/research-(lsac-resources)/TR-17-03.pdf" /%} Rising diagnoses doubtless played a part as well, so the episode is suggestive rather than conclusive. But it points in the direction the rule predicts.
+
+Why, then, are the levers set this way? The answer lies with the people who set them, and with which of their mistakes come back to haunt them.
+
+## The gatekeeper’s problem
+
+Picture the official in a school’s disability office who reviews requests for extra time. Each file holds a student’s account of her difficulties, a clinician’s diagnosis and a few completed questionnaires. None of it tells the official for certain who genuinely needs the time. The one thing she controls is how demanding to be.
+
+The evidence is also easy to shade. A [study of college students](https://pesquisa.bvsalud.org/portal/resource/es/mdl-17848130) assessed for ADHD and learning disorders found apparent symptom exaggeration at rates comparable to those seen in personal-injury cases.{% cite source="Sullivan, B., May, K., & Galbally, L. (2007). Symptom exaggeration by college adults in attention-deficit hyperactivity disorder and learning disorder assessments. *Applied Neuropsychology, 14*(3), 189–207. https://pesquisa.bvsalud.org/portal/resource/es/mdl-17848130" /%} A [clinic study](https://core.ac.uk/download/213062272.pdf) of adults assessed for ADHD went further. Among patients whose test performance showed suspect effort, 71 per cent would still have received a diagnosis on the strength of an interview alone, and 65 per cent with an interview and rating scales combined.{% cite source="Marshall, P. S., Hoelzle, J. B., Heyerdahl, D., & Nelson, N. W. (2016). The impact of failing to identify suspect effort in patients undergoing adult attention-deficit/hyperactivity disorder (ADHD) assessment. *Psychological Assessment, 28*(10), 1290–1302. https://doi.org/10.1037/pas0000247" /%} Even an official who wanted to separate genuine requests from the rest would find the files hard to tell apart.
+
+Whatever standard she picks, she will make mistakes. A lenient standard lets through students who do not need extra time. A strict one keeps more of them out but also turns away some students who do. Suppose, purely for illustration, that a hundred requests arrive. With the shares assumed earlier, about thirty come from students who genuinely need extra time and seventy from students who do not. A strict standard might wrongly refuse six genuine students and block forty of the others. A lenient one refuses no one and approves all seventy who do not need it.
+
+Which she prefers depends on what each mistake costs her personally.
+
+{% math tex="\\min_{\\tau}\\ \\ \\pi\\,[1 - q_D(\\tau)]\\,L_{FN} \\;+\\; (1-\\pi)\\,\\alpha\\,q_N(\\tau)\\,L_{FP}" /%}
+
+{% table %}
+* Symbol
+* Meaning
+---
+* τ
+* how demanding the official’s standard is
+---
+* π
+* the share of the class with a genuine disability
+---
+* {% m tex="q_{D}" /%}(τ)
+* the chance a genuine applicant is approved under that standard
+---
+* {% m tex="q_{N}" /%}(τ)
+* the chance an applicant without a disability is approved
+---
+* α
+* the share of students without a disability who apply
+---
+* {% m tex="L_{FN}" /%}
+* what wrongly refusing a genuine student costs the official
+---
+* {% m tex="L_{FP}" /%}
+* what wrongly approving a student who does not need it costs the official
+{% /table %}
+
+The first term counts the trouble from refusing genuine students, the second the trouble from approving the others. The official picks the standard that keeps her total trouble lowest. Everything therefore turns on the two costs, and they could hardly be more lopsided.
+
+A wrongful refusal comes back to haunt the institution that makes it. The student can complain, appeal and sue, and federal agencies may join her. The Law School Admission Council learned this the hard way. California’s civil rights agency sued it over its handling of accommodation requests, and the Department of Justice intervened. In the [2014 settlement](https://www.justice.gov/opa/pr/2014/May/14-crt-536.html), LSAC agreed to pay $7.73 million in penalties and damages, to stop flagging the scores of candidates who tested with extra time, and to grant automatically most accommodations a candidate had already received on exams such as the SAT or ACT.{% cite source="U.S. Department of Justice. (2014, May 20). *Law School Admission Council agrees to systemic reforms and $7.73 million payment to settle Justice Department’s nationwide disability discrimination lawsuit* [Press release]. https://www.justice.gov/opa/pr/2014/May/14-crt-536.html" /%} Any official who knows that history understands what a refusal can cost.
+
+The pressure has not eased. In December 2026 an advocacy group, Defending Education, [sued the federal government](https://allaboutlawyer.com/law-school-testing-accommodations-lawsuit/) on behalf of a law professor and two law students. Its complaint alleges that the Justice Department treats extra time for students who report anxiety, ADHD and similar conditions as a legal requirement, and that schools routinely grant time and a half or double time as a result. The court has yet to rule.{% cite source="All About Lawyer. (2026, December 10). Law school testing accommodations lawsuit 2026, federal suit challenges extra exam time for students with disabilities. https://allaboutlawyer.com/law-school-testing-accommodations-lawsuit/" /%} Whatever the outcome, the suit shows how officials perceive the rules. Refusing is the legally dangerous choice.
+
+A wrongful approval, by contrast, costs the official almost nothing. Its victims are the classmates who lose a few percentile points each. They cannot see who moved ahead of them, because the records are confidential. They have no obvious channel for complaint and no clear legal claim. A refusal creates one visible victim with a voice. An approval creates dozens of invisible victims who never learn they were harmed.
+
+With one cost high and the other close to zero, the official’s best course is plain. She sets the bar as low as she can defend and approves nearly everyone who asks. That explains why the chance of approval, q, sits near one.
+
+Nothing in the system pushes back. A looser standard draws more applicants, more of them without a genuine need, and their classmates lose more ground. None of that reaches the official’s desk, so the standard never tightens. Lazear and Rosen’s handicaps work when the organiser knows who is disadvantaged. Here the organiser struggles to tell, and also has every reason to err on the side of handing out the handicap.
+
+## When everyone else is doing it
+
+If applying pays so well, how many students end up applying? The answer depends on conscience, the one cost that still bites. Consciences differ. Some students would never feign a condition, whatever the prize. Others feel little qualm. Most sit somewhere in between, and each of them applies once the benefit outweighs her own particular unease.
+
+That unease does not stay fixed. It depends on what everyone else is doing. When one or two classmates hold extra time they do not need, applying feels like gaming the system. When a quarter of the class does, it starts to feel routine. When half do, the student who stays honest may begin to feel like the only one playing by rules nobody else respects. More applicants make each remaining student’s conscience lighter, which brings in more applicants still.
+
+The sociologist Mark Granovetter captured this kind of chain reaction in a [famous 1978 paper](https://doi.org/10.1086/226707).{% cite source="Granovetter, M. (1978). Threshold models of collective behavior. *American Journal of Sociology, 83*(6), 1420–1443. https://doi.org/10.1086/226707" /%} Imagine a hundred people in a square, each with a personal threshold, the number of others who must act before she will join in. The first person’s threshold is zero, the second’s is one, the third’s two, and so on up to ninety-nine. The first person acts, which moves the second, which moves the third, and before long all hundred have joined. Now replace the person whose threshold is one with someone whose threshold is two. The first person acts alone, nobody follows, and the cascade dies at once. Two crowds that look almost identical produce opposite outcomes. What decides the result is whether the chain reaction gets started.
+
+The same logic plays out in a law school over time. Students decide whether to apply partly by looking at how common unneeded extra time already is. If, at time T, more students find applying worthwhile than held extra time at time T−1, the share rises; if fewer do, it falls. The share stops moving only when the two are equal.
+
+{% math tex="p_T = (1-\\pi)\\,\\Phi\\!\\left(\\frac{G + \\kappa\\,p_{T-1} - \\mu}{\\omega}\\right)" /%}
+
+{% table %}
+* Symbol
+* Meaning
+---
+* {% m tex="p_{T}" /%}
+* the share of the class holding unneeded extra time at time T, one quarter today
+---
+* {% m tex="p_{T-1}" /%}
+* the same share at time T−1
+---
+* π
+* the share of the class with a genuine disability, assumed to be 10 per cent
+---
+* Φ
+* the share of a bell curve lying below a given point
+---
+* G
+* the average net benefit of applying, set to 1 as the unit of measurement
+---
+* μ
+* the average conscience cost when nobody holds unneeded extra time, in units of G
+---
+* ω
+* how widely students differ in conscience cost set against their own benefit, set to 1
+---
+* κ
+* how much each additional applicant lightens everyone else’s conscience
+{% /table %}
+
+Read from the inside out, the formula compares each student’s conscience cost with what applying is worth to her once the crowd is counted. The bell curve Φ turns that comparison into the share of students for whom applying wins, and the factor 1 − π confines it to students without a disability. Because the share at T−1 shapes the share at T, the outcome feeds on itself.
+
+G sets the scale. It stands for the net benefit of applying for an average student, which is the gain in rank and job prospects described earlier less the practical cost of 5 percentile points. We set it to 1 and measure every other term as a multiple of it. A conscience cost of 2, for instance, weighs twice as much as what the average student stands to gain. In the terms of the decision rule, G is the value of extra time, adjusted for the chance of approval and the signal to others, less the practical cost and the expected penalty. With approval near certain, no signal and almost no risk of detection, it comes down to the value of extra time less its practical cost.
+
+Students do not all gain the same amount. Extra time is worth most to students between roughly the 30th and 85th percentiles and much less to those at the top or bottom of the class. A student applies when her own benefit outweighs her own conscience cost, so what matters is the gap between the two, and that gap varies for two reasons. Consciences differ, and so do benefits. The formula keeps G as the class average and lets ω absorb both kinds of difference. We set ω at 1, so that a typical student’s gap departs from the average by about the size of the average benefit itself. This is an assumption. Differences in benefit alone are large. The climb up the ranking is about four times bigger in the middle of the class than near the top, and the rise in the chance of clearing the Big Law line, the main prize for most students, ranges from about 7 points near the bottom to 18 just below the line.
+
+The term κp carries the model’s account of conformity, and it rests on three simplifications. First, it is a straight line. Each extra percentage point of the class holding unneeded time eases conscience by the same amount, whether the share is rising from 2 to 3 per cent or from 40 to 41. In reality the first few cases may matter most, because they stop applying from feeling exceptional. Or the effect may build only once the practice is widespread. The shape decides where any tipping point falls, and the condition given below holds only for the straight line.
+
+Second, students cannot see p itself. Confidentiality lets them count who leaves the room but not why, so what they observe is everyone with extra time, the share p plus π. Because π stays fixed, its effect works like a lower starting conscience cost and folds into μ. It also means that genuine accommodations make applying feel more ordinary, through no fault of those who hold them.
+
+Third, students react to the share they saw at T−1 instead of forecasting the share at T. Letting them forecast would change how fast the share moves, but it would leave the steady states where they are.
+
+Depending on how strongly the crowd sways each conscience, a class can end up in one of two kinds of world. When conformity is weak, the class settles at a single share, and the problem remains. The benefit of applying persuades some students on its own, and conformity adds to their number. Each new applicant draws in less than one more, however, so the process soon runs out of steam. Where it settles depends on how the benefit compares with students’ consciences.
+
+When conformity is strong, two quite different outcomes become possible. In one, few students apply and applying still feels illegitimate, which keeps the numbers low. In the other, applying has become normal and most students without a genuine need do it. Between the two lies a tipping point. A class below it drifts back down towards the low outcome. A class above it slides up towards the high one.
+
+Which world a school is in comes down to a single test. The model does not assume the answer; the test decides it. What matters is how many new applicants each additional applicant draws in. If every student who applies tips fewer than one more classmate into applying, the process always settles down. If, somewhere along the way, each new applicant tips in more than one, the chain reaction can run away and a tipping point appears. When consciences are spread along a bell curve, the test takes this form, and a tipping point can exist only if it holds.
+
+{% math tex="(1-\\pi)\\,\\kappa \\;>\\; \\sqrt{2\\pi}\\,\\omega \\;\\approx\\; 2.5\\,\\omega" /%}
+
+where ω measures how widely students differ in conscience cost set against their own benefit. Put simply, a tipping point needs a pull of conformity, counted over the students able to apply, about two and a half times as large as that spread. The test decides only whether a tipping point exists, and the evidence below supplies its answer. Below it, unneeded extra time still settles at a positive share, set mainly by the benefit of applying. Above it, the share can also lock in at a much higher level. The more alike students are in their scruples, the smaller ω becomes and the easier the condition is to meet.
+
+Economists who study doping in sport show why tipping points are at least possible in law school. [Kjetil Haugen and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC3656928) show that when prizes rise in a straight line with rank, a field of athletes settles either on everyone doping or on everyone staying clean. When prizes rise unevenly, the outcomes become more varied and harder to predict, and the unpredictability grows with the number of competitors.{% cite source="Haugen, K. K., Nepusz, T., & Petróczi, A. (2013). The multi-player performance-enhancing drug game. *PLoS ONE, 8*(5), e63306. https://doi.org/10.1371/journal.pone.0063306" /%} A law school class has both features. Its rewards climb steadily and then jump at the Big Law line, and it contains dozens or hundreds of competitors.
+
+What makes conformity strong? Several features of law school point the same way.
+
+1. **Visibility.** Confidentiality hides who holds extra time but not how many. Students can count the empty seats for themselves.
+1. **Talk.** Students compare notes on which clinicians to see and what to say. The more freely that information flows, the cheaper and more ordinary applying becomes.
+1. **Similarity.** Conformity dominates when consciences differ little. A law school class is a remarkably uniform group, selected on the same scores, facing the same pressures and chasing the same jobs.
+1. **Framing.** Schools and disability offices present accommodations as routine support, and rightly so for students who need them. The same message makes applying feel unremarkable to those who do not.
+
+The effect itself is well documented in a related setting. A [study of three US military academies](https://jhr.uwpress.org/content/43/1/173) found that each additional student who cheated led roughly 0.61 to 0.75 more to cheat, multiplying the initial effect about threefold.{% cite source="Carrell, S. E., Malmstrom, F. V., & West, J. E. (2008). Peer effects in academic cheating. *Journal of Human Resources, 43*(1), 173–207. https://jhr.uwpress.org/content/43/1/173" /%} That is a powerful amplifier, though on average still short of the runaway case, in which each new participant draws in more than one other. Breaking an honour code differs from feigning ADHD, and a military academy differs from a law school, so the figure serves only as a rough guide.
+
+That figure, together with the assumptions so far, lets us put numbers on the model and run the test. Two unknowns remain, μ and κ, and the assumed share supplies only one equation. With a quarter of the class holding unneeded extra time and π at 10 per cent, the formula holds only if an average student’s conscience, after the crowd has eased it, costs about 1.6 times her net benefit. That single figure cannot say how much of the cost is conscience itself and how much the crowd has already taken away. The military-academy study supplies the second equation. If each additional applicant draws in 0.68 more, the midpoint of its range, the pull of conformity κ comes to about 2.25, and the conscience cost before any easing, μ, to about 2.15. Across the study’s range, κ runs from 2.0 to 2.5. The verdict of the test does not depend on the value assumed for ω, because the estimate of κ rises and falls in step with it.
+
+On these figures the test fails. At its steepest, the curve draws in about 0.8 new applicants for each additional one, short of the one needed for a tipping point, and κ would have to exceed about 2.8 for the test to pass. The calibrated class therefore has a single steady state, at the quarter we assume, as panel A of Figure 4 shows. Conformity still matters a great deal. Each applicant draws in about two-thirds of another, so any change that directly persuades one student to apply, or to refrain, ends up moving about three.
+
+Panel B is a counterfactual. It asks what a law school would look like if conformity there were stronger than the evidence suggests, with κ at 4 and μ re-chosen so that a quarter of the class still applies. The same quarter then becomes a tipping point. A small fall would let the class unwind to about 12 per cent, and a small rise would carry it to about 87 per cent. Where that tipping point sits follows from how the panel was built and tells us nothing on its own. What the panel shows is the shape of a strong-conformity world, with two stable outcomes far apart and an unstable point between them.
+
+{% figure src="/images/essays/at-whose-cost/figure-4.png" size="full" caption="How the share of students holding unneeded extra time evolves. Each solid curve gives the share at time T that follows from a given share at time T−1, and the dotted paths trace the share step by step. Where a curve meets the 45-degree line, the share stops changing. Both panels set G and ω to 1 and π to 10 per cent, and choose μ so that a quarter of the class holds unneeded extra time. Panel A uses the calibrated κ of about 2.25. Panel B is a counterfactual with a κ of 4, and its tipping point sits at 25 per cent by construction." alt="Two panels plotting the share holding unneeded extra time at time T against the share at time T−1. In panel A, with calibrated conformity, paths from 5 and 60 per cent both converge to a single steady state at 25 per cent. In panel B, a counterfactual with stronger conformity, 25 per cent is a tipping point; a path from 20 per cent falls to about 12 per cent and a path from 30 per cent rises to about 87 per cent." /%}
+
+Which of the two worlds a school is in matters for policy. Where conformity is strong, the consequences are uncomfortable. First, once a class passes the tipping point, it is hard to bring back. Applying has come to feel normal, so a modest tightening of the rules barely registers against consciences that the crowd has already eased. Second, small reforms may achieve nothing at all, because only a change large enough to push the class back below the tipping point will shift where it settles. Schools with similar students and identical federal rules can therefore end up in very different places, depending on whether the chain reaction ever got going. Where conformity is weaker, as our calibration suggests on average, reform works more predictably, and the multiplier of about three works in its favour.
+
+The competition does not stop at whether to apply. Students can also seek more time, double rather than time and a half, and each extra increment buys another step up the ranking.
+
+## What a transcript stops telling employers
+
+Employers read first-year grades as evidence of ability. Big Law firms recruit on them before most students have done any legal work, so a GPA often stands in for everything a firm cannot yet observe. Extra time held without need adds a boost that has nothing to do with ability, and that weakens what the grades can say.
+
+One way to measure the damage is the correlation between GPA and ability, which runs from 0 when grades tell an employer nothing to 1 when they rank students exactly by ability. With grades averaged over K exams, it works out as follows.
+
+{% math tex="\\operatorname{corr}(\\text{GPA}, \\theta) = \\frac{1}{\\sqrt{1 + \\sigma_\\varepsilon^2 / K + p\\,(1-p)\\,\\beta_N^2}}" /%}
+
+{% table %}
+* Symbol
+* Meaning
+---
+* corr(GPA, θ)
+* how closely first-semester GPA tracks ability
+---
+* {% m tex="\\sigma_{\\varepsilon}^{2}" /%}
+* the spread of luck on a single exam, set to 1
+---
+* K
+* the number of exams in the GPA, about five
+---
+* p
+* the share of the class holding unneeded extra time
+---
+* {% m tex="\\beta_{N}" /%}
+* the boost from extra time, set to 0.5
+{% /table %}
+
+Under the root sits the spread of GPAs across the class. The first term is the spread of ability, the signal employers want. The second is the luck that survives averaging. The third is new. It measures the spread that appears when some students get the boost and others do not, a spread unrelated to how able anyone is. Students with a genuine disability add nothing to it, because their extra time only restores them to where their ability would place them.
+
+By this measure the damage looks slight. With a quarter of the class holding unneeded extra time, the correlation slips from 0.91 to 0.90. Luck already blurs grades so much that one more blur barely shows.
+
+Employers, however, do not use the whole distribution. They draw a line near the top and interview the students above it, and at that line the picture changes.
+
+{% table %}
+* Share holding unneeded extra time
+* Correlation of GPA with ability
+* Their share of the top quarter
+* Their share of the top tenth
+* Top-quarter places held by students outside the true top quarter
+* Chance of a top-quarter place for everyone else
+---
+* 0%
+* 0.91
+* 0%
+* 0%
+* 21%
+* 25%
+---
+* 10%
+* 0.90
+* 16%
+* 19%
+* 22%
+* 23%
+---
+* 25%
+* 0.90
+* 37%
+* 42%
+* 24%
+* 21%
+---
+* 50%
+* 0.89
+* 64%
+* 69%
+* 24%
+* 18%
+{% /table %}
+
+With a quarter of the class holding unneeded extra time, those students take about 37 per cent of the places in the top quarter and about 42 per cent in the top tenth. Figure 5 shows the pattern. The higher the line, the more they are over-represented, because a fixed boost counts for most where few students stand. Luck behaves differently. Even with no one gaming the system, about a fifth of the top quarter would fall outside it on ability alone, but luck lands on students at random. Extra time lands on the same students on every exam, and an employer cannot tell who they are. Schools keep accommodations confidential, and in the author’s experience transcripts do not record them.
+
+{% figure src="/images/essays/at-whose-cost/figure-5.png" size="full" caption="Students holding unneeded extra time at the top of the class. With a quarter of the class holding it, they fill about 37 per cent of the top quarter and 42 per cent of the top tenth. Model simulation." alt="Three bars. Students holding unneeded extra time are 25 per cent of the class, 37 per cent of the top quarter and 42 per cent of the top tenth." /%}
+
+The correlation, in other words, hides the harm. A number that barely moves sits on top of a shortlist that has been substantially rewritten.
+
+These figures assume that students holding unneeded extra time are scattered at random through the class. In practice the benefit is largest in the middle of the class and around the Big Law line, so students near the line may apply more often than others. That would concentrate the distortion exactly where employers look.
+
+## What would change the incentives
+
+The model does not say who is honest. It says which rules make dishonesty pay, and each of those rules corresponds to a term that someone can change. Any reform has to pass two tests. It should shrink the number of students holding extra time they do not need, and it should avoid shifting the burden onto students who genuinely need it. Most levers pass the first test only by failing the second.
+
+Most of what a student gains from extra time comes from one place, the Big Law line. A small rise in GPA is worth little in itself and a great deal when it carries her across the cut-off. The levers below are judged with that in mind. Their effects are described by direction only, because the model has too many assumed parts to support precise forecasts.
+
+**Exam design.** The most powerful lever works on the benefit itself. Extra time helps students without a disability only when an exam is rushed for everyone.{% cite source="Cuff, B. M. P., Keys, E., Churchward, D., Kennedy, L., & Holmes, S. (2025). *Extra time in assessments: A review of the research literature on the effect of extra time on assessment outcomes for different students* (Research Report 25/7267/1). Ofqual. https://www.gov.uk/government/publications/extra-time-in-assessments" /%} Give every student enough time, through longer sittings, shorter questions or take-home papers, and the gain from extra time shrinks towards zero. Even a partial cut matters, because it reduces the number of students whom extra time carries over the Big Law line. Nobody has to prove anything, and students with a genuine disability keep the accommodation they need. The price is that the exam tests speed less. Lawyers do work under time pressure, so a school may judge that speed belongs in the assessment. If so, it should say so openly and accept that extra time then carries real value for anyone who obtains it.
+
+**Grading.** Absolute grading removes the direct harm to classmates’ marks, since one student’s extra time no longer pushes anyone else down.{% cite source="Dubey, P., & Geanakoplos, J. (2010). Grading exams: 100, 99, 98, … or A, B, C? *Games and Economic Behavior, 69*(1), 72–94. Working paper version, Cowles Foundation Discussion Paper No. 1710, at https://cowles.yale.edu/sites/default/files/2022-08/d1710.pdf" /%} It leaves the race for jobs untouched, because employers rank students themselves.
+
+**Employers.** The jump at the Big Law line is set by firms, and it is where most of the benefit lies. Firms that leaned less on a hard first-year GPA cut-off, weighing later grades, writing samples or interviews instead, would shrink the prize that extra time buys near the line. No single school can make that change, but firms have their own reason to want it, since the grades they screen on have become less reliable at exactly that point. Coarser grades push the other way. They blunt the value of small gains elsewhere in the class but turn each grade boundary into a cliff, and a cliff rewards anything that helps a student over it.
+
+**Approval and its cost.** Schools could make approval harder or more expensive, with longer assessments and tests designed to detect exaggerated symptoms.{% cite source="Sullivan, B., May, K., & Galbally, L. (2007). Symptom exaggeration by college adults in attention-deficit hyperactivity disorder and learning disorder assessments. *Applied Neuropsychology, 14*(3), 189–207. https://pesquisa.bvsalud.org/portal/resource/es/mdl-17848130" /%}{% cite source="Marshall, P. S., Hoelzle, J. B., Heyerdahl, D., & Nelson, N. W. (2016). The impact of failing to identify suspect effort in patients undergoing adult attention-deficit/hyperactivity disorder (ADHD) assessment. *Psychological Assessment, 28*(10), 1290–1302. https://doi.org/10.1037/pas0000247" /%} But every hurdle falls on genuine applicants too, and hardest on those without money or know-how, the same gap already visible in who receives accommodations.{% cite source="Fernandez, M. (2019, May 21). Wealthy students disproportionately receive extra time on standardized tests. *Axios*. https://www.axios.com/2019/05/21/wealthy-students-standardized-tests-sat-act" /%} A stricter standard also refuses more genuine students, the very mistake the law punishes most heavily.{% cite source="U.S. Department of Justice. (2014, May 20). *Law School Admission Council agrees to systemic reforms and $7.73 million payment to settle Justice Department’s nationwide disability discrimination lawsuit* [Press release]. https://www.justice.gov/opa/pr/2014/May/14-crt-536.html" /%}
+
+**The gatekeeper’s incentives.** The deeper problem lies in what each mistake costs the official. Wrongful approvals cost her nothing because their victims are invisible. A school could change that without exposing any individual, by publishing each year the share of students who sit exams with extra time. A figure far above any plausible rate of genuine need would then be visible to faculty, students and accreditors, and the official would bear some of the cost of approving too freely.
+
+**Disclosure.** Flagging accommodated grades would restore the information employers lose, and would deter many applicants, since it strikes at the very prize they seek. It would also stigmatise every genuine student, and the 2014 settlement ended exactly this practice at LSAC.{% cite source="U.S. Department of Justice. (2014, May 20). *Law School Admission Council agrees to systemic reforms and $7.73 million payment to settle Justice Department’s nationwide disability discrimination lawsuit* [Press release]. https://www.justice.gov/opa/pr/2014/May/14-crt-536.html" /%} This lever is probably closed.
+
+**Detection.** Occasional re-assessment works like a higher cost. It deters applicants without a genuine need, but it intrudes on those with one, and the evidence it would rely on is, as we saw, hard to read.
+
+**Conscience and conformity.** Honour codes, open discussion of who bears the cost, and plain information about how many students hold extra time can all raise the moral cost of applying. Even a modest rise matters, because conformity amplifies any change. The same amplification warns against complacency. If conformity at a particular school is stronger than our estimate, the class may already sit past a tipping point, and only a large, combined reform will move it.
+
+The levers differ most in who pays. Harder screening, disclosure and audits all ask students with a genuine disability to share the cost of catching those without one. Changes to exam design ask nothing of them. They remove the reason to apply instead of trying to catch the applicants, which makes exam design the natural place to start.
+
+Return one last time to the examination hall. Most of the students in the other room are doing what the rules invite. Fixing the room means changing the rules, so that a second room offers nothing to anyone who does not need it.
