@@ -77,6 +77,15 @@ const components = {
         ],
         defaultValue: 'full',
       }),
+      tone: fields.select({
+        label: 'Kind',
+        description: 'Chart: a diagram on a white background; it is recoloured to sit quietly in night mode. Photo: shown exactly as it is.',
+        options: [
+          { label: 'Chart / diagram 图表', value: 'chart' },
+          { label: 'Photo 照片', value: 'photo' },
+        ],
+        defaultValue: 'chart',
+      }),
       caption: fields.text({ label: 'Caption', multiline: true }),
       alt: fields.text({ label: 'Alt text (describes the image for screen readers)' }),
     },

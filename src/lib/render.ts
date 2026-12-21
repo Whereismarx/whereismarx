@@ -66,13 +66,13 @@ export function renderBody(doc: Node, lang: Lang): Rendered {
   const tex = (s: string, display: boolean) =>
     rawTok(katex.renderToString(String(s || ''), { displayMode: display, throwOnError: false, output: 'html' }));
 
-  const figure = (n: Node, src: string, alt: string, caption: string, size: string) => {
+  const figure = (n: Node, src: string, alt: string, caption: string, size: string, tone = 'chart') => {
     const no = ++fN;
     const kids: RenderableTreeNode[] = [new Tag('img', { src, alt: alt || caption || '', loading: 'lazy', decoding: 'async' })];
     const cap: RenderableTreeNode[] = [new Tag('span', { class: 'lab' }, [lang === 'zh' ? '图 ' + no : 'Fig. ' + no])];
     if (caption) cap.push(caption);
     kids.push(new Tag('figcaption', {}, cap));
-    return new Tag('figure', { class: 'zoom ' + (size === 'small' ? 'side' : 'full'), tabindex: '0' }, kids);
+    return new Tag('figure', { class: 'zoom ' + (size === 'small' ? 'side' : 'full') + (tone === 'photo' ? ' photo' : ' chart'), tabindex: '0' }, kids);
   };
 
   const config: Config = {
@@ -156,12 +156,12 @@ export function renderBody(doc: Node, lang: Lang): Rendered {
       },
       figure: {
         selfClosing: true,
-        attributes: { src: { type: String }, size: { type: String }, caption: { type: String }, alt: { type: String } },
+        attributes: { src: { type: String }, size: { type: String }, caption: { type: String }, alt: { type: String }, tone: { type: String } },
         transform(n) {
           const a = n.attributes;
           let src = String(a.src || '');
           if (src && !src.startsWith('/') && !/^https?:/.test(src)) src = '/images/essays/' + src;
-          return figure(n, src, a.alt, a.caption, a.size);
+          return figure(n, src, a.alt, a.caption, a.size, a.tone || 'chart');
         },
       },
     },

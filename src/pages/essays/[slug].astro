@@ -159,6 +159,9 @@ body{overflow-x:clip}
 #text .zh figcaption{font-size:14px;line-height:1.7}
 #text figcaption .lab{color:var(--ink);margin-right:8px}
 #text figure.zoom{cursor:zoom-in}
+/* charts on white: blend into the page by day, recolour (light-on-dark, hues kept) by night */
+#text figure.chart img,#modal img.chart{mix-blend-mode:multiply;transition:filter .8s}
+html[data-theme=night] #text figure.chart img,html[data-theme=night] #modal img.chart{filter:invert(1) hue-rotate(180deg) brightness(.86);mix-blend-mode:screen}
 #text figure.side{float:right;width:44%;margin:8px 0 14px 30px}
 .refs{clear:both;margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:17px;line-height:1.45}
 .refs ol{padding-left:22px;margin:12px 0 0}
@@ -342,7 +345,7 @@ function quoteCard(t: string) {
 
 /* figures open larger */
 document.querySelectorAll<HTMLElement>('#text figure.zoom').forEach((f) => {
-  const go = () => { const im = f.querySelector('img')!.cloneNode() as HTMLImageElement; im.removeAttribute('loading'); im.style.width = 'min(900px,88vw)'; modal(im, f.querySelector('figcaption')?.textContent || ''); };
+  const go = () => { const im = f.querySelector('img')!.cloneNode() as HTMLImageElement; im.removeAttribute('loading'); if (f.classList.contains('chart')) im.classList.add('chart'); im.style.width = 'min(900px,88vw)'; modal(im, f.querySelector('figcaption')?.textContent || ''); };
   f.onclick = go; f.onkeydown = (e) => { if (e.key === 'Enter') go(); };
 });
 $('mclose').onclick = () => $('modal').classList.remove('show');

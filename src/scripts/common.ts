@@ -44,6 +44,7 @@ export function setLang(l: Lang) {
 export function setTheme(t: Theme) {
   state.theme = t;
   store('wim-theme', t);
+  root.dataset.theme = t;
   Object.entries(PALETTE[t]).forEach(([k, v]) => root.style.setProperty('--' + k, v));
   mark();
   dispatchEvent(new CustomEvent('wim:theme', { detail: t }));
