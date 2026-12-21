@@ -17,6 +17,7 @@ export type Essay = {
   main: string;
   secondary: string[];
   fiction: boolean;
+  footnotes: boolean;
   links: { slug: string; type: string }[];
   zhTitle: string;
   zhQuestion: string;
@@ -56,13 +57,14 @@ async function load(): Promise<Essay[]> {
       main: e.mainLens || 'Desire',
       secondary: ((e.secondaryLenses || []) as string[]).filter((l) => l !== e.mainLens),
       fiction: !!e.fiction,
+      footnotes: (e as any).citeStyle === 'footnotes',
       links: (e.related || []).filter((r: any) => r.essay).map((r: any) => ({ slug: r.essay as string, type: r.type as string })),
       zhTitle: (e.zh.title || '').trim(),
       zhQuestion: (e.zh.question || '').trim(),
       no: '',
       readable,
-      en: readable && hasBody(enDoc) ? renderBody(enDoc, 'en') : null,
-      zh: readable && hasBody(zhDoc) ? renderBody(zhDoc, 'zh') : null,
+      en: readable && hasBody(enDoc) ? renderBody(enDoc, 'en', (e as any).citeStyle === 'footnotes') : null,
+      zh: readable && hasBody(zhDoc) ? renderBody(zhDoc, 'zh', (e as any).citeStyle === 'footnotes') : null,
     });
   }
   // archive numbers follow publication date

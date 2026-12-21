@@ -6,6 +6,7 @@ mainLens: Norm
 secondaryLenses:
   - Value
 fiction: false
+citeStyle: footnotes
 related: []
 zh:
   title: 代价由谁承担？

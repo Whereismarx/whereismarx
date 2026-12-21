@@ -151,6 +151,15 @@ export default config({
         mainLens: fields.select({ label: 'Main lens 主视角', options: LENSES, defaultValue: 'Desire' }),
         secondaryLenses: fields.multiselect({ label: 'Secondary lenses 辅视角', options: LENSES }),
         fiction: fields.checkbox({ label: 'Fiction † 虚构', defaultValue: false }),
+        citeStyle: fields.select({
+          label: 'Citation style 引用方式',
+          description: 'References: a source cited twice keeps one number. Footnotes: every citation gets its own number, in order (write a repeat as “Author (year), note 10.”).',
+          options: [
+            { label: 'References 参考文献（同一出处同一编号）', value: 'references' },
+            { label: 'Footnotes 脚注（每处引用单独编号）', value: 'footnotes' },
+          ],
+          defaultValue: 'references',
+        }),
         related: fields.array(
           fields.object({
             essay: fields.relationship({ label: 'Essay', collection: 'essays' }),

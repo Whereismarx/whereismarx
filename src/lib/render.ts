@@ -32,10 +32,13 @@ export const hasBody = (doc: Node | undefined | null) =>
  * margin notes get ids, level-2 headings feed the section index,
  * formulas are rendered with KaTeX.
  */
-export function renderBody(doc: Node, lang: Lang): Rendered {
+export function renderBody(doc: Node, lang: Lang, footnotes = false): Rendered {
   const p = lang === 'zh' ? 'z' : '';
   const refs: string[] = [];
   const refNo = new Map<string, number>();
+  // footnote style: every citation gets its own number, in order of appearance
+  const citeNos: number[] = [];
+  let cN = 0;
   // Markdoc copies nodes before transforming, so ids are handed out by order of appearance
   let hN = 0, nN = 0, fN = 0;
   const notes: Rendered['notes'] = [];
@@ -44,7 +47,11 @@ export function renderBody(doc: Node, lang: Lang): Rendered {
   for (const n of doc.walk()) {
     if (n.type === 'tag' && n.tag === 'cite') {
       const s = String(n.attributes.source || '').trim();
-      if (s && !refNo.has(s)) {
+      if (!s) continue;
+      if (footnotes) {
+        refs.push(s);
+        citeNos.push(refs.length);
+      } else if (!refNo.has(s)) {
         refs.push(s);
         refNo.set(s, refs.length);
       }
@@ -134,7 +141,8 @@ export function renderBody(doc: Node, lang: Lang): Rendered {
         inline: true,
         attributes: { source: { type: String } },
         transform(n) {
-          const k = refNo.get(String(n.attributes.source || '').trim());
+          const src = String(n.attributes.source || '').trim();
+          const k = footnotes ? (src ? citeNos[cN++] : 0) : refNo.get(src);
           if (!k) return '';
           return new Tag('a', { class: 'ref', href: '#' + p + 'r' + k }, [String(k)]);
         },

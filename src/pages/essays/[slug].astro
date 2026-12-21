@@ -29,10 +29,10 @@ const enNote = a.en ? '' : 'This entry is currently available in Chinese only.';
 const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}</span><span class="zh">${zh}</span></span>`;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // *italic* in a reference becomes italic; web addresses become links
-const fmtRef = (s: string) => esc(s).replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/(https?:\/\/[^\s<]+[^\s<.,;)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const fmtRef = (s: string, p = '') => esc(s).replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/(https?:\/\/[^\s<]+[^\s<.,;)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(note |见注 )(\d+)/g, (_, w, n) => `${w}<a href="#${p}r${n}">${n}</a>`);
 const refs = (r: Rendered, p: string, zh: boolean) =>
   r.refs.length
-    ? `<section class="refs"><span class="lab">${zh ? '参考文献' : 'References'}</span><ol>${r.refs.map((s, i) => `<li id="${p}r${i + 1}">${fmtRef(s)}</li>`).join('')}</ol></section>`
+    ? `<section class="refs"><span class="lab">${a.footnotes ? (zh ? '注释' : 'Notes') : zh ? '参考文献' : 'References'}</span><ol>${r.refs.map((s, i) => `<li id="${p}r${i + 1}">${fmtRef(s, p)}</li>`).join('')}</ol></section>`
     : '';
 const toc = (r: Rendered) => r.heads.map((h) => `<a href="#${h.id}">${esc(h.num + ' ' + h.text)}</a>`).join('');
 const desc = a.question || a.zhQuestion || a.title;
