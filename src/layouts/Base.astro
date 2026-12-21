@@ -2,6 +2,7 @@
 import '@fontsource-variable/cormorant-garamond/wght.css';
 import '@fontsource-variable/noto-serif-sc/wght.css';
 import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props { title: string; titleZh?: string; description?: string; image?: string; bodyClass?: string }
 const { title, titleZh = title, description = 'Whereismarx — an observatory archive of essays read through six lenses: desire, norm, value, impermanence, sign and form.', image, bodyClass } = Astro.props;
@@ -39,5 +40,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <body class={bodyClass}>
 <slot />
 <div id="toast" role="status"></div>
+<Analytics />
 </body>
 </html>
