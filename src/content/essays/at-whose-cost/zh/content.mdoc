@@ -24,43 +24,45 @@
 
 先从分数本身说起。假设每个学生参加同一场限时考试，她的分数由四个部分相加而成。
 
-{% math tex="y_i = \\theta_i - h\\cdot\\mathbf{1}[t_i = D] + \\beta_{t_i}\\, a_i + \\varepsilon_i" /%}
+{% math
+   tex="y_i = \\theta_i - h\\cdot\\mathbf{1}[t_i = D] + \\beta_{t_i}\\, a_i + \\varepsilon_i" /%}
 
-{% math tex="\\theta_i \\sim N(0,1), \\qquad \\varepsilon_i \\sim N(0,\\sigma_\\varepsilon^2)" /%}
+{% math
+   tex="\\theta_i \\sim N(0,1), \\qquad \\varepsilon_i \\sim N(0,\\sigma_\\varepsilon^2)" /%}
 
 {% table %}
-* 符号
-* 含义
+- 符号
+- 含义
 ---
-* {% m tex="y_{i}" /%}
-* 学生的考试分数
+- {% m tex="y_{i}" /%}
+- 学生的考试分数
 ---
-* {% m tex="\\theta_{i}" /%}
-* 她的真实能力，以标准差为单位
+- {% m tex="\\theta_{i}" /%}
+- 她的真实能力，以标准差为单位
 ---
-* {% m tex="t_{i}" /%}
-* 她的类型：若残障确实影响她的限时表现则为 D，否则为 N
+- {% m tex="t_{i}" /%}
+- 她的类型：若残障确实影响她的限时表现则为 D，否则为 N
 ---
-* h
-* 在标准时间下，残障造成的扣分
+- h
+- 在标准时间下，残障造成的扣分
 ---
-* {% m tex="\\mathbf{1}[t_{i} = D]" /%}
-* 一个开关：D 类学生为 1，其他人为 0
+- {% m tex="\\mathbf{1}[t_{i} = D]" /%}
+- 一个开关：D 类学生为 1，其他人为 0
 ---
-* {% m tex="a_{i}" /%}
-* 一个开关：获得加时则为 1
+- {% m tex="a_{i}" /%}
+- 一个开关：获得加时则为 1
 ---
-* {% m tex="\\beta_{t_i}" /%}
-* 加时带来的提升：D 类为 {% m tex="\\beta_{D}" /%}，N 类为 {% m tex="\\beta_{N}" /%}
+- {% m tex="\\beta_{t_i}" /%}
+- 加时带来的提升：D 类为 {% m tex="\\beta_{D}" /%}，N 类为 {% m tex="\\beta_{N}" /%}
 ---
-* {% m tex="\\varepsilon_{i}" /%}
-* 当天的运气
+- {% m tex="\\varepsilon_{i}" /%}
+- 当天的运气
 ---
-* {% m tex="\\sigma_{\\varepsilon}^{2}" /%}
-* 单场考试中运气的波动幅度
+- {% m tex="\\sigma_{\\varepsilon}^{2}" /%}
+- 单场考试中运气的波动幅度
 ---
-* N(0, 1)
-* 以 0 为中心、标准差为 1 的钟形曲线
+- N(0, 1)
+- 以 0 为中心、标准差为 1 的钟形曲线
 {% /table %}
 
 第一部分是能力。第二部分是残障在标准时间下造成的扣分，只适用于那些病情确实影响限时表现的学生。第三部分是加时带来的提升，只有学校批准了才有。第四部分是当天的运气。扣分取决于学生是谁；提升取决于她申请了什么、学校允许了什么。本文其余部分要讨论的，就是一个学生什么时候会选择去申请。
@@ -81,7 +83,8 @@ Henderson 指出了效应的方向，但没有人测量过它在法学院论述�
 
 还有两个简化设定。
 
-{% math tex="\\beta_N\\ \\text{对每个 }N\\text{ 类学生都相同}, \\qquad \\beta_D = h" /%}
+{% math
+   tex="\\beta_N\\ \\text{对每个 }N\\text{ 类学生都相同}, \\qquad \\beta_D = h" /%}
 
 第一个是为了方便。现实中，好处因人而异，而好处最大的人最可能去申请，所以这一简化同时低估了诱惑和它给别人带来的代价。第二个则在政策自身的逻辑下给足了它面子：加时在现实中可能对真正的残障学生补偿过度，而我们假设它恰好把她恢复到能力本应带她到达的位置。这样剩下的问题就更尖锐了：一项完全实现了自身目标的政策，是否仍会奖励那些不该申请的人？
 
@@ -89,26 +92,27 @@ Henderson 指出了效应的方向，但没有人测量过它在法学院论述�
 
 在曲线下，分数只通过它产生的排名才有意义。你的排名就是你超过的同学所占的比例：一百人里超过七十个，你就在第 70 百分位。
 
-{% math tex="r_i = \\frac{1}{N-1}\\sum_{j \\neq i} \\mathbf{1}[\\,y_j < y_i\\,] \\;\\approx\\; \\Phi(z_i), \\qquad z_i = \\frac{y_i}{\\sigma_y}, \\qquad \\sigma_y = \\sqrt{1+\\sigma_\\varepsilon^2}" /%}
+{% math
+   tex="r_i = \\frac{1}{N-1}\\sum_{j \\neq i} \\mathbf{1}[\\,y_j < y_i\\,] \\;\\approx\\; \\Phi(z_i), \\qquad z_i = \\frac{y_i}{\\sigma_y}, \\qquad \\sigma_y = \\sqrt{1+\\sigma_\\varepsilon^2}" /%}
 
 {% table %}
-* 符号
-* 含义
+- 符号
+- 含义
 ---
-* {% m tex="r_{i}" /%}
-* 学生的排名，即分数低于她的同学所占比例
+- {% m tex="r_{i}" /%}
+- 学生的排名，即分数低于她的同学所占比例
 ---
-* N
-* 班级人数
+- N
+- 班级人数
 ---
-* {% m tex="z_{i}" /%}
-* 她的分数比班级中间高（或低）几个标准差
+- {% m tex="z_{i}" /%}
+- 她的分数比班级中间高（或低）几个标准差
 ---
-* {% m tex="\\sigma_{y}" /%}
-* 全班分数的离散程度，综合了能力和运气两者的离散
+- {% m tex="\\sigma_{y}" /%}
+- 全班分数的离散程度，综合了能力和运气两者的离散
 ---
-* Φ
-* 把位置换算成百分位的钟形曲线查表
+- Φ
+- 把位置换算成百分位的钟形曲线查表
 {% /table %}
 
 这个公式的原理很像儿科医生的生长曲线。医生不需要量遍全国的孩子，就能告诉父母：你女儿比四分之三的同龄人高。因为身高服从已知的形状，看一眼曲线就够了。考试分数也一样：只要知道分数呈钟形分布，就能读出任何分数以下的人占全班多少。我们需要的只是它离中间有几个标准差。高出中间半个标准差的学生大约超过全班 69% 的人，高出一个标准差的大约超过 84%。
@@ -125,25 +129,31 @@ Pradeep Dubey 和 John Geanakoplos 把这一点说得更透。他们的[评分�
 
 那么，排名上的一个位置值多少？有两件事要紧。一是每往上走一步都有一点好处：成绩单更好看，工作选择更多。二是某些门槛极其重要。据作者所见，大型律所在招一年级学生时往往会筛掉 GPA 低于约 3.6 的申请者，而许多学校的曲线把中位数定在 4.3 分制的 3.45 左右，并让大约五分之一的学生拿到 A 档。按这些数字，Big Law 分数线大致落在全班前四分之一处。因此我们让排名的价值先平稳上升，然后在这条线上跳一次。图 1 显示了这条线的位置。
 
-{% figure src="/images/essays/at-whose-cost/figure-1.png" size="full" caption="Big Law 分数线落在哪里。严格曲线下的第一学期 GPA，中位数 3.45，离散约 0.23，因此 3.6 的分数线以上约有全班四分之一。数字来自作者经验，仅作示意。" alt="Bell curve of first-semester GPAs with the median at 3.45 and the Big Law cut-off at 3.6, about the 75th percentile, leaving roughly a quarter of the class above it." /%}
+{% figure
+   src="/images/essays/at-whose-cost/figure-1.png"
+   size="full"
+   tone="chart"
+   caption="Big Law 分数线落在哪里。严格曲线下的第一学期 GPA，中位数 3.45，离散约 0.23，因此 3.6 的分数线以上约有全班四分之一。数字来自作者经验，仅作示意。"
+   alt="Bell curve of first-semester GPAs with the median at 3.45 and the Big Law cut-off at 3.6, about the 75th percentile, leaving roughly a quarter of the class above it." /%}
 
-{% math tex="W(r) = V \\cdot r \\;+\\; \\bar V \\cdot \\mathbf{1}[\\,r \\ge \\bar r\\,], \\qquad \\bar r \\approx 0.75" /%}
+{% math
+   tex="W(r) = V \\cdot r \\;+\\; \\bar V \\cdot \\mathbf{1}[\\,r \\ge \\bar r\\,], \\qquad \\bar r \\approx 0.75" /%}
 
 {% table %}
-* 符号
-* 含义
+- 符号
+- 含义
 ---
-* W(r)
-* 排名 r 对学生的价值
+- W(r)
+- 排名 r 对学生的价值
 ---
-* V
-* 排名每上升一级的价值
+- V
+- 排名每上升一级的价值
 ---
-* V̄
-* 越过 Big Law 分数线带来的额外价值
+- V̄
+- 越过 Big Law 分数线带来的额外价值
 ---
-* r̄
-* 这条线所在的排名，约第 75 百分位
+- r̄
+- 这条线所在的排名，约第 75 百分位
 {% /table %}
 
 这些数字因校而异，也逐年变化。改变它们会让这条线在班级里上移或下移，并改变挤在线附近的人数，但后面每个结论的方向都不会变。
@@ -154,53 +164,62 @@ Pradeep Dubey 和 John Geanakoplos 把这一点说得更透。他们的[评分�
 
 设想一个排在班级正中间的学生获得了加时。她参加的每一场考试，都会多出相当于能力半个标准差的分数。这能换来什么，取决于同学们的成绩有多分散。在单场考试里，运气让成绩高度分散，所以这点提升只相当于该场分数的约三分之一个标准差。但她的第一学期 GPA 是五场左右考试的平均：运气在多场之间部分抵消，GPA 更加集中，而加时在每张卷子上都持续起作用。以同学们的 GPA 为尺度，同样的提升会增大到接近半个标准差，约合 0.1 个 GPA 点。对班级中间的学生来说，这在单场考试中能把她的排名提高约 14 个百分位，在整个学期则约 18 个。平均会冲掉运气，却冲不掉加时的好处。
 
-{% math tex="b_K = \\frac{\\beta_N}{\\sqrt{1 + \\sigma_\\varepsilon^2 / K}}, \\qquad b_1 = \\frac{0.5}{\\sqrt{1 + 1}} \\approx 0.35, \\qquad b_5 = \\frac{0.5}{\\sqrt{1 + 1/5}} \\approx 0.46" /%}
+{% math
+   tex="b_K = \\frac{\\beta_N}{\\sqrt{1 + \\sigma_\\varepsilon^2 / K}}, \\qquad b_1 = \\frac{0.5}{\\sqrt{1 + 1}} \\approx 0.35, \\qquad b_5 = \\frac{0.5}{\\sqrt{1 + 1/5}} \\approx 0.46" /%}
 
 这 0.1 分会让她越过原位置和新位置之间的所有同学。究竟是多少人，取决于排名的那一段有多拥挤。在学生扎堆的中段，她能超过近五分之一的全班同学；在人越来越稀的顶端，同样的推力几乎换不来什么。
 
-{% math tex="\\Delta r_i = \\Phi(z_i + b) - \\Phi(z_i) \\;\\approx\\; b \\cdot \\phi(z_i)" /%}
+{% math
+   tex="\\Delta r_i = \\Phi(z_i + b) - \\Phi(z_i) \\;\\approx\\; b \\cdot \\phi(z_i)" /%}
 
 这个公式把排名读了两次——移动之后一次、之前一次——再取差值。右边的简写说得更直白：收益等于移动的距离乘以她所在位置的同学密度。
 
 同学们怎么做，几乎改变不了这笔账。假如某个同学也有加时：没有加时，她会落后于他；有了加时，她能跟上。假如他按标准时间考试：加时就让她超过了他。无论哪种情况，她买到的提升都差不多。
 
-{% math tex="\\Delta r_i(p) = (1-p)\\,[\\Phi(z_i+b) - \\Phi(z_i)] \\;+\\; p\\,[\\Phi(z_i) - \\Phi(z_i-b)]" /%}
+{% math
+   tex="\\Delta r_i(p) = (1-p)\\,[\\Phi(z_i+b) - \\Phi(z_i)] \\;+\\; p\\,[\\Phi(z_i) - \\Phi(z_i-b)]" /%}
 
 这里 p 是班上持有不必要加时的学生比例。第一项计算她超过的那些没有加时的同学，第二项计算她不再落后的那些持有不必要加时的同学。在班级中段附近，这两个括号里的差值相等，所以不管 p 是多少，总和都差不多。申请这一决定的价值（相对于不申请而言）几乎与 p 无关。每个学生看着自己的位置，看到的都是同样的申请理由，不管已经有多少人申请了。这会带来什么后果，下一节再谈。
 
 然后是 Big Law 分数线。一年级学生无法知道自己最后会排在哪里。她的同学入学时 LSAT 分数和本科成绩都差不多，上同样的课、走同样的进度，所以她对自己 GPA 的任何早期估计都很粗略。我们假设她的估计可能偏差约一个标准差，约合四分之一个 GPA 点。她越过 3.6 的机会，取决于她预期的位置离这条线有多远，相对于这一不确定性而言。加时把预期位置往上推，也就提高了这个机会。
 
-{% math tex="\\Pr(\\text{过线}) = \\Phi\\Big(\\frac{\\bar z_i - z^*}{u}\\Big), \\qquad u = 1" /%}
+{% math
+   tex="\\Pr(\\text{过线}) = \\Phi\\Big(\\frac{\\bar z_i - z^*}{u}\\Big), \\qquad u = 1" /%}
 
 {% table %}
-* 符号
-* 含义
+- 符号
+- 含义
 ---
-* b
-* 加时带来的提升，以第一学期 GPA 的离散为尺度
+- b
+- 加时带来的提升，以第一学期 GPA 的离散为尺度
 ---
-* K
-* 第一学期的考试场数，约五场
+- K
+- 第一学期的考试场数，约五场
 ---
-* φ
-* 某个位置上学生的拥挤程度
+- φ
+- 某个位置上学生的拥挤程度
 ---
-* p
-* 班上持有自己并不需要的加时的学生比例
+- p
+- 班上持有自己并不需要的加时的学生比例
 ---
-* z̄
-* 学生预期的最终位置，以离中间几个标准差表示
+- z̄
+- 学生预期的最终位置，以离中间几个标准差表示
 ---
-* z\*
-* Big Law 分数线所在位置，约在中间以上 0.67 个标准差
+- z*
+- Big Law 分数线所在位置，约在中间以上 0.67 个标准差
 ---
-* u
-* 她的预期可能偏差多少，设为一个标准差
+- u
+- 她的预期可能偏差多少，设为一个标准差
 {% /table %}
 
 把两部分合起来，就得到加时在班级每个位置上的价值，如图 2 所示。
 
-{% figure src="/images/essays/at-whose-cost/figure-2.png" size="full" caption="加时对班级中七个不同位置的学生意味着什么。灰点是不加时的位置，箭头表示加时后到达的位置：左图是最终百分位，右图是越过 Big Law 分数线的概率。模型计算，提升设为半个标准差。" alt="Arrows for seven students starting at different percentiles. Left panel shows how far extra time moves each up the class, from 4.3 points at the 93rd percentile to 17.6 at the 50th. Right panel shows each one's chance of clearing the Big Law cut-off rising, by 6.5 points at the 16th percentile and by about 18 points between the 62nd and 74th." /%}
+{% figure
+   src="/images/essays/at-whose-cost/figure-2.png"
+   size="full"
+   tone="chart"
+   caption="加时对班级中七个不同位置的学生意味着什么。灰点是不加时的位置，箭头表示加时后到达的位置：左图是最终百分位，右图是越过 Big Law 分数线的概率。模型计算，提升设为半个标准差。"
+   alt="Arrows for seven students starting at different percentiles. Left panel shows how far extra time moves each up the class, from 4.3 points at the 93rd percentile to 17.6 at the 50th. Right panel shows each one's chance of clearing the Big Law cut-off rising, by 6.5 points at the 16th percentile and by about 18 points between the 62nd and 74th." /%}
 
 两种收益的峰值落在相邻的位置。排名的整体爬升在班级正中间最大；进入 Big Law 的概率跳升则在约第 60 到第 75 百分位之间、就在分数线下方最大。合起来，加时对第 30 到第 85 百分位之间的广大学生最有价值——也就是班上的大多数人。它对最顶端的人意义最小，因为他们无论如何都能过线；对接近末尾的人意义也小，因为加时仍然够不着那条线。
 
@@ -219,51 +238,57 @@ Pradeep Dubey 和 John Geanakoplos 把这一点说得更透。他们的[评分�
 对班级中间的学生来说，算术很简单。单独一个人加时，会把她提升约 18 个百分位。当四分之一的同学都这么做时，她保住这一收益的四分之三，约 13 个百分位，因为只剩四分之三的同学可以超越。其他每个学生则损失其中的四分之一，约 4.4 个百分位，因为全班有四分之一的人走到了他们前面。
 
 {% table %}
-* 持有不必要加时的学生比例（p）
-* 每个这样的学生获得的排名（百分位）
-* 其他所有人失去的排名（百分位）
+- 持有不必要加时的学生比例（p）
+- 每个这样的学生获得的排名（百分位）
+- 其他所有人失去的排名（百分位）
 ---
-* 10%
-* 15.8
-* 1.8
+- 10%
+- 15.8
+- 1.8
 ---
-* 25%
-* 13.2
-* 4.4
+- 25%
+- 13.2
+- 4.4
 ---
-* 50%
-* 8.8
-* 8.8
+- 50%
+- 8.8
+- 8.8
 ---
-* 90%，即所有非残障学生
-* 1.8
-* 15.8
+- 90%，即所有非残障学生
+- 1.8
+- 15.8
 {% /table %}
 
 吃亏的人里，恰恰包括这项政策原本要保护的人。我们假设加时恰好把真正的残障学生恢复到她能力应有的位置，这让她与按标准时间考试的同学站在同一起跑线上。可那个同学正在失去名次，她也一样：在 p 为四分之一时，两人都下滑约 4.4 个百分位。便利措施给了她一个公平的起点，而这场比赛正被别人悄悄操纵。
 
 Big Law 分数线把这一点表现得更尖锐。在严格曲线下，3.6 的 GPA 永远大致对应全班前四分之一，所以线上的人数是固定的。在一个百人班级里，就是二十五个名额。如果没有加时，持有不必要便利的那四分之一会赢得其中约四分之一，也就是六个左右；有了加时，他们赢得约九个。其余七十五个学生分剩下的名额，每个人过线的机会从 25% 降到约 21%。图 3 展示了这一计数。
 
-{% figure src="/images/essays/at-whose-cost/figure-3.png" size="full" caption="百人班级中的 Big Law 名额。当全班四分之一持有不必要的加时，他们拿走线上二十五个名额中的约九个；如果加时不带来优势，则只有六个。模型计算。" alt="Two rows of 25 dots. In the first, 6 are dark, the fair share. In the second, 9 are dark, the places actually won by students holding unneeded extra time." /%}
+{% figure
+   src="/images/essays/at-whose-cost/figure-3.png"
+   size="full"
+   tone="chart"
+   caption="百人班级中的 Big Law 名额。当全班四分之一持有不必要的加时，他们拿走线上二十五个名额中的约九个；如果加时不带来优势，则只有六个。模型计算。"
+   alt="Two rows of 25 dots. In the first, 6 are dark, the fair share. In the second, 9 are dark, the places actually won by students holding unneeded extra time." /%}
 
 这一切都不会让全班整体变得更好。所有人排名的总和从不改变，Big Law 线上的名额也不变，所以唯一的净效应，是每个申请者为获得便利所付出的代价。
 
-{% math tex="\\sum_i r_i = \\frac{N}{2}, \\qquad \\text{总福利} = \\frac{N V}{2} + \\bar V \\times (\\text{线上名额}) - c \\times (\\text{持有不必要加时的人数})" /%}
+{% math
+   tex="\\sum_i r_i = \\frac{N}{2}, \\qquad \\text{总福利} = \\frac{N V}{2} + \\bar V \\times (\\text{线上名额}) - c \\times (\\text{持有不必要加时的人数})" /%}
 
 正是这个代价，把这笔算术变成了一个陷阱。申请便利要花时间、花钱，还要填点表。假设这些加起来相当于 5 个百分位。这个数字只涵盖实际成本，不包括谎称自己有病的道德成本，也不包括对同学看法的顾虑——这些后面再谈。设想两个学生在同一时刻做决定。
 
 {% table %}
-* 
-* 对方申请
-* 对方不申请
+- 
+- 对方申请
+- 对方不申请
 ---
-* 你申请
-* 你 −5，对方 −5
-* 你 +13，对方 −18
+- 你申请
+- 你 −5，对方 −5
+- 你 +13，对方 −18
 ---
-* 你不申请
-* 你 −18，对方 +13
-* 你 0，对方 0
+- 你不申请
+- 你 −18，对方 +13
+- 你 0，对方 0
 {% /table %}
 
 无论对方怎么做，申请都让你更好。如果她申请，你申请能避免 18 的损失，只付出 5 的代价；如果她不申请，你申请能赢 13。可如果你们都按这个逻辑行事，最后都回到原地，每人还白白少了 5 分。博弈论把这种结构称为囚徒困境，经济学家也用它来解释[体育界的兴奋剂问题](https://mpra.ub.uni-muenchen.de/37322/)：每个运动员面对整个赛场的对手，都面临同样的选择。{% cite source="Berentsen, A. (2002). The economics of doping. *European Journal of Political Economy, 18*(1), 109–127. https://mpra.ub.uni-muenchen.de/37322/" /%}
@@ -271,49 +296,50 @@ Big Law 分数线把这一点表现得更尖锐。在严格曲线下，3.6 的 G
 5 分的代价只是示意，现实中多半更小。而所涉及的钱——两次简短的面谈，大部分由学生医保承担——与一辈子更高的收入相比微不足道。代价越小，陷阱的吸力越强。
 
 {% table %}
-* 符号
-* 含义
+- 符号
+- 含义
 ---
-* p
-* 班上持有自己并不需要的加时的学生比例，设为四分之一
+- p
+- 班上持有自己并不需要的加时的学生比例，设为四分之一
 ---
-* c
-* 获得便利的实际成本，包括时间和金钱
+- c
+- 获得便利的实际成本，包括时间和金钱
 ---
-* V
-* 排名每上升一级的价值
+- V
+- 排名每上升一级的价值
 {% /table %}
 
 ## 理性的学生为何申请
 
 一个考虑是否申请的学生，做的是任何人做决定前都会做的事：比较能得到什么和要付出什么。前者大于后者，她就申请。
 
-{% math tex="a_i = 1 \\iff q \\cdot \\Delta W_i \\cdot (1-\\lambda) \\;>\\; c^{\\$} + c^{m}(p) + \\rho F" /%}
+{% math
+   tex="a_i = 1 \\iff q \\cdot \\Delta W_i \\cdot (1-\\lambda) \\;>\\; c^{\\$} + c^{m}(p) + \\rho F" /%}
 
 {% table %}
-* 符号
-* 含义
+- 符号
+- 含义
 ---
-* q
-* 申请获批的概率
+- q
+- 申请获批的概率
 ---
-* {% m tex="\\Delta W_{i}" /%}
-* 加时对她的价值，见前几节
+- {% m tex="\\Delta W_{i}" /%}
+- 加时对她的价值，见前几节
 ---
-* λ
-* 如果别人知道，便利会在多大程度上对她不利
+- λ
+- 如果别人知道，便利会在多大程度上对她不利
 ---
-* {% m tex="c^{\\$}" /%}
-* 申请所需的金钱和时间
+- {% m tex="c^{\\$}" /%}
+- 申请所需的金钱和时间
 ---
-* {% m tex="c^{m}" /%}(p)
-* 良心上的不安，随申请的同学增多而减弱
+- {% m tex="c^{m}" /%}(p)
+- 良心上的不安，随申请的同学增多而减弱
 ---
-* ρ
-* 被发现的概率
+- ρ
+- 被发现的概率
 ---
-* F
-* 被发现后的惩罚
+- F
+- 被发现后的惩罚
 {% /table %}
 
 先看左边。加时的价值我们已经知道：对班级中间的学生，约 18 个百分位，外加进入 Big Law 的机会从 25% 跳到 42%。获批概率 q 对任何申请者来说都接近百分之百，因为评估主要依赖她本人的陈述。而且没有任何东西会让这份奖品打折。[法学院入学委员会](https://lsac.org/lsat/lsac-policy-accommodations-test-takers-disabilities)对加时考出的 LSAT 成绩与其他成绩一视同仁，也不会告诉任何法学院谁是加时考试的。{% cite source="Law School Admission Council. (n.d.). *LSAT accommodations*. Retrieved December 20, 2026, from https://lsac.org/lsat/lsac-policy-accommodations-test-takers-disabilities" /%}据作者所见，法学院的成绩单同样对此只字不提。雇主只看到成绩，看不到背后的东西，所以 λ 为零。
@@ -327,45 +353,45 @@ Big Law 分数线把这一点表现得更尖锐。在严格曲线下，3.6 的 G
 这些项没有一个是自然规律。每一项都由某个人设定：学校、监管机构、医生，或者学生自己。下表列出了每一项由谁设定，以及它眼下处在什么位置。
 
 {% table %}
-* 项目
-* 由谁设定
-* 现状
-* 效果
+- 项目
+- 由谁设定
+- 现状
+- 效果
 ---
-* q，获批概率
-* 学校、残障服务办公室、校外医生、联邦规则
-* 评估主要依赖自我陈述
-* 鼓励申请
+- q，获批概率
+- 学校、残障服务办公室、校外医生、联邦规则
+- 评估主要依赖自我陈述
+- 鼓励申请
 ---
-* ΔW，加时的价值
-* 考试设计与评分政策
-* 严格曲线下的三小时限时考试
-* 鼓励申请
+- ΔW，加时的价值
+- 考试设计与评分政策
+- 严格曲线下的三小时限时考试
+- 鼓励申请
 ---
-* λ，对外释放的信号
-* LSAC 与法学院的披露规则
-* 完全保密
-* 鼓励申请
+- λ，对外释放的信号
+- LSAC 与法学院的披露规则
+- 完全保密
+- 鼓励申请
 ---
-* {% m tex="c^{\\$}" /%}，金钱与时间
-* 保险公司与评估惯例
-* 两次简短、便宜的面谈
-* 鼓励申请
+- {% m tex="c^{\\$}" /%}，金钱与时间
+- 保险公司与评估惯例
+- 两次简短、便宜的面谈
+- 鼓励申请
 ---
-* {% m tex="c^{m}" /%}(p)，良心
-* 同学
-* 申请的人越多越弱
-* 鼓励申请
+- {% m tex="c^{m}" /%}(p)，良心
+- 同学
+- 申请的人越多越弱
+- 鼓励申请
 ---
-* ρ，被抓的概率
-* 学校的审查惯例
-* 几乎为零
-* 鼓励申请
+- ρ，被抓的概率
+- 学校的审查惯例
+- 几乎为零
+- 鼓励申请
 {% /table %}
 
 每一根杠杆都指向同一个方向。申请的学生并没有做什么奇怪的事，她只是对自己面对的规则作出了合理的反应。
 
-LSAT 让我们得以一窥：当这些杠杆移动时，学生的反应有多强烈。2014 年以前，法学院入学委员会会给加时考试的考生成绩加上标记。那一年的一项[联邦和解令](https://www.justice.gov/opa/pr/2014/May/14-crt-536.html)终止了这种做法，并要求 LSAC 全面改革处理申请的方式——这等于把 λ 设为零，并提高了 q。{% cite source="U.S. Department of Justice. (2014, May 20). *Law School Admission Council agrees to systemic reforms and $7.73 million payment to settle Justice Department’s nationwide disability discrimination lawsuit* [Press release]. https://www.justice.gov/opa/pr/2014/May/14-crt-536.html" /%}[据 LSAC 统计](https://lsac.org/docs/default-source/research-(lsac-resources)/TR-17-03.pdf)，此后几年，便利申请增加了一倍多，从 2012–13 年度的 1,581 份增至 2016–17 年度的 3,789 份，获批比例则从 46% 升至 79%。{% cite source="Law School Admission Council. (2017). *Accommodated test-taker trends and performance for the June 2012 through February 2017 LSAT administrations* (Technical Report TR 17-03). https://lsac.org/docs/default-source/research-(lsac-resources)/TR-17-03.pdf" /%}诊断人数的增加无疑也起了作用，所以这段经历只是提示而非定论。但它指向的方向，正是这条决策规则所预测的方向。
+LSAT 让我们得以一窥：当这些杠杆移动时，学生的反应有多强烈。2014 年以前，法学院入学委员会会给加时考试的考生成绩加上标记。那一年的一项[联邦和解令](https://www.justice.gov/opa/pr/2014/May/14-crt-536.html)终止了这种做法，并要求 LSAC 全面改革处理申请的方式——这等于把 λ 设为零，并提高了 q。{% cite source="U.S. Department of Justice. (2014, May 20). *Law School Admission Council agrees to systemic reforms and $7.73 million payment to settle Justice Department’s nationwide disability discrimination lawsuit* [Press release]. https://www.justice.gov/opa/pr/2014/May/14-crt-536.html" /%}[据 LSAC 统计](https://lsac.org/docs/default-source/research-\(lsac-resources\)/TR-17-03.pdf)，此后几年，便利申请增加了一倍多，从 2012–13 年度的 1,581 份增至 2016–17 年度的 3,789 份，获批比例则从 46% 升至 79%。{% cite source="Law School Admission Council. (2017). *Accommodated test-taker trends and performance for the June 2012 through February 2017 LSAT administrations* (Technical Report TR 17-03). https://lsac.org/docs/default-source/research-(lsac-resources)/TR-17-03.pdf" /%}诊断人数的增加无疑也起了作用，所以这段经历只是提示而非定论。但它指向的方向，正是这条决策规则所预测的方向。
 
 那么，这些杠杆为什么会被设在这里？答案在于设定它们的人，以及他们犯下的哪些错误会反过来找上门。
 
@@ -379,32 +405,33 @@ LSAT 让我们得以一窥：当这些杠杆移动时，学生的反应有多强
 
 她偏好哪一种，取决于每种错误让她个人付出什么代价。
 
-{% math tex="\\min_{\\tau}\\ \\ \\pi\\,[1 - q_D(\\tau)]\\,L_{FN} \\;+\\; (1-\\pi)\\,\\alpha\\,q_N(\\tau)\\,L_{FP}" /%}
+{% math
+   tex="\\min_{\\tau}\\ \\ \\pi\\,[1 - q_D(\\tau)]\\,L_{FN} \\;+\\; (1-\\pi)\\,\\alpha\\,q_N(\\tau)\\,L_{FP}" /%}
 
 {% table %}
-* 符号
-* 含义
+- 符号
+- 含义
 ---
-* τ
-* 工作人员标准的严格程度
+- τ
+- 工作人员标准的严格程度
 ---
-* π
-* 班上真正有残障的学生比例
+- π
+- 班上真正有残障的学生比例
 ---
-* {% m tex="q_{D}" /%}(τ)
-* 在该标准下，真正需要的申请者获批的概率
+- {% m tex="q_{D}" /%}(τ)
+- 在该标准下，真正需要的申请者获批的概率
 ---
-* {% m tex="q_{N}" /%}(τ)
-* 没有残障的申请者获批的概率
+- {% m tex="q_{N}" /%}(τ)
+- 没有残障的申请者获批的概率
 ---
-* α
-* 没有残障的学生中提出申请的比例
+- α
+- 没有残障的学生中提出申请的比例
 ---
-* {% m tex="L_{FN}" /%}
-* 错拒一名真正需要的学生给工作人员带来的代价
+- {% m tex="L_{FN}" /%}
+- 错拒一名真正需要的学生给工作人员带来的代价
 ---
-* {% m tex="L_{FP}" /%}
-* 错批一名并不需要的学生给工作人员带来的代价
+- {% m tex="L_{FP}" /%}
+- 错批一名并不需要的学生给工作人员带来的代价
 {% /table %}
 
 第一项计算拒绝真正需要者带来的麻烦，第二项计算批准其他人带来的麻烦。工作人员选择让总麻烦最小的标准。于是一切都取决于这两种代价，而它们简直悬殊到不能再悬殊。
@@ -429,35 +456,36 @@ LSAT 让我们得以一窥：当这些杠杆移动时，学生的反应有多强
 
 同样的逻辑也在法学院里随时间展开。学生决定是否申请，部分取决于不必要的加时已经有多普遍。如果在时间 T，觉得申请划算的学生比 T−1 时持有加时的学生多，这个比例就会上升；少则下降。只有两者相等时，比例才会停止变化。
 
-{% math tex="p_T = (1-\\pi)\\,\\Phi\\!\\left(\\frac{G + \\kappa\\,p_{T-1} - \\mu}{\\omega}\\right)" /%}
+{% math
+   tex="p_T = (1-\\pi)\\,\\Phi\\!\\left(\\frac{G + \\kappa\\,p_{T-1} - \\mu}{\\omega}\\right)" /%}
 
 {% table %}
-* 符号
-* 含义
+- 符号
+- 含义
 ---
-* {% m tex="p_{T}" /%}
-* 时间 T 时班上持有不必要加时的比例，目前为四分之一
+- {% m tex="p_{T}" /%}
+- 时间 T 时班上持有不必要加时的比例，目前为四分之一
 ---
-* {% m tex="p_{T-1}" /%}
-* 时间 T−1 时的同一比例
+- {% m tex="p_{T-1}" /%}
+- 时间 T−1 时的同一比例
 ---
-* π
-* 班上真正有残障的学生比例，假设为 10%
+- π
+- 班上真正有残障的学生比例，假设为 10%
 ---
-* Φ
-* 钟形曲线中位于某点以下的部分所占比例
+- Φ
+- 钟形曲线中位于某点以下的部分所占比例
 ---
-* G
-* 申请的平均净收益，设为 1 作为度量单位
+- G
+- 申请的平均净收益，设为 1 作为度量单位
 ---
-* μ
-* 在没有人持有不必要加时时的平均良心成本，以 G 为单位
+- μ
+- 在没有人持有不必要加时时的平均良心成本，以 G 为单位
 ---
-* ω
-* 学生之间“良心成本相对于自身收益”的差异有多大，设为 1
+- ω
+- 学生之间“良心成本相对于自身收益”的差异有多大，设为 1
 ---
-* κ
-* 每多一个申请者，能让其他所有人的良心负担减轻多少
+- κ
+- 每多一个申请者，能让其他所有人的良心负担减轻多少
 {% /table %}
 
 由内向外读，这个公式把每个学生的良心成本，与计入从众效应后申请对她的价值相比较。钟形曲线 Φ 把这一比较转化为“申请划算”的学生比例，因子 1 − π 则把范围限定在非残障学生之内。由于 T−1 时的比例塑造了 T 时的比例，结果会自我强化。
@@ -478,7 +506,8 @@ G 设定了尺度。它代表一个普通学生申请的净收益，也就是前
 
 一个学校身处哪个世界，归结为一个检验。模型并没有预设答案，而是由这个检验来决定。关键在于：每多一个申请者，会带进来多少新的申请者。如果每个申请者带动的同学都少于一个，这个过程总会平息；如果在某个阶段，每个新申请者带动的人多于一个，连锁反应就可能失控，临界点也随之出现。当良心成本服从钟形分布时，这个检验取如下形式，而只有它成立时，临界点才可能存在。
 
-{% math tex="(1-\\pi)\\,\\kappa \\;>\\; \\sqrt{2\\pi}\\,\\omega \\;\\approx\\; 2.5\\,\\omega" /%}
+{% math
+   tex="(1-\\pi)\\,\\kappa \\;>\\; \\sqrt{2\\pi}\\,\\omega \\;\\approx\\; 2.5\\,\\omega" /%}
 
 其中 ω 衡量学生之间“良心成本相对于自身收益”的差异有多大。简单地说，要出现临界点，从众的拉力（按有资格申请的学生计）需要约为这一离散程度的两倍半。这个检验只决定临界点是否存在，答案由下面的证据给出。若不满足，不必要的加时仍会稳定在某个正的比例上，主要由申请的收益决定；若满足，这一比例还可能被锁定在高得多的水平。学生在道德顾虑上越相似，ω 越小，这个条件就越容易满足。
 
@@ -499,7 +528,12 @@ G 设定了尺度。它代表一个普通学生申请的净收益，也就是前
 
 B 图是一个反事实。它问的是：如果法学院里的从众比证据显示的更强，κ 为 4，同时重新选定 μ 使全班仍有四分之一的人申请，会怎样？那么同样的四分之一就成了临界点：稍有下降，班级会回落到约 12%；稍有上升，则会被推到约 87%。临界点的位置是由这张图的构造方式决定的，本身说明不了什么。这张图要展示的，是强从众世界的形状：两个相距甚远的稳定结局，中间夹着一个不稳定的点。
 
-{% figure src="/images/essays/at-whose-cost/figure-4.png" size="full" caption="持有不必要加时的学生比例如何演变。每条实线给出由 T−1 时的比例推得的 T 时比例，虚线逐步追踪比例的变化；曲线与 45 度线相交处，比例不再变化。两图均设 G 和 ω 为 1、π 为 10%，并选定 μ 使全班四分之一持有不必要的加时。A 图使用校准后的 κ（约 2.25）；B 图是 κ 为 4 的反事实，其临界点按构造位于 25%。" alt="Two panels plotting the share holding unneeded extra time at time T against the share at time T−1. In panel A, with calibrated conformity, paths from 5 and 60 per cent both converge to a single steady state at 25 per cent. In panel B, a counterfactual with stronger conformity, 25 per cent is a tipping point; a path from 20 per cent falls to about 12 per cent and a path from 30 per cent rises to about 87 per cent." /%}
+{% figure
+   src="/images/essays/at-whose-cost/figure-4.png"
+   size="full"
+   tone="chart"
+   caption="持有不必要加时的学生比例如何演变。每条实线给出由 T−1 时的比例推得的 T 时比例，虚线逐步追踪比例的变化；曲线与 45 度线相交处，比例不再变化。两图均设 G 和 ω 为 1、π 为 10%，并选定 μ 使全班四分之一持有不必要的加时。A 图使用校准后的 κ（约 2.25）；B 图是 κ 为 4 的反事实，其临界点按构造位于 25%。"
+   alt="Two panels plotting the share holding unneeded extra time at time T against the share at time T−1. In panel A, with calibrated conformity, paths from 5 and 60 per cent both converge to a single steady state at 25 per cent. In panel B, a counterfactual with stronger conformity, 25 per cent is a tipping point; a path from 20 per cent falls to about 12 per cent and a path from 30 per cent rises to about 87 per cent." /%}
 
 一个学校身处哪个世界，对政策至关重要。在从众很强的地方，后果令人不安。第一，一个班级一旦越过临界点，就很难拉回来：申请已经显得正常，适度收紧规则，对已被从众减轻的良心几乎不起作用。第二，小修小补可能毫无效果，因为只有足够大、能把班级推回临界点以下的变化，才能改变最终的落点。于是，学生相似、联邦规则相同的学校，可能因为连锁反应是否曾经启动，而落在截然不同的位置。在从众较弱的地方——正如我们的校准平均而言所示——改革的效果更可预测，约三倍的放大效应也会为改革所用。
 
@@ -511,26 +545,27 @@ B 图是一个反事实。它问的是：如果法学院里的从众比证据显
 
 衡量这种损害的一种方法，是 GPA 与能力之间的相关系数：成绩对雇主毫无信息时为 0，成绩完全按能力给学生排序时为 1。当成绩是 K 场考试的平均时，它的形式如下。
 
-{% math tex="\\operatorname{corr}(\\text{GPA}, \\theta) = \\frac{1}{\\sqrt{1 + \\sigma_\\varepsilon^2 / K + p\\,(1-p)\\,\\beta_N^2}}" /%}
+{% math
+   tex="\\operatorname{corr}(\\text{GPA}, \\theta) = \\frac{1}{\\sqrt{1 + \\sigma_\\varepsilon^2 / K + p\\,(1-p)\\,\\beta_N^2}}" /%}
 
 {% table %}
-* 符号
-* 含义
+- 符号
+- 含义
 ---
-* corr(GPA, θ)
-* 第一学期 GPA 与能力的吻合程度
+- corr(GPA, θ)
+- 第一学期 GPA 与能力的吻合程度
 ---
-* {% m tex="\\sigma_{\\varepsilon}^{2}" /%}
-* 单场考试运气的离散程度，设为 1
+- {% m tex="\\sigma_{\\varepsilon}^{2}" /%}
+- 单场考试运气的离散程度，设为 1
 ---
-* K
-* 计入 GPA 的考试场数，约五场
+- K
+- 计入 GPA 的考试场数，约五场
 ---
-* p
-* 班上持有不必要加时的学生比例
+- p
+- 班上持有不必要加时的学生比例
 ---
-* {% m tex="\\beta_{N}" /%}
-* 加时带来的提升，设为 0.5
+- {% m tex="\\beta_{N}" /%}
+- 加时带来的提升，设为 0.5
 {% /table %}
 
 根号下是全班 GPA 的离散程度。第一项是能力的离散，即雇主想要的信号；第二项是平均之后残存的运气；第三项是新出现的——它衡量的是部分学生获得提升、部分学生没有所造成的离散，这种离散与任何人的能力无关。真正有残障的学生不会增加这一项，因为他们的加时只是把他们恢复到能力应有的位置。
@@ -540,45 +575,50 @@ B 图是一个反事实。它问的是：如果法学院里的从众比证据显
 然而雇主并不使用整个分布。他们在靠近顶端的地方划一条线，只面试线上的学生——而在这条线上，情况就不一样了。
 
 {% table %}
-* 持有不必要加时的比例
-* GPA 与能力的相关系数
-* 他们在前 25% 中的占比
-* 他们在前 10% 中的占比
-* 前 25% 名额中由真实能力不在前 25% 的学生占据的比例
-* 其他所有人进入前 25% 的概率
+- 持有不必要加时的比例
+- GPA 与能力的相关系数
+- 他们在前 25% 中的占比
+- 他们在前 10% 中的占比
+- 前 25% 名额中由真实能力不在前 25% 的学生占据的比例
+- 其他所有人进入前 25% 的概率
 ---
-* 0%
-* 0.91
-* 0%
-* 0%
-* 21%
-* 25%
+- 0%
+- 0.91
+- 0%
+- 0%
+- 21%
+- 25%
 ---
-* 10%
-* 0.90
-* 16%
-* 19%
-* 22%
-* 23%
+- 10%
+- 0.90
+- 16%
+- 19%
+- 22%
+- 23%
 ---
-* 25%
-* 0.90
-* 37%
-* 42%
-* 24%
-* 21%
+- 25%
+- 0.90
+- 37%
+- 42%
+- 24%
+- 21%
 ---
-* 50%
-* 0.89
-* 64%
-* 69%
-* 24%
-* 18%
+- 50%
+- 0.89
+- 64%
+- 69%
+- 24%
+- 18%
 {% /table %}
 
 当全班四分之一持有不必要的加时，他们会占据前 25% 中约 37% 的位置、前 10% 中约 42% 的位置。图 5 展示了这一模式。线划得越高，他们的比例就越超标，因为固定的提升在人少的地方作用最大。运气则不同：即使没人钻空子，前四分之一里也约有五分之一的人凭能力本不该在那里，但运气随机落在学生身上；而加时每一场都落在同一批学生身上，雇主却无从分辨他们是谁。学校对便利措施保密，而据作者所见，成绩单上也不会记录。
 
-{% figure src="/images/essays/at-whose-cost/figure-5.png" size="full" caption="班级顶端持有不必要加时的学生。当全班四分之一持有加时，他们占据前 25% 中约 37%、前 10% 中约 42% 的位置。模型模拟。" alt="Three bars. Students holding unneeded extra time are 25 per cent of the class, 37 per cent of the top quarter and 42 per cent of the top tenth." /%}
+{% figure
+   src="/images/essays/at-whose-cost/figure-5.png"
+   size="full"
+   tone="chart"
+   caption="班级顶端持有不必要加时的学生。当全班四分之一持有加时，他们占据前 25% 中约 37%、前 10% 中约 42% 的位置。模型模拟。"
+   alt="Three bars. Students holding unneeded extra time are 25 per cent of the class, 37 per cent of the top quarter and 42 per cent of the top tenth." /%}
 
 换句话说，相关系数掩盖了损害。一个几乎纹丝不动的数字之下，是一份已被大幅改写的候选名单。
 
