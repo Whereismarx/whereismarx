@@ -74,7 +74,7 @@ const desc = a.question || a.zhQuestion || a.title;
 
   <article id="text">
     {both ? (
-      <div class="bi b body">
+      <div class="body both">
         <div class="en" set:html={a.en!.html + refs(a.en!, '', false)} />
         <div class="zh" set:html={a.zh!.html + refs(a.zh!, 'z', true)} />
       </div>
@@ -128,6 +128,10 @@ body{overflow-x:clip}
 .share button{color:var(--dim);font-size:17px;transition:color .3s}
 .share button:hover{color:var(--ink)}
 #text .body p{margin:0 0 22px;hyphens:auto}
+/* the two bodies are not overlaid: only the chosen language takes up space, so neither ends in a blank stretch */
+.body.both>.en,.body.both>.zh{animation:bodyin .6s ease}
+html[data-lang=en] .body.both>.zh,html[data-lang=zh] .body.both>.en{display:none}
+@keyframes bodyin{from{opacity:0}to{opacity:1}}
 #text .body .zh p,#text .body.zhonly p{font-weight:400;font-size:19px;line-height:1.95;letter-spacing:.02em}
 #text h2{font-weight:500;font-size:30px;line-height:1.2;margin:56px 0 18px;letter-spacing:-.005em}
 #text .body>div>h2:first-child,#text .body>h2:first-child{margin-top:20px}
@@ -201,6 +205,31 @@ import { initCommon, state, $, root, toast, tx, PALETTE } from '../../scripts/co
 const E = JSON.parse($('wim-essay').textContent || '{}') as { url: string; t: string; zt: string; no: string };
 initCommon();
 const title = () => (state.lang === 'zh' ? E.zt : E.t);
+
+/* switching language keeps the reader at the same point of the same section */
+let keep: { k: number; f: number } | null = null;
+const heads = (lang: string) => [...document.querySelectorAll<HTMLElement>('.body.both > .' + lang + ' h2[id]')];
+const top = (e: HTMLElement) => e.getBoundingClientRect().top + scrollY;
+addEventListener('wim:beforelang', () => {
+  keep = null;
+  const body = document.querySelector<HTMLElement>('.body.both');
+  if (!body) return;
+  const hs = heads(state.lang), y = scrollY + 120;
+  if (!hs.length || y < top(body)) return;
+  let k = -1;
+  hs.forEach((h, i) => { if (top(h) <= y) k = i; });
+  const a = k < 0 ? top(body) : top(hs[k]);
+  const b = k + 1 < hs.length ? top(hs[k + 1]) : top(body) + body.offsetHeight;
+  keep = { k, f: Math.min(1, Math.max(0, (y - a) / Math.max(1, b - a))) };
+});
+addEventListener('wim:lang', () => {
+  const body = document.querySelector<HTMLElement>('.body.both');
+  if (!keep || !body) return;
+  const hs = heads(state.lang), k = keep.k;
+  const a = k < 0 ? top(body) : hs[k] ? top(hs[k]) : top(body);
+  const b = k + 1 < hs.length ? top(hs[k + 1]) : top(body) + body.offsetHeight;
+  scrollTo({ top: a + keep.f * (b - a) - 120, behavior: 'instant' as ScrollBehavior });
+});
 
 function labels() {
   $('qCard').textContent = tx('Quote card', '生成引用卡片');

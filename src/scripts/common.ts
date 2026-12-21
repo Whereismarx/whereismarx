@@ -32,6 +32,8 @@ const mark = () => {
 };
 
 export function setLang(l: Lang) {
+  if (l === state.lang) return;
+  dispatchEvent(new CustomEvent('wim:beforelang', { detail: l }));
   state.lang = l;
   store('wim-lang', l);
   root.dataset.lang = l;
