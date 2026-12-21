@@ -36,8 +36,9 @@ const refs = (r: Rendered, p: string, zh: boolean) =>
     : '';
 const toc = (r: Rendered) => r.heads.map((h) => `<a href="#${h.id}">${esc(h.num + ' ' + h.text)}</a>`).join('');
 const desc = a.question || a.zhQuestion || a.title;
+const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 ---
-<Base title={a.title + ' — Whereismarx'} titleZh={zhTitle + ' — Whereismarx'} description={desc}>
+<Base title={a.title + ' — Whereismarx'} titleZh={zhTitle + ' — Whereismarx'} description={desc} image={ogImage}>
 <section class="hero">
   <Scene id="scene" />
   <Header current="essay" />
@@ -165,7 +166,7 @@ html[data-lang=en] .body.both>.zh,html[data-lang=zh] .body.both>.en{display:none
 #text figure.zoom{cursor:zoom-in}
 /* charts on white: blend into the page by day, recolour (light-on-dark, hues kept) by night */
 #text figure.chart img,#modal img.chart{mix-blend-mode:multiply;transition:filter .8s}
-html[data-theme=night] #text figure.chart img,html[data-theme=night] #modal img.chart{filter:invert(1) hue-rotate(180deg) brightness(.86);mix-blend-mode:screen}
+html[data-theme=night] #text figure.chart img,html[data-theme=night] #modal img.chart{filter:invert(1) hue-rotate(180deg) brightness(.92);mix-blend-mode:lighten}
 #text figure.side{float:right;width:44%;margin:8px 0 14px 30px}
 .refs{clear:both;margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:17px;line-height:1.45}
 .refs ol{padding-left:22px;margin:12px 0 0}

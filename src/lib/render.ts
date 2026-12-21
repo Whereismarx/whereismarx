@@ -74,11 +74,12 @@ export function renderBody(doc: Node, lang: Lang, footnotes = false): Rendered {
     rawTok(katex.renderToString(String(s || ''), { displayMode: display, throwOnError: false, output: 'html' }));
 
   const figure = (n: Node, src: string, alt: string, caption: string, size: string, tone = 'chart') => {
-    const no = ++fN;
     const kids: RenderableTreeNode[] = [new Tag('img', { src, alt: alt || caption || '', loading: 'lazy', decoding: 'async' })];
-    const cap: RenderableTreeNode[] = [new Tag('span', { class: 'lab' }, [lang === 'zh' ? '图 ' + no : 'Fig. ' + no])];
-    if (caption) cap.push(caption);
-    kids.push(new Tag('figcaption', {}, cap));
+    // a figure without a caption (e.g. a cover picture) is shown without a number
+    if (caption) {
+      const no = ++fN;
+      kids.push(new Tag('figcaption', {}, [new Tag('span', { class: 'lab' }, [lang === 'zh' ? '图 ' + no : 'Fig. ' + no]), caption]));
+    }
     return new Tag('figure', { class: 'zoom ' + (size === 'small' ? 'side' : 'full') + (tone === 'photo' ? ' photo' : ' chart'), tabindex: '0' }, kids);
   };
 
