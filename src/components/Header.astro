@@ -6,9 +6,16 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
 <header class="site-head">
   <a class="brand" href="/">Whereismarx<small class="lab" set:html={bi('Observatory archive · vol. 1', '观测档案 · 第一卷')} /></a>
   <nav>
-    {current !== 'home' && <a href="/" set:html={bi('Archive', '档案')} />}
-    <a href="/about" class={current === 'about' ? 'cur' : ''} set:html={bi('About', '关于')} />
+    {/* one evenly spaced row per language, both ending at the same point; EN / 中 never moves */}
+    <span class="bi navrows">
+      {([['en', 'Archive', 'About', 'Day', 'Night'], ['zh', '档案', '关于', '昼', '夜']] as const).map(([l, ar, ab, d, n]) => (
+        <span class={'navrow ' + l}>
+          {current !== 'home' && <a href="/">{ar}</a>}
+          <a href="/about" class={current === 'about' ? 'cur' : ''}>{ab}</a>
+          <span class="tog lab"><button type="button" data-set-theme="day">{d}</button><span>/</span><button type="button" data-set-theme="night">{n}</button></span>
+        </span>
+      ))}
+    </span>
     <span class="tog lab"><button type="button" data-set-lang="en">EN</button><span>/</span><button type="button" data-set-lang="zh">中</button></span>
-    <span class="tog lab"><button type="button" data-set-theme="day" set:html={bi('Day', '昼')} /><span>/</span><button type="button" data-set-theme="night" set:html={bi('Night', '夜')} /></span>
   </nav>
 </header>

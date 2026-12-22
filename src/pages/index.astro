@@ -37,8 +37,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 <h1 class="sr">Whereismarx</h1>
 <section id="card" aria-live="polite"><div class="in">
-  <div id="cm" class="lab"><span class="bi"><span class="en" id="cmE"></span><span class="zh" id="cmZ"></span></span></div>
-  <a href={first ? '/essays/' + first.slug : '/about'} id="clink"><span id="cq" class="bi b"><span class="en" id="cqE">{first ? first.question || first.title : about.question}</span><span class="zh" id="cqZ">{first ? first.zhQuestion || first.question : about.questionZh}</span></span><span id="ct"><span class="bi"><span class="en"><span id="ctE">{first ? first.title : 'About'}</span><span class="ar" aria-hidden="true">→</span></span><span class="zh"><span id="ctZ">{first ? first.zhTitle || first.title : '关于'}</span><span class="ar" aria-hidden="true">→</span></span></span></span></a>
+  <a href={first ? '/essays/' + first.slug : '/about'} id="clink"><span id="cq" class="bi b"><span class="en"><span class="cm lab" id="cmE"></span><span id="cqE">{first ? first.question || first.title : about.question}</span></span><span class="zh"><span class="cm lab" id="cmZ"></span><span id="cqZ">{first ? first.zhQuestion || first.question : about.questionZh}</span></span></span><span id="ct"><span class="bi"><span class="en"><span id="ctE">{first ? first.title : 'About'}</span><span class="ar" aria-hidden="true">→</span></span><span class="zh"><span id="ctZ">{first ? first.zhTitle || first.title : '关于'}</span><span class="ar" aria-hidden="true">→</span></span></span></span></a>
   <div id="cr" class="readout" aria-label="Lenses used"></div>
 </div></section>
 
@@ -79,7 +78,8 @@ body.home .site-head>*{pointer-events:auto}
 #card{position:fixed;left:var(--m);bottom:30vh;width:calc(100vw - var(--pw) - var(--m) * 3);z-index:3}
 #card .in{transition:opacity 1.1s ease,transform 1.4s cubic-bezier(.2,.7,.2,1),filter 1.1s ease}
 #card.swap .in{opacity:0;transform:translateY(6px);filter:blur(3px)}
-#cm{color:var(--ink);opacity:.7;margin-bottom:16px}
+#cq>*{align-self:end}
+.cm{display:block;color:var(--ink);opacity:.7;margin-bottom:16px;line-height:1.62;letter-spacing:.03em}
 #clink{display:block;color:inherit;text-decoration:none}
 #cq{display:grid;font-weight:400;letter-spacing:-.01em;line-height:1.06;font-size:var(--fs,72px);max-width:15em;text-wrap:balance;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 #cq .zh{word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;letter-spacing:.02em;font-weight:300}
@@ -108,7 +108,12 @@ body.home .site-head>*{pointer-events:auto}
 .row .rt{opacity:0}
 .row.rel .lm{opacity:0}
 .row.rel .rt{opacity:1;color:var(--ink)}
-.row .ti{line-height:1.3}
+.row{align-items:center}
+.row .ti{line-height:1.3;text-wrap:balance}
+.row .bi{align-items:center}
+.row .tt{display:grid}
+.row .no,.row .ln,.row .yr{line-height:22px;position:relative;top:1px}
+.foot.r .bi>*{justify-self:end}
 .row.plan{cursor:default}
 .row.plan .ti{color:var(--dim)}
 .row:hover,.row.cur{background:var(--line)}

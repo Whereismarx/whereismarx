@@ -59,12 +59,14 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
 .brand{font-size:22px;font-weight:400;text-decoration:none;line-height:1.3}
 .brand small{display:block;color:var(--dim);margin-top:2px}
 .site-head nav{display:flex;gap:22px;align-items:baseline;font-size:17px;flex-wrap:wrap;justify-content:flex-end}
+.navrows>*{justify-self:end}
+.navrow{display:flex;gap:inherit;column-gap:22px;row-gap:8px;align-items:baseline;flex-wrap:wrap;justify-content:flex-end}
 .site-head nav a{text-decoration:none;color:var(--dim);transition:color .3s}
 .site-head nav a:hover,.site-head nav a.cur{color:var(--ink)}
 .tog{display:flex;gap:8px;color:var(--dim)}
 .tog button{color:var(--dim);transition:color .3s}
 .tog button.on{color:var(--ink)}
-@media(max-width:560px){.site-head nav{gap:8px 14px}.brand small{white-space:nowrap}}
+@media(max-width:560px){.site-head nav{gap:8px 14px}.navrow{column-gap:14px}.brand small{white-space:nowrap}}
 
 /* Six-cell lens readout */
 .readout{display:flex;gap:5px}
