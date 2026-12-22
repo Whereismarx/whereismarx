@@ -72,7 +72,7 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
 .readout u{display:block;height:3px;background:var(--line);text-decoration:none}
 .readout u.m{background:var(--ink)}
 .readout u.a{background:linear-gradient(90deg,var(--ink) 50%,var(--line) 50%)}
-.readout em{display:block;font-style:normal;color:var(--dim);margin-top:4px;font-size:11px}
+.readout em{display:grid;justify-items:start;font-style:normal;color:var(--dim);margin-top:4px;font-size:11px}
 
 /* Hero (essay and about pages) */
 .hero{position:relative;height:min(66vh,600px);min-height:470px;overflow:hidden}

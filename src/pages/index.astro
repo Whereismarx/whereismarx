@@ -82,7 +82,7 @@ body.home .site-head>*{pointer-events:auto}
 #cm{color:var(--ink);opacity:.7;margin-bottom:16px}
 #clink{display:block;color:inherit;text-decoration:none}
 #cq{display:grid;font-weight:400;letter-spacing:-.01em;line-height:1.06;font-size:var(--fs,72px);max-width:15em;text-wrap:balance;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-#cq .zh{line-height:1.3;letter-spacing:.02em;font-weight:300}
+#cq .zh{word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;letter-spacing:.02em;font-weight:300}
 #ct{display:flex;align-items:baseline;margin-top:24px;font-size:22px;color:var(--ink);transition:color .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
 #ct .ar{display:inline-block;opacity:.45;transform:none;margin-left:.5em;transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
 #clink:hover #cq,#clink:focus-visible #cq{transform:translateX(10px)}
@@ -199,12 +199,24 @@ function lit() {
   });
   lampEls[0]?.parentElement?.classList.toggle('dimlamps', !!lens || hoverRow);
 }
+/* Chinese lines break between words, never inside one */
+function setZh(el: HTMLElement, t: string) {
+  const Seg = (Intl as any).Segmenter;
+  el.textContent = '';
+  if (!Seg) { el.textContent = t; return; }
+  let prev = false;
+  for (const { segment, isWordLike } of new Seg('zh', { granularity: 'word' }).segment(t)) {
+    if (prev && isWordLike) el.append(document.createElement('wbr'));
+    el.append(segment);
+    prev = isWordLike;
+  }
+}
 function fill(i: number) {
   const a = A[i], ls = a.m.concat(a.a);
   $('cmE').textContent = (a.draft ? 'Draft' : a.plan ? 'Forthcoming' : 'No.' + a.no) + (a.plan ? '' : '\u2003' + a.ym + (a.min ? '\u2003' + a.min + ' min' : '')) + '\u2003' + ls.map((l) => l.toLowerCase()).join(' · ');
   $('cmZ').textContent = (a.draft ? '草稿' : a.plan ? '待写' : 'No.' + a.no) + (a.plan ? '' : '\u2003' + a.ym + (a.min ? '\u2003约 ' + a.min + ' 分钟' : '')) + '\u2003' + ls.map((l) => LZ[l]).join(' · ');
   $('cqE').textContent = a.q;
-  $('cqZ').textContent = a.zq;
+  setZh($('cqZ'), a.zq);
   $('ctE').textContent = a.t + (a.plan ? ' (forthcoming)' : '');
   $('ctZ').textContent = a.zt + (a.plan ? '（待写）' : '');
   ($('clink') as HTMLAnchorElement).href = a.plan ? '#' : '/essays/' + a.s;
