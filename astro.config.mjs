@@ -9,7 +9,9 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [react(), keystatic()],
   trailingSlash: 'ignore',
-  build: { format: 'directory' },
+  // Styles are written into each page. As separate files, one failed download during a
+  // deployment was cached by the browser for a year and left the page without any styles.
+  build: { format: 'directory', inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
   // the writing backend (/keystatic) is a large app; its size is expected
   vite: { build: { chunkSizeWarningLimit: 4000 } },

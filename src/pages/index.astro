@@ -133,6 +133,11 @@ body.home .site-head>*{pointer-events:auto}
 .foot.r a{text-decoration:none}
 .foot button,.foot a{color:var(--dim);transition:color .3s}
 .foot button:hover,.foot a:hover{color:var(--ink)}
+/* short windows: keep the sentence clear of the site name */
+@media(min-width:901px) and (max-height:690px){
+  #card{bottom:max(64px,calc(30vh - (690px - 100vh) * .5))}
+  #cq{font-size:min(var(--fs,72px),9.2vh)}
+}
 @media(max-width:900px){
   body.home{height:auto;overflow-x:hidden;overflow-y:auto}
   body.home .site-head{position:absolute}
