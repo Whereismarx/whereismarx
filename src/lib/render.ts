@@ -2,6 +2,22 @@ import Markdoc from '@markdoc/markdoc';
 const { Tag } = Markdoc;
 import type { Config, Node, RenderableTreeNode } from '@markdoc/markdoc';
 import katex from 'katex';
+import { readFileSync } from 'node:fs';
+
+/** Pixel size of a PNG/JPEG in /public, so the page does not jump while pictures load. */
+function sizeOf(src: string): { width: number; height: number } | {} {
+  try {
+    const b = readFileSync('public' + decodeURI(src));
+    if (b.readUInt32BE(0) === 0x89504e47) return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+    if (b.readUInt16BE(0) === 0xffd8)
+      for (let i = 2; i < b.length; ) {
+        const m = b[i + 1];
+        if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { width: b.readUInt16BE(i + 7), height: b.readUInt16BE(i + 5) };
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+  } catch {}
+  return {};
+}
 
 export type Lang = 'en' | 'zh';
 export type Rendered = {
@@ -39,6 +55,7 @@ export function renderBody(doc: Node, lang: Lang, footnotes = false): Rendered {
   // footnote style: every citation gets its own number, in order of appearance
   const citeNos: number[] = [];
   let cN = 0;
+  const seen = new Set<number>();
   // Markdoc copies nodes before transforming, so ids are handed out by order of appearance
   let hN = 0, nN = 0, fN = 0;
   const notes: Rendered['notes'] = [];
@@ -74,7 +91,7 @@ export function renderBody(doc: Node, lang: Lang, footnotes = false): Rendered {
     rawTok(katex.renderToString(String(s || ''), { displayMode: display, throwOnError: false, output: 'html' }));
 
   const figure = (n: Node, src: string, alt: string, caption: string, size: string, tone = 'chart') => {
-    const kids: RenderableTreeNode[] = [new Tag('img', { src, alt: alt || caption || '', loading: 'lazy', decoding: 'async' })];
+    const kids: RenderableTreeNode[] = [new Tag('img', { src, alt: alt || caption || '', loading: 'lazy', decoding: 'async', ...sizeOf(src) })];
     // a figure without a caption (e.g. a cover picture) is shown without a number
     if (caption) {
       const no = ++fN;
@@ -145,7 +162,9 @@ export function renderBody(doc: Node, lang: Lang, footnotes = false): Rendered {
           const src = String(n.attributes.source || '').trim();
           const k = footnotes ? (src ? citeNos[cN++] : 0) : refNo.get(src);
           if (!k) return '';
-          return new Tag('a', { class: 'ref', href: '#' + p + 'r' + k }, [String(k)]);
+          const first = !seen.has(k);
+          seen.add(k);
+          return new Tag('a', { class: 'ref', href: '#' + p + 'r' + k, ...(first ? { id: p + 'c' + k } : {}) }, [String(k)]);
         },
       },
       math: {

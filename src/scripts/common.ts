@@ -47,6 +47,7 @@ export function setTheme(t: Theme) {
   state.theme = t;
   store('wim-theme', t);
   root.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', PALETTE[t].s1);
   Object.entries(PALETTE[t]).forEach(([k, v]) => root.style.setProperty('--' + k, v));
   mark();
   dispatchEvent(new CustomEvent('wim:theme', { detail: t }));

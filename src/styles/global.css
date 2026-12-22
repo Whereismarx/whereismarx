@@ -41,6 +41,10 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
 .mistg{animation:md 70s ease-in-out infinite alternate}
 .mistg.b{animation-duration:95s;animation-direction:alternate-reverse}
 @keyframes md{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
+.lp{transition:opacity .9s ease}
+.lp .lamp circle{transform:scale(.55);transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.lp.on .lamp circle,.lp:only-of-type .lamp circle{transform:none}
+.lp.plan{opacity:.55}
 .lamp{animation:lp 7s ease-in-out infinite}
 @keyframes lp{0%,100%{opacity:.62}45%{opacity:1}60%{opacity:.85}}
 .fly{animation:fly 7s cubic-bezier(.35,.15,.55,1) forwards}
@@ -71,11 +75,11 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
 .readout em{display:block;font-style:normal;color:var(--dim);margin-top:4px;font-size:11px}
 
 /* Hero (essay and about pages) */
-.hero{position:relative;height:min(78vh,720px);min-height:520px;overflow:hidden}
+.hero{position:relative;height:min(66vh,600px);min-height:470px;overflow:hidden}
 .hero>svg{position:absolute;inset:0}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--paper));pointer-events:none}
 .hero .site-head{position:absolute}
-.hero .head{position:absolute;left:0;right:0;bottom:max(200px,30%);z-index:2;padding:0 var(--m)}
+.hero .head{position:absolute;left:0;right:0;bottom:max(168px,29%);z-index:2;padding:0 var(--m)}
 .hero .head .wrap{max-width:1232px;margin:0 auto;padding-left:256px}
 .hero .kicker{color:var(--ink);opacity:.72;display:flex;flex-wrap:wrap;gap:6px 18px}
 .hero h1{margin:14px 0 0;font-weight:400;font-size:clamp(46px,7vw,92px);line-height:1;letter-spacing:-.01em;max-width:13em;text-wrap:balance}
@@ -84,6 +88,16 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
 .hero .q .zh{font-weight:300;line-height:1.5}
 @media(max-width:1180px){.hero .head .wrap{max-width:944px;padding-left:0}}
 @media(max-width:860px){.hero .head{bottom:150px}.hero .head .wrap{max-width:640px}}
+
+/* narrow screens see the lit side of the forest instead of its empty middle */
+@media(max-width:900px){
+  svg.scene.scene{width:calc(100% + 66.7vh)}
+  .hero>svg.scene{width:calc(100% + min(44vh,400px))}
+}
+.skip{position:absolute;left:-999px;top:8px;z-index:20;background:var(--ink);color:var(--paper);padding:6px 12px}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){.tog button{padding:10px 6px;margin:-10px -4px}.site-head nav a{padding:8px 0;margin:-8px 0}}
 
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);font-size:16px;background:var(--ink);color:var(--paper);padding:8px 14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:10;white-space:nowrap}
 #toast.show{opacity:1}

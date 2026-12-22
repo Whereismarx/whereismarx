@@ -32,7 +32,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const fmtRef = (s: string, p = '') => esc(s).replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/(https?:\/\/[^\s<]+[^\s<.,;)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(note |见注 )(\d+)/g, (_, w, n) => `${w}<a href="#${p}r${n}">${n}</a>`);
 const refs = (r: Rendered, p: string, zh: boolean) =>
   r.refs.length
-    ? `<section class="refs"><span class="lab">${a.footnotes ? (zh ? '注释' : 'Notes') : zh ? '参考文献' : 'References'}</span><ol>${r.refs.map((s, i) => `<li id="${p}r${i + 1}">${fmtRef(s, p)}</li>`).join('')}</ol></section>`
+    ? `<section class="refs"><span class="lab">${a.footnotes ? (zh ? '注释' : 'Notes') : zh ? '参考文献' : 'References'}</span><ol>${r.refs.map((s, i) => `<li id="${p}r${i + 1}">${fmtRef(s, p)} <a class="back" href="#${p}c${i + 1}" aria-label="${zh ? '回到正文' : 'Back to the text'}">↩\uFE0E</a></li>`).join('')}</ol></section>`
     : '';
 const toc = (r: Rendered) => r.heads.map((h) => `<a href="#${h.id}">${esc(h.num + ' ' + h.text)}</a>`).join('');
 const desc = a.question || a.zhQuestion || a.title;
@@ -40,13 +40,13 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 ---
 <Base title={a.title + ' — Whereismarx'} titleZh={zhTitle + ' — Whereismarx'} description={desc} image={ogImage}>
 <section class="hero">
-  <Scene id="scene" />
+  <Scene id="scene" on={a.slug} />
   <Header current="essay" />
   <div class="head"><div class="wrap">
     <div class="kicker lab">
       <span class={a.status === 'draft' ? 'draftmark' : ''}>{a.status === 'draft' ? 'DRAFT — not public' : 'No.' + a.no}</span>
       {a.date && <span>{ym(a.date)}</span>}
-      {minutes > 0 && <span set:html={bi((a.en ? a.en.words.toLocaleString('en-US') + ' words · ' : '') + minutes + ' min', '约 ' + minutes + ' 分钟')} />}
+      {minutes > 0 && <span set:html={bi(minutes + ' min', '约 ' + minutes + ' 分钟')} />}
       <span set:html={bi(lensEn, lensZh)} />
       {a.fiction && <span set:html={bi('† fiction', '† 虚构')} />}
     </div>
@@ -65,6 +65,7 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
   <nav id="toc" aria-label="Sections">
     {(both ? a.en!.heads.length || a.zh!.heads.length : only?.heads.length) ? <span class="lab" set:html={bi('Contents', '目录')} /> : null}
     {both ? <div class="bi b"><div class="en tocl" set:html={toc(a.en!)} /><div class="zh tocl" set:html={toc(a.zh!)} /></div> : only && <div class="tocl" set:html={toc(only)} />}
+    <p id="left" class="lab"></p>
     <div class="share"><span class="lab" set:html={bi('Share', '分享')} />
       <button type="button" data-sh="x">X</button>
       <button type="button" data-sh="in">LinkedIn</button>
@@ -110,6 +111,8 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 </main>
 <Footer />
 
+<div id="fn" role="note" hidden></div>
+<div id="where" class="lab"><button type="button" id="whereB" aria-expanded="false"><span id="whereT"></span><span id="whereL"></span></button><div id="whereList" hidden></div></div>
 <div id="qbar" role="toolbar" aria-label="Selection"><button type="button" id="qCard"></button><button type="button" id="qX"></button></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box"><div id="mbody"></div><div class="row lab"><span id="mnote"></span><button type="button" id="mclose"></button></div></div></div>
 <script type="application/json" id="wim-essay" set:html={JSON.stringify({ url, t: a.title, zt: zhTitle, no: a.no }).replace(/</g, '\\u003c')} />
@@ -117,8 +120,8 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 <style is:global>
 html{scroll-behavior:smooth;scroll-padding-top:40px}
 body{overflow-x:clip}
-.hero .mt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 26px;margin-top:22px;color:var(--dim)}
 .hero .readout em{font-size:12px}
+.hero .mt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 26px;margin-top:22px;color:var(--dim)}
 #page{display:grid;grid-template-columns:200px minmax(0,640px) 280px;gap:0 56px;justify-content:center;padding:20px var(--m) 100px}
 #toc{position:sticky;top:40px;align-self:start;font-size:17px;padding-top:6px}
 #toc>.lab{color:var(--dim);display:block;margin-bottom:12px}
@@ -146,8 +149,16 @@ html[data-lang=en] .body.both>.zh,html[data-lang=zh] .body.both>.en{display:none
 #text th,#text td{border-bottom:1px solid var(--line);padding:6px 10px 6px 0;text-align:left}
 #text .body a:not(.ref){text-decoration-color:var(--line);text-underline-offset:3px}
 #text code{font-size:.85em}
-.ref{font-size:.62em;vertical-align:super;line-height:0;color:var(--dim);text-decoration:none;padding:0 1px}
-.ref:hover{color:var(--ink)}
+.ref{position:relative;font-size:.66em;vertical-align:super;line-height:0;color:var(--dim);text-decoration:none;padding:0 1px}
+.ref:hover,.ref.open{color:var(--ink)}
+.ref::after{content:"";position:absolute;inset:-12px -6px}
+#fn{position:fixed;z-index:8;width:min(380px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.28);padding:14px 16px;font-size:17px;line-height:1.45;overflow-wrap:anywhere}
+#fn a{text-decoration-color:var(--line);text-underline-offset:3px}
+#fn .back{display:none}
+.refs li .back{text-decoration:none;padding:0 6px}
+#left{color:var(--dim);margin:20px 0 0;min-height:1.3em}
+#where{display:none}
+.refs li:target,.ref:target{color:var(--ink)}
 .ref+.ref::before{content:","}
 .na{background:linear-gradient(transparent 62%,var(--line) 62%)}
 .na.hot{background:linear-gradient(transparent 62%,rgba(150,160,170,.38) 62%)}
@@ -187,8 +198,19 @@ html[data-theme=night] #text figure.chart img,html[data-theme=night] #modal img.
 #share2{display:none;gap:22px;margin-top:40px;color:var(--dim);clear:both}
 #share2 button{color:var(--ink)}
 .mobnote{display:none}
+@media(max-width:1180px){
+  #where{display:block;position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--paper);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .5s cubic-bezier(.2,.7,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+  #where.show{transform:none}
+  #whereB{display:flex;justify-content:space-between;gap:16px;width:100%;padding:13px var(--m);font-size:16px}
+  #whereT{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #whereL{color:var(--dim);flex:none}
+  #whereList{max-height:60vh;overflow:auto;padding:6px var(--m) 14px;border-top:1px solid var(--line);font-size:17px}
+  #whereList a{display:block;padding:9px 0;text-decoration:none;color:var(--dim);line-height:1.3}
+  #whereList a.on{color:var(--ink)}
+}
+@media(max-width:560px){#fn{left:0!important;right:0;bottom:0;top:auto!important;width:auto;border-width:1px 0 0;padding:18px var(--m) calc(22px + env(safe-area-inset-bottom));max-height:50vh;overflow:auto}}
 @media(max-width:1180px){#page{grid-template-columns:minmax(0,640px) 260px;gap:0 44px}#toc{display:none}#share2{display:flex}}
-@media(max-width:860px){#text table{display:block;overflow-x:auto;font-size:15px}#page{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto}#margin{display:none}#text figure.side{float:none;width:100%;margin:28px 0}.mobnote{display:block;font-size:17px;line-height:1.45;color:var(--dim);border-left:2px solid var(--line);padding-left:14px;margin:-6px 0 24px}.zh .mobnote{font-size:15px;line-height:1.75}.mobnote .lab{display:block;font-size:13px}}
+@media(max-width:860px){#text table{display:block;overflow-x:auto;font-size:15px}#text td:first-child,#text th:first-child{position:sticky;left:0;background:var(--paper)}#page{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto}#margin{display:none}#text figure.side{float:none;width:100%;margin:28px 0}.mobnote{display:block;font-size:17px;line-height:1.45;color:var(--dim);border-left:2px solid var(--line);padding-left:14px;margin:-6px 0 24px}.zh .mobnote{font-size:15px;line-height:1.75}.mobnote .lab{display:block;font-size:13px}}
 #qbar{position:absolute;z-index:8;display:none;gap:4px;background:var(--ink);color:var(--paper);padding:6px 8px;font-size:15px;transform:translate(-50%,-100%);margin-top:-10px}
 #qbar button{color:var(--paper);padding:4px 8px;opacity:.85}
 #qbar button:hover{opacity:1}
@@ -281,14 +303,75 @@ document.querySelectorAll<HTMLElement>('.na').forEach((a) => {
   n.onmouseenter = () => on(true); n.onmouseleave = () => on(false);
 });
 
-/* section index follows the reader */
-const io = new IntersectionObserver((es) => {
-  es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    document.querySelectorAll<HTMLElement>('#toc .tocl a').forEach((l) => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
-  });
-}, { rootMargin: '-20% 0px -70% 0px' });
-document.querySelectorAll('#text h2[id]').forEach((h) => io.observe(h));
+/* the section index, the time left and the bar on small screens follow the reader */
+const WPM = { en: 230, zh: 400 };
+const bodyNow = () => document.querySelector<HTMLElement>(document.querySelector('.body.both') ? '.body.both > .' + state.lang : '.body');
+let cache: { l: string; min: number } | null = null;
+function follow() {
+  const b = bodyNow();
+  if (!b) return;
+  const hs = [...b.querySelectorAll<HTMLElement>('h2[id]')], end = b.querySelector<HTMLElement>('.refs');
+  let cur = -1;
+  hs.forEach((h, i) => { if (h.getBoundingClientRect().top < 160) cur = i; });
+  document.querySelectorAll<HTMLElement>('#toc .tocl a, #whereList a').forEach((l) => l.classList.toggle('on', cur >= 0 && l.getAttribute('href') === '#' + hs[cur].id));
+  if (!cache || cache.l !== state.lang) {
+    const t = [...b.children].filter((c) => !c.classList.contains('refs')).map((c) => c.textContent).join(' ');
+    const zh = (t.match(/[\u3400-\u9fff]/g) || []).length, en = (t.match(/[A-Za-z]{2,}/g) || []).length;
+    cache = { l: state.lang, min: zh > en ? zh / WPM.zh : en / WPM.en };
+  }
+  const a = b.getBoundingClientRect().top, z = end ? end.getBoundingClientRect().top : b.getBoundingClientRect().bottom;
+  const f = Math.min(1, Math.max(0, (innerHeight * 0.6 - a) / Math.max(1, z - a))), m = Math.ceil(cache.min * (1 - f));
+  const left = f <= 0 || f >= 1 ? '' : tx(m + ' min left', '还剩约 ' + m + ' 分钟');
+  $('left').textContent = left;
+  $('whereL').textContent = left;
+  if (cur >= 0) $('whereT').textContent = hs[cur].textContent!.replace(/^([IVX]+\.|[一二三四五六七八九十]+)/, '$1 ');
+  $('where').classList.toggle('show', cur >= 0 && f < 1);
+}
+let fr = 0;
+addEventListener('scroll', () => { cancelAnimationFrame(fr); fr = requestAnimationFrame(follow); closeFn(); }, { passive: true });
+addEventListener('wim:lang', () => requestAnimationFrame(follow));
+$('whereB').onclick = () => {
+  const L = $('whereList'), open = L.hidden;
+  L.innerHTML = document.querySelector('#toc .tocl.' + state.lang)?.innerHTML || document.querySelector('#toc .tocl')?.innerHTML || '';
+  L.hidden = !open;
+  $('whereB').setAttribute('aria-expanded', String(open));
+  follow();
+};
+$('whereList').onclick = () => { $('whereList').hidden = true; $('whereB').setAttribute('aria-expanded', 'false'); };
+
+/* a note opens where it is cited; the list at the end stays as it is */
+const fn = $('fn');
+let fnAt: HTMLElement | null = null, fnT: number | undefined;
+function closeFn() { if (!fnAt) return; fnAt.classList.remove('open'); fnAt = null; fn.hidden = true; }
+function openFn(a: HTMLElement) {
+  clearTimeout(fnT);
+  if (fnAt === a) return;
+  closeFn();
+  const li = document.getElementById(a.getAttribute('href')!.slice(1));
+  if (!li) return;
+  fnAt = a; a.classList.add('open');
+  fn.innerHTML = li.innerHTML; fn.hidden = false;
+  const r = a.getBoundingClientRect(), mg = $('margin').getBoundingClientRect();
+  fn.style.width = mg.width > 200 ? mg.width + 'px' : '';
+  const w = fn.offsetWidth, h = fn.offsetHeight;
+  /* wide screens: in the margin, level with the line, so it never covers what is being read */
+  if (mg.width > 200) {
+    fn.style.left = mg.left - 17 + 'px';
+    fn.style.top = Math.max(16, Math.min(r.top - 14, innerHeight - h - 16)) + 'px';
+    return;
+  }
+  fn.style.left = Math.min(innerWidth - w - 16, Math.max(16, r.left - w / 2)) + 'px';
+  fn.style.top = (r.bottom + 10 + h > innerHeight ? r.top - h - 8 : r.bottom + 10) + 'px';
+}
+const later = () => { clearTimeout(fnT); fnT = window.setTimeout(closeFn, 260); };
+document.querySelectorAll<HTMLElement>('.ref').forEach((a) => {
+  a.onclick = (e) => { e.preventDefault(); openFn(a); };
+  if (matchMedia('(hover:hover)').matches) { a.onmouseenter = () => openFn(a); a.onmouseleave = later; }
+});
+fn.onmouseenter = () => clearTimeout(fnT); fn.onmouseleave = later;
+document.addEventListener('pointerdown', (e) => { if (fnAt && !fn.contains(e.target as Node) && e.target !== fnAt) closeFn(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFn(); });
+follow();
 
 /* sharing */
 function modal(node: Node, note?: string) {

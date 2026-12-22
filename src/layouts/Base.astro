@@ -5,7 +5,7 @@ import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
 
 interface Props { title: string; titleZh?: string; description?: string; image?: string; bodyClass?: string }
-const { title, titleZh = title, description = 'Whereismarx — an observatory archive of essays read through six lenses: desire, norm, value, impermanence, sign and form.', image, bodyClass } = Astro.props;
+const { title, titleZh = title, description = 'Whereismarx — an observatory archive of essays read through six lenses: desire, norm, value, impermanence, sign and form.', image = '/images/og.png', bodyClass } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!DOCTYPE html>
@@ -15,6 +15,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content={description}>
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b1420">
 <link rel="canonical" href={canonical}>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="article">
@@ -32,12 +34,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   var r=document.documentElement,l=g('wim-lang')||'en',t=g('wim-theme')||'night';
   r.dataset.lang=l;r.dataset.theme=t;
   if(l==='zh'){document.title=r.dataset.titleZh}
-  if(t==='day'){var d={s1:'#c9d2d8',s2:'#e9ecec',r1:'#b4bec5',r2:'#96a3ad',r3:'#6f7d88',r4:'#46525d',mist:'rgba(240,243,244,.75)',ink:'#1b232a',dim:'#56636d',paper:'#eceeee',panel:'rgba(236,239,240,.62)',line:'rgba(27,35,42,.12)',lampo:'0'};for(var k in d)r.style.setProperty('--'+k,d[k])}
+  if(t==='day'){var d={s1:'#c9d2d8',s2:'#e9ecec',r1:'#b4bec5',r2:'#96a3ad',r3:'#6f7d88',r4:'#46525d',mist:'rgba(240,243,244,.75)',ink:'#1b232a',dim:'#56636d',paper:'#eceeee',panel:'rgba(236,239,240,.62)',line:'rgba(27,35,42,.12)',lampo:'0'};for(var k in d)r.style.setProperty('--'+k,d[k]);document.querySelector('meta[name=theme-color]').content='#c9d2d8'}
   if(g('wim-motion')==='off')r.classList.add('still');
 })();
 </script>
 </head>
 <body class={bodyClass}>
+<a class="skip" href="#text">Skip to text</a>
 <slot />
 <div id="toast" role="status"></div>
 <Analytics />

@@ -1,7 +1,8 @@
 ---
 /* The landscape: layered ridges and pine forest, drawn once at build time. Same seed on every page. */
-interface Props { id?: string; birds?: string }
-const { id = 'scene', birds = '900-1350' } = Astro.props;
+import { getEssays, LENSES } from '../lib/content';
+interface Props { id?: string; birds?: string; on?: string }
+const { id = 'scene', birds = '900-1350', on = '' } = Astro.props;
 let s = 3;
 const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 const ridge = (base: number, amp: number, f: number) => {
@@ -10,16 +11,35 @@ const ridge = (base: number, amp: number, f: number) => {
   return d + 'L1600 900Z';
 };
 const f1 = (n: number) => +n.toFixed(1);
+const front: { x: number; y0: number; h: number; w: number }[] = [];
 const trees = (base: number, hmin: number, hmax: number, gap: number, wob: number) => {
   let d = 'M0 900L0 ' + base;
   for (let x = -20; x < 1640; x += gap * (.55 + r() * .9)) {
     const y0 = base + Math.sin(x * .004 + wob) * 18, h = hmin + r() * (hmax - hmin), w = h * (.2 + r() * .08);
+    if (base > 850) front.push({ x, y0, h, w });
     d += 'L' + f1(x - w) + ' ' + f1(y0) + 'L' + f1(x - w * .45) + ' ' + f1(y0 - h * .52) + 'L' + f1(x - w * .68) + ' ' + f1(y0 - h * .48) + 'L' + f1(x) + ' ' + f1(y0 - h) + 'L' + f1(x + w * .68) + ' ' + f1(y0 - h * .48) + 'L' + f1(x + w * .45) + ' ' + f1(y0 - h * .52) + 'L' + f1(x + w) + ' ' + f1(y0);
   }
   return d + 'L1640 ' + base + 'L1640 900Z';
 };
 const L1 = ridge(560, 80, .003), L2 = ridge(650, 60, .0045), L3 = trees(790, 30, 85, 16, 1), L4 = trees(885, 60, 150, 30, 3);
 const stars = Array.from({ length: 70 }, () => ({ cx: (r() * 1600).toFixed(0), cy: (r() * 360).toFixed(0), r: (r() * .9 + .3).toFixed(2), o: (r() * .6 + .2).toFixed(2) }));
+
+/* Every published essay is a lit window in the forest; a forthcoming one is a window still dark.
+   Essays sharing a main lens light up near each other. The first essay keeps the original lamp. */
+const covered = (x: number, y: number) => front.some((t) => y > t.y0 - t.h - 6 && Math.abs(x - t.x) < t.w * Math.min(1, (y - (t.y0 - t.h)) / t.h) + 7);
+const hash = (t: string) => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const lamps: { slug: string; lens: string; x: number; y: number; plan: boolean }[] = [];
+const essays = (await getEssays()).filter((a) => a.status !== 'draft');
+[...essays].sort((a, b) => (a.status === b.status ? (a.date < b.date ? -1 : 1) : a.status === 'published' ? -1 : 1)).forEach((a, i) => {
+  const plan = a.status === 'forthcoming';
+  if (i === 0 && !plan) { lamps.push({ slug: a.slug, lens: a.main, x: 430, y: 767, plan }); return; }
+  const band = 190 + 140 * Math.max(0, (LENSES as readonly string[]).indexOf(a.main)), h = hash(a.slug);
+  for (let k = 0; k < 400; k++) {
+    const x = band + ((h + k * 47) % 140), y = 758 + ((h >>> 5) + k * 13) % 44;
+    if (covered(x, y) || lamps.some((l) => Math.hypot(l.x - x, (l.y - y) * 1.6) < 30)) continue;
+    lamps.push({ slug: a.slug, lens: a.main, x, y, plan }); break;
+  }
+});
 ---
 <svg id={id} class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" data-birds={birds}>
   <defs>
@@ -36,7 +56,13 @@ const stars = Array.from({ length: 70 }, () => ({ cx: (r() * 1600).toFixed(0), c
   <path class="L2" d={L2} style="fill:var(--r2)"/>
   <g class="mistg b"><rect x="-100" y="600" width="1800" height="160" fill="url(#mg)"/></g>
   <path class="L3" d={L3} style="fill:var(--r3)"/>
-  <g style="opacity:var(--lampo)"><g class="lamp"><circle cx="430" cy="768" r="40" fill="url(#lg)"/><rect x="426" y="764" width="7" height="5" fill="#f6c27a"/></g></g>
+  <g style="opacity:var(--lampo)">{lamps.map((l, i) => (
+    <g class={'lp' + (l.plan ? ' plan' : '') + (l.slug === on ? ' on' : '')} data-slug={l.slug} data-lens={l.lens} transform={`translate(${l.x} ${l.y})`}>
+      {!l.plan && <g class="lamp" style={`animation-delay:-${(i * 1.7) % 7}s`}><circle r="40" fill="url(#lg)"/></g>}
+      <rect x="-3.5" y="-2.5" width="7" height="5" fill={l.plan ? '#6b7a88' : '#f6c27a'}/>
+      <circle class="hit" r="15" fill="transparent"/>
+    </g>
+  ))}</g>
   <g class="birds"></g>
   <g class="mistg"><rect x="-100" y="740" width="1800" height="120" fill="url(#mg)" opacity=".7"/></g>
   <path class="L4" d={L4} style="fill:var(--r4)"/>

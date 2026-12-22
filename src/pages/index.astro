@@ -17,6 +17,7 @@ const data = list.map((a) => ({
   m: [a.main],
   a: a.secondary,
   ym: ym(a.date),
+  min: a.en ? Math.max(1, Math.round(a.en.words / 230)) : 0,
   no: a.no,
   fic: a.fiction,
   plan: a.status === 'forthcoming',
@@ -34,9 +35,10 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 <Scene id="scene" birds="320-780" />
 <Header current="home" />
 
+<h1 class="sr">Whereismarx</h1>
 <section id="card" aria-live="polite"><div class="in">
   <div id="cm" class="lab"><span class="bi"><span class="en" id="cmE"></span><span class="zh" id="cmZ"></span></span></div>
-  <a href={first ? '/essays/' + first.slug : '/about'} id="clink"><span id="cq" class="bi b"><span class="en" id="cqE">{first ? first.question || first.title : about.question}</span><span class="zh" id="cqZ">{first ? first.zhQuestion || first.question : about.questionZh}</span></span><span id="ct"><span class="bi"><span class="en" id="ctE">{first ? first.title : 'About'}</span><span class="zh" id="ctZ">{first ? first.zhTitle || first.title : '关于'}</span></span><span class="ar" aria-hidden="true">→</span></span></a>
+  <a href={first ? '/essays/' + first.slug : '/about'} id="clink"><span id="cq" class="bi b"><span class="en" id="cqE">{first ? first.question || first.title : about.question}</span><span class="zh" id="cqZ">{first ? first.zhQuestion || first.question : about.questionZh}</span></span><span id="ct"><span class="bi"><span class="en"><span id="ctE">{first ? first.title : 'About'}</span><span class="ar" aria-hidden="true">→</span></span><span class="zh"><span id="ctZ">{first ? first.zhTitle || first.title : '关于'}</span><span class="ar" aria-hidden="true">→</span></span></span></span></a>
   <div id="cr" class="readout" aria-label="Lenses used"></div>
 </div></section>
 
@@ -45,7 +47,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
     {(['en', 'zh'] as const).map((lg) => (
       <div class={'trow ' + lg}>
         {[null, ...LENSES].map((n) => (
-          <button type="button" data-l={n || ''} class={n ? '' : 'on'}>{lg === 'en' ? n || 'All' : n ? LZ[n] : '全部'}</button>
+          <button type="button" data-l={n || ''} class={(n ? '' : 'on') + (n && !list.some((a) => weight(a, n) > 0) ? ' none' : '')}>{lg === 'en' ? n || 'All' : n ? LZ[n] : '全部'}</button>
         ))}
       </div>
     ))}
@@ -56,8 +58,8 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
     {list.map((a, i) => (
       <a class={'row' + (a.status === 'forthcoming' ? ' plan' : '')} href={a.status === 'forthcoming' ? undefined : '/essays/' + a.slug} data-i={i} role="link" tabindex="0">
         <span class={'no lab' + (a.status === 'draft' ? ' draftmark' : '')}>{a.status === 'draft' ? 'draft' : a.no}</span>
-        <span class="ti"><span class="tt bi"><span class="en">{a.title + (a.fiction ? ' †' : '')}</span><span class="zh">{(a.zhTitle || a.title) + (a.fiction ? ' †' : '')}</span></span><span class="rt lab bi"><span class="en"></span><span class="zh"></span></span></span>
-        <span class="ln lab bi" title={a.main}><span class="en">{a.main.slice(0, 3).toLowerCase()}</span><span class="zh">{LZ[a.main][0]}</span></span>
+        <span class="ti"><span class="tt bi"><span class="en">{a.title + (a.fiction ? ' †' : '')}</span><span class="zh">{(a.zhTitle || a.title) + (a.fiction ? ' †' : '')}</span></span></span>
+        <span class="ln lab"><span class="lm bi"><span class="en">{a.main.slice(0, 3).toLowerCase()}</span><span class="zh">{LZ[a.main][0]}</span></span><span class="rt bi"><span class="en"></span><span class="zh"></span></span></span>
         <span class="yr lab">{a.date ? a.date.slice(0, 4) : '—'}</span>
       </a>
     ))}
@@ -81,28 +83,31 @@ body.home .site-head>*{pointer-events:auto}
 #clink{display:block;color:inherit;text-decoration:none}
 #cq{display:grid;font-weight:400;letter-spacing:-.01em;line-height:1.06;font-size:var(--fs,72px);max-width:15em;text-wrap:balance;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 #cq .zh{line-height:1.3;letter-spacing:.02em;font-weight:300}
-#ct{display:flex;align-items:baseline;margin-top:22px;font-size:17px;color:var(--dim);transition:color .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
-#ct::before{content:"\2014\2002"}
-#ct .ar{display:inline-block;opacity:0;transform:translateX(-10px);margin-left:.5em;transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
+#ct{display:flex;align-items:baseline;margin-top:24px;font-size:22px;color:var(--ink);transition:color .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
+#ct .ar{display:inline-block;opacity:.45;transform:none;margin-left:.5em;transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
 #clink:hover #cq,#clink:focus-visible #cq{transform:translateX(10px)}
 #clink:hover #ct,#clink:focus-visible #ct{color:var(--ink);transform:translateX(10px)}
-#clink:hover .ar,#clink:focus-visible .ar{opacity:1;transform:none}
+#clink:hover .ar,#clink:focus-visible .ar{opacity:1;transform:translateX(6px)}
 #cr{margin-top:18px}
 #cr em{font-size:10px}
 #panel{position:fixed;top:0;right:0;bottom:0;width:var(--pw);padding:98px var(--m) 46px 30px;background:var(--panel);border-left:1px solid var(--line);z-index:4;display:flex;flex-direction:column;font-size:17px;line-height:1.5}
 #tabs{font-size:15px;margin-bottom:18px;white-space:nowrap}
 #tabs .trow{display:flex;flex-wrap:wrap;gap:6px 18px}
 #tabs button{color:var(--dim);transition:color .3s;padding:4px 0;flex:none;border-bottom:1px solid transparent}
+#tabs button.none{opacity:.5}
 #tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
-.hd,.row{display:grid;grid-template-columns:34px minmax(0,1fr) 34px 38px;gap:12px;align-items:baseline}
+.hd,.row{display:grid;grid-template-columns:34px minmax(0,1fr) 72px 38px;gap:12px;align-items:baseline}
 .hd{color:var(--dim);padding-bottom:8px;border-bottom:1px solid var(--line)}
 #rows{overflow-y:auto;flex:1;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 48px),transparent);mask-image:linear-gradient(#000 calc(100% - 48px),transparent);padding-bottom:40px}
 #rows::-webkit-scrollbar{display:none}
 .row{width:100%;padding:8px 0;border-bottom:1px solid var(--line);transition:opacity .5s,background .3s;text-decoration:none;cursor:pointer}
 .row .no,.row .ln,.row .yr{color:var(--dim)}
 .row .no.draftmark{color:#c9905a;font-size:12px}
-.row .ln{white-space:nowrap}
-.row .rt{color:var(--dim);margin-left:10px;white-space:nowrap}
+.row .ln{white-space:nowrap;display:grid}
+.row .lm,.row .rt{grid-area:1/1;transition:opacity .4s}
+.row .rt{opacity:0}
+.row.rel .lm{opacity:0}
+.row.rel .rt{opacity:1;color:var(--ink)}
 .row .ti{line-height:1.3}
 .row.plan{cursor:default}
 .row.plan .ti{color:var(--dim)}
@@ -111,6 +116,11 @@ body.home .site-head>*{pointer-events:auto}
 .lensed .row.match{opacity:1}
 .rowsHov .row{opacity:.45}
 .rowsHov .row.cur,.rowsHov .row.rel{opacity:1}
+#scene>*{pointer-events:none}
+#scene .lp .hit{pointer-events:auto}
+#scene .lp{cursor:pointer}
+#scene .lp:hover .lamp circle{transform:none}
+#scene .dimlamps .lp:not(.on):not(.near){opacity:.3}
 .empty{color:var(--dim);padding:14px 0}
 .foot{position:fixed;bottom:16px;z-index:6}
 .foot.l{left:var(--m);color:rgba(230,236,240,.75)}
@@ -125,7 +135,7 @@ body.home .site-head>*{pointer-events:auto}
   #panel{position:relative;width:auto;padding:28px var(--m) 70px;border-left:0;border-top:1px solid var(--line)}
   #rows{overflow:visible;-webkit-mask-image:none;mask-image:none;padding-bottom:0}
   .hd,.row{grid-template-columns:34px minmax(0,1fr) 40px}
-  .ln{display:none}
+  .hd .ln,.row .ln{display:none}
   #tabs{overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--m) * -1);padding-right:var(--m)}
   #tabs::-webkit-scrollbar{display:none}
   #tabs .trow{flex-wrap:nowrap}
@@ -136,7 +146,7 @@ body.home .site-head>*{pointer-events:auto}
 
 <script>
 import { initCommon, state, $, root, toast, tx } from '../scripts/common';
-type Row = { s: string; t: string; zt: string; q: string; zq: string; m: string[]; a: string[]; ym: string; no: string; fic: boolean; plan: boolean; draft: boolean; rel: [number, string][] };
+type Row = { s: string; t: string; zt: string; q: string; zq: string; m: string[]; a: string[]; ym: string; no: string; min: number; fic: boolean; plan: boolean; draft: boolean; rel: [number, string][] };
 const L = ['Desire', 'Norm', 'Value', 'Impermanence', 'Sign', 'Form'];
 const LZ: Record<string, string> = { Desire: '欲望', Norm: '规则', Value: '价值', Impermanence: '无常', Sign: '符号', Form: '形式' };
 const REL: Record<string, string> = { extends: '延伸', contrasts: '对照', context: '背景', responds: '回应' };
@@ -153,8 +163,8 @@ let lens: string | null = null;
 
 function status() {
   const [r, f] = counts;
-  $('stE').textContent = r + ' entries · ' + f + ' forthcoming · lens: ' + (lens ? lens.toLowerCase() : 'all') + ' · † fiction';
-  $('stZ').textContent = r + ' 篇 · ' + f + ' 篇待写 · 视角：' + (lens ? LZ[lens] : '全部') + ' · † 虚构 · 中文版由 AI 翻译';
+  $('stE').textContent = r + (r === 1 ? ' essay' : ' essays') + (f ? ', ' + f + ' forthcoming' : '') + (A.some((a) => a.fic) ? '. † marks fiction' : '');
+  $('stZ').textContent = r + ' 篇' + (f ? '，' + f + ' 篇待写' : '') + '。中文版由 AI 翻译' + (A.some((a) => a.fic) ? '，† 为虚构' : '');
 }
 function setLens(n: string | null) {
   lens = n;
@@ -162,6 +172,7 @@ function setLens(n: string | null) {
   $('panel').classList.toggle('lensed', !!n);
   rowsEl.forEach((el, i) => el.classList.toggle('match', !!n && wt(A[i], n) > 0));
   status();
+  lit();
 }
 document.querySelectorAll<HTMLElement>('#tabs button').forEach((b) => (b.onclick = () => setLens(b.dataset.l || null)));
 
@@ -177,10 +188,21 @@ function fsize(t: string) {
 }
 const fsz = (en: string, zh: string) => Math.min(fsize(en), fsize(zh)) + 'px';
 
+/* the window belonging to the sentence on screen burns brighter; a lens lights its own windows */
+const lampEls = [...document.querySelectorAll<SVGGElement>('#scene .lp')];
+function lit() {
+  const cur = shown !== null ? A[shown] : null;
+  lampEls.forEach((g) => {
+    const a = A.find((x) => x.s === g.dataset.slug)!;
+    g.classList.toggle('on', !!cur && cur.s === a.s);
+    g.classList.toggle('near', !!lens && wt(a, lens) > 0);
+  });
+  lampEls[0]?.parentElement?.classList.toggle('dimlamps', !!lens || hoverRow);
+}
 function fill(i: number) {
   const a = A[i], ls = a.m.concat(a.a);
-  $('cmE').textContent = (a.draft ? 'draft' : 'No.' + a.no) + ' — ' + ls.map((l) => l.toLowerCase()).join(' · ') + ' — ' + (a.plan ? 'forthcoming' : a.ym);
-  $('cmZ').textContent = (a.draft ? '草稿' : 'No.' + a.no) + ' — ' + ls.map((l) => LZ[l]).join(' · ') + ' — ' + (a.plan ? '待写' : a.ym);
+  $('cmE').textContent = (a.draft ? 'Draft' : a.plan ? 'Forthcoming' : 'No.' + a.no) + (a.plan ? '' : '\u2003' + a.ym + (a.min ? '\u2003' + a.min + ' min' : '')) + '\u2003' + ls.map((l) => l.toLowerCase()).join(' · ');
+  $('cmZ').textContent = (a.draft ? '草稿' : a.plan ? '待写' : 'No.' + a.no) + (a.plan ? '' : '\u2003' + a.ym + (a.min ? '\u2003约 ' + a.min + ' 分钟' : '')) + '\u2003' + ls.map((l) => LZ[l]).join(' · ');
   $('cqE').textContent = a.q;
   $('cqZ').textContent = a.zq;
   $('ctE').textContent = a.t + (a.plan ? ' (forthcoming)' : '');
@@ -189,6 +211,7 @@ function fill(i: number) {
   $('cr').innerHTML = L.map((l) => { const w = wt(a, l); return '<div><u class="' + (w === 2 ? 'm' : w === 1 ? 'a' : '') + '"></u><em class="lab bi"><span class="en">' + l.slice(0, 3).toLowerCase() + '</span><span class="zh">' + LZ[l][0] + '</span></em></div>'; }).join('');
   root.style.setProperty('--fs', fsz(a.q, a.zq));
   shown = i;
+  lit();
   $('card').classList.remove('swap');
 }
 function card(i: number, instant?: boolean) {
@@ -203,11 +226,14 @@ function show(i: number) {
     const r = i >= 0 ? rel[i].get(j) || '' : '';
     el.classList.toggle('cur', j === i);
     el.classList.toggle('rel', !!r);
-    el.querySelector('.rt .en')!.textContent = r ? '↳ ' + r : '';
-    el.querySelector('.rt .zh')!.textContent = r ? '↳ ' + REL[r] : '';
+    if (r) {
+      el.querySelector('.rt .en')!.textContent = '↳ ' + r;
+      el.querySelector('.rt .zh')!.textContent = '↳ ' + REL[r];
+    }
   });
   $('panel').classList.toggle('rowsHov', i >= 0);
   hoverRow = i >= 0;
+  lit();
   card(i < 0 ? feat : i);
 }
 rowsEl.forEach((el, i) => {
@@ -215,6 +241,12 @@ rowsEl.forEach((el, i) => {
   el.onmouseleave = () => { if (canHover.matches) show(-1); };
   if (A[i].plan) el.onclick = () => toast(tx('Forthcoming — not yet written', '待写 —— 尚未完成'));
   el.onkeydown = (e) => { if (e.key === 'Enter' && !A[i].plan) location.href = '/essays/' + A[i].s; };
+});
+lampEls.forEach((g) => {
+  const i = A.findIndex((x) => x.s === g.dataset.slug);
+  g.onmouseenter = () => { if (canHover.matches) show(i); };
+  g.onmouseleave = () => { if (canHover.matches) show(-1); };
+  g.onclick = () => { if (!canHover.matches && shown !== i) { feat = i; card(i); } else if (!A[i].plan) location.href = '/essays/' + A[i].s; };
 });
 $('clink').onclick = (e) => { if (shown !== null && A[shown]?.plan) { e.preventDefault(); toast(tx('Forthcoming — not yet written', '待写 —— 尚未完成')); } };
 $('clink').onmouseenter = () => (hoverCard = true);
