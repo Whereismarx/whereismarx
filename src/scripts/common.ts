@@ -1,4 +1,4 @@
-/* Shared behaviour on every page: language, day/night, motion, meteors and birds. */
+/* Shared behaviour on every page: language, day/night, motion and meteors. */
 import { initCamera } from './camera';
 
 export type Lang = 'en' | 'zh';
@@ -72,8 +72,6 @@ const quiet = () => root.classList.contains('still') || document.hidden;
 
 function sky(svg: SVGSVGElement) {
   const met = svg.querySelector('.meteors')!;
-  const brd = svg.querySelector('.birds')!;
-  const [bx, by, bw, bh] = svg.dataset.birds!.split(',').map(Number); // where flocks rise from
   const [mx, my, mw, mh] = svg.dataset.meteors!.split(',').map(Number); // the strip of open sky
   const off = () => quiet() || getComputedStyle(svg).display === 'none';
   const kind = svg.classList.contains('tall') ? 'tall' : 'wide';
@@ -94,39 +92,7 @@ function sky(svg: SVGSVGElement) {
       }
       meteor();
     }, 7000 + Math.random() * 14000);
-  let first = true;
-  const birds = () =>
-    setTimeout(
-      () => {
-        if (state.theme === 'day' && !off()) {
-          const n = 2 + Math.floor(Math.random() * 4), x0 = bx + Math.random() * bw, y0 = by + Math.random() * bh, fx = 140 + Math.random() * 180, fy = -(240 + Math.random() * 120);
-          for (let k = 0; k < n; k++) {
-            const o = document.createElementNS(SVGNS, 'g');
-            o.setAttribute('transform', 'translate(' + (x0 + k * 9 + Math.random() * 10) + ' ' + (y0 + Math.random() * 12) + ') scale(.62)');
-            const f = document.createElementNS(SVGNS, 'g');
-            f.setAttribute('class', 'fly');
-            f.style.setProperty('--fx', fx + Math.random() * 60 + 'px');
-            f.style.setProperty('--fy', fy + Math.random() * 50 + 'px');
-            f.style.animationDelay = k * 0.18 + Math.random() * 0.2 + 's';
-            const w = document.createElementNS(SVGNS, 'path');
-            w.setAttribute('d', 'M-5 0Q-2.5-2.6 0 0Q2.5-2.6 5 0');
-            w.setAttribute('fill', 'none');
-            w.setAttribute('stroke', 'var(--r4)');
-            w.setAttribute('stroke-width', '1.1');
-            w.setAttribute('class', 'wing');
-            w.style.animationDelay = -Math.random() * 0.3 + 's';
-            f.appendChild(w);
-            o.appendChild(f);
-            brd.appendChild(o);
-            setTimeout(() => o.remove(), 8000);
-          }
-        }
-        birds();
-      },
-      first ? ((first = false), 3500 + Math.random() * 3000) : 14000 + Math.random() * 18000
-    );
   meteor();
-  birds();
 }
 
 export function initCommon() {

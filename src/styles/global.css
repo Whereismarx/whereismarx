@@ -87,10 +87,6 @@ html.low{background:var(--paper)}
 .lp.plan{opacity:.7}
 .lamp{animation:lp 7s ease-in-out infinite}
 @keyframes lp{0%,100%{opacity:.62}45%{opacity:1}60%{opacity:.85}}
-.fly{animation:fly 7s cubic-bezier(.35,.15,.55,1) forwards}
-@keyframes fly{0%{transform:translate(0,0);opacity:0}8%{opacity:1}80%{opacity:1}100%{transform:translate(var(--fx),var(--fy));opacity:0}}
-.wing{animation:flap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
-@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.35)}}
 .met{animation:mt .75s cubic-bezier(.2,.2,.6,1) forwards}
 @keyframes mt{0%{opacity:0;transform:translateX(0)}12%{opacity:1}100%{opacity:0;transform:translateX(480px)}}
 
