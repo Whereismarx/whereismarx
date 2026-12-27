@@ -12,10 +12,10 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
         <span class={'navrow ' + l}>
           <a href="/" class={current === 'home' ? 'cur' : ''} aria-current={current === 'home' ? 'page' : undefined} data-archive>{ar}</a>
           <a href="/about" class={current === 'about' ? 'cur' : ''} aria-current={current === 'about' ? 'page' : undefined}>{ab}</a>
-          <span class="tog"><button type="button" data-set-theme="day">{d}</button><span>/</span><button type="button" data-set-theme="night">{n}</button></span>
+          <span class="pair"><button type="button" data-set-theme="day">{d}</button><button type="button" data-set-theme="night">{n}</button></span>
         </span>
       ))}
     </span>
-    <span class="langs" role="group" aria-label="Language / 语言"><button type="button" data-set-lang="en" lang="en">EN</button><button type="button" data-set-lang="zh" lang="zh">中文</button></span>
+    <span class="pair langs" role="group" aria-label="Language / 语言"><button type="button" data-set-lang="en" lang="en">EN</button><button type="button" data-set-lang="zh" lang="zh">中文</button></span>
   </nav>
 </header>

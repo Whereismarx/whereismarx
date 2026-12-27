@@ -114,29 +114,29 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 .navrow.zh{font-size:16px}
 .site-head nav a{text-decoration:none;color:var(--dim);transition:color .3s}
 .site-head nav a:hover,.site-head nav a.cur{color:var(--ink)}
-.tog{display:flex;gap:7px;color:var(--dim)}
-.tog button{color:var(--dim);transition:color .3s}
-.tog button.on{color:var(--ink)}
-/* the language switch stands apart: a rule before it, and a line under the language being read */
-.langs{display:flex;gap:14px;white-space:nowrap;padding-left:22px;position:relative}
-.langs::before{content:"";position:absolute;left:0;top:.3em;bottom:.2em;border-left:1px solid color-mix(in srgb,var(--ink) 34%,transparent)}
-.langs button{color:var(--ink);opacity:.72;border-bottom:1px solid transparent;line-height:24px;transition:opacity .3s,border-color .3s}
-.langs button:hover{opacity:1}
-.langs button.on{opacity:1;border-bottom-color:var(--ink)}
-@media(min-width:901px) and (max-width:1180px){.site-head nav{font-size:16px;gap:14px}.navrow{column-gap:14px}.langs{padding-left:14px;gap:11px}}
-/* phones: name and language on the first line; under a hairline, where one is and what light it is in */
-@media(max-width:700px){
-  .site-head{display:grid;grid-template-columns:1fr auto;gap:0;align-items:baseline;padding-top:14px;padding-bottom:0}
-  .site-head nav{display:contents}
-  .brand small{display:none}
-  .langs{grid-area:1/2;padding-left:0;gap:18px;font-size:16px}.langs::before{display:none}
-  .langs button{padding:8px 0 2px;margin-top:-8px}
-  .navrows{grid-area:2/1/auto/-1;margin-top:8px;border-top:1px solid var(--line);font-size:16px}
+/* day or night, English or Chinese: two switches of one pattern. A rule before each, and a line under the choice in force */
+.pair{display:flex;gap:12px;white-space:nowrap;padding-left:22px;position:relative}
+.pair::before{content:"";position:absolute;left:0;top:.3em;bottom:.2em;border-left:1px solid color-mix(in srgb,var(--ink) 34%,transparent)}
+.pair button{color:var(--ink);opacity:.72;border-bottom:1px solid transparent;line-height:24px;transition:opacity .3s,border-color .3s}
+.pair button:hover{opacity:1}
+.pair button.on{opacity:1;border-bottom-color:var(--ink)}
+.pair button[lang=zh]{font-size:.95em}
+@media(min-width:901px) and (max-width:1180px){.site-head nav{font-size:16px;gap:14px}.navrow{column-gap:14px}.pair{padding-left:14px;gap:10px}}
+@media(max-width:700px){.brand small{display:none}.site-head nav,.navrow.zh{font-size:16px}.site-head nav{gap:16px}.navrow{column-gap:16px}.pair{padding-left:16px;gap:11px}}
+/* phones: one line. Where one can go on the left, how it is shown on the right; the name is left to the browser's title and the footer */
+@media(max-width:500px){
+  .site-head{padding-top:10px;padding-bottom:0}
+  .site-head .brand{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .site-head nav{flex:1;gap:26px}
+  .navrows{flex:1}
   .navrows>*{justify-self:stretch}
-  .navrow,.navrow.zh{column-gap:24px;justify-content:flex-start;font-size:16px}
-  .navrow .tog{margin-left:auto}
-  .navrow a,.navrow .tog>*{padding:9px 0;margin:0}
+  .navrow{column-gap:20px;justify-content:flex-start}
+  .navrow .pair{margin-left:auto}
+  .navrow>a{padding:10px 0}
+  .pair{padding-left:0;gap:12px}.pair::before{display:none}
+  .pair button{padding:10px 0 1px}
 }
+@media(max-width:350px){.site-head nav{gap:18px}.navrow{column-gap:14px}.pair{gap:9px}}
 
 /* Six-cell lens readout */
 .readout{display:flex;gap:5px}
@@ -151,12 +151,13 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 /* phones: the header on a strip of wall, the whole portal, and the title under it, next to the text it belongs to;
    index.astro uses the same scale and place */
 @media(max-width:500px){
-  :root{--u:calc(100vw / 928);--hh:calc(100px + var(--u) * 717)}
+  :root{--u:calc(100vw / 928);--hh:calc(84px + var(--u) * 717)}
   .hero:not(.whole){height:auto!important}
   .hero:not(.whole)>.scene{inset:0 0 auto!important;height:calc(var(--hh) + var(--u) * 130)}
-  .hero:not(.whole) .head{position:relative!important;top:auto!important;padding-top:calc(var(--hh) + var(--u) * 96)}
+  .hero:not(.whole) .head{position:relative!important;top:auto!important;padding-top:calc(var(--hh) + var(--u) * 96);pointer-events:none}
+  .hero .head .wrap{pointer-events:auto}
 }
-:root{--fh:max(100svh - 84px,304px + 89.1vw)}
+:root{--fh:max(100svh - 84px,276px + 89.1vw)}
 @media(max-width:900px) and (min-aspect-ratio:1/1){:root{--fh:max(100svh,560px)}}
 .hero{position:relative;height:var(--hh)}
 .hero>.scene{position:absolute;inset:0 0 calc(var(--u) * -130)}
