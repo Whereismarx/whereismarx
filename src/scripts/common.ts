@@ -45,12 +45,25 @@ export function setLang(l: Lang) {
   dispatchEvent(new CustomEvent('wim:lang', { detail: l }));
 }
 
+/* What the browser fills in around the page: the strip behind the clock on phones, and what shows when the page is
+   pulled past its end. Wall while wall is at the top of the screen, paper once the hall's roof has gone by.
+   Older browsers read theme-color, iOS 26 the body's background colour (global.css, html.low). */
+const HALL: Record<string, number> = { tall: 2040 / 2430, wide: 880 / 1270 };
+function tint() {
+  const art = [...document.querySelectorAll<SVGSVGElement>('.scene svg.art')].find((a) => a.clientWidth || a.getBoundingClientRect().width);
+  const r = art?.getBoundingClientRect();
+  const past = !!r && r.top + r.height * HALL[art!.classList.contains('tall') ? 'tall' : 'wide'] < 0;
+  const foot = scrollY > innerHeight / 2 && scrollY + innerHeight > document.documentElement.scrollHeight - 2;
+  root.classList.toggle('low', past || foot);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', PALETTE[state.theme][past || foot ? 'paper' : 'r2']);
+}
+
 export function setTheme(t: Theme) {
   state.theme = t;
   store('wim-theme', t);
   root.dataset.theme = t;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', PALETTE[t].s1);
   Object.entries(PALETTE[t]).forEach(([k, v]) => root.style.setProperty('--' + k, v));
+  tint();
   mark();
   dispatchEvent(new CustomEvent('wim:theme', { detail: t }));
 }
@@ -111,8 +124,8 @@ export function initCommon() {
   root.dataset.lang = state.lang;
   mark();
   document.querySelectorAll<SVGSVGElement>('.scene svg.art').forEach(sky);
-  // what shows beyond the page's end when it is pulled: wall above the top, paper below the foot
-  const low = () => root.classList.toggle('low', scrollY > innerHeight / 2);
-  addEventListener('scroll', low, { passive: true });
-  low();
+  addEventListener('scroll', tint, { passive: true });
+  addEventListener('resize', tint);
+  addEventListener('pageshow', tint);
+  tint();
 }
