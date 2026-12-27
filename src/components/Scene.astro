@@ -3,6 +3,8 @@
    windows and a tall one for phones. Every published essay is one lit window in the hall below;
    a forthcoming one is a window still dark. The six naves of the hall are the six lenses, in order.
    The pictures are in public/images/scene; which one loads is decided in the inline script. */
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { getEssays, LENSES } from '../lib/content';
 interface Props { id?: string; frame?: 'home' | 'hero'; on?: string }
 const { id = 'scene', frame = 'hero', on = '' } = Astro.props;
@@ -34,25 +36,29 @@ const essays = (await getEssays()).filter((a) => a.status !== 'draft');
   }
 });
 
+/* the two framings of the same place; src/scripts/camera.ts moves from one to the other */
 const VIEWS = {
-  home: { wide: ['50 0 1550 900', 'xMinYMax slice'], tall: ['85 -960 860 1860', 'xMidYMax slice'] },
-  hero: { wide: ['-760 0 2000 900', 'xMidYMax slice'], tall: ['-40 -960 860 1860', 'xMidYMax slice'] },
-}[frame];
+  home: { wide: '50 0 1550 900 xMin', tall: '85 -960 860 1860 xMid' },
+  hero: { wide: '-760 0 2000 900 xMid', tall: '-40 -960 860 1860 xMid' },
+} as const;
+const box = (v: string) => v.split(' ').slice(0, 4).join(' ');
+/* browsers keep the pictures for a day; a changed picture gets a new address */
+const src = (n: string) => `/images/scene/${n}.webp?v=` + createHash('md5').update(readFileSync(`public/images/scene/${n}.webp`)).digest('hex').slice(0, 8);
 const kinds = [
-  { k: 'wide', art: [-760, 0, 2360, 900], lamp: 1, hit: 15, birds: '330,740,430,60', met: '890,-60,110,150', sky: [846, -20, 60, 206], walker: [872, 868, 1.15] },
-  { k: 'tall', art: [-60, -980, 1020, 1880], lamp: 1.5, hit: 26, birds: '420,770,300,60', met: '900,-900,60,900', sky: [846, -980, 66, 1166], walker: frame === 'home' ? [872, 872, 1.9] : [752, 887, 1.9] },
+  { k: 'wide', art: [-760, 0, 2360, 900], lamp: 1, hit: 15, birds: '330,740,430,60', met: '890,-60,110,150', sky: [846, -20, 60, 206], walker: { home: [872, 868, 1.15], hero: [872, 868, 1.15] } },
+  { k: 'tall', art: [-60, -980, 1020, 1880], lamp: 1.5, hit: 26, birds: '420,770,300,60', met: '900,-900,60,900', sky: [846, -980, 66, 1166], walker: { home: [872, 872, 1.9], hero: [752, 887, 1.9] } },
 ] as const;
 ---
 <div id={id} class={'scene in-' + frame} aria-hidden="true">
   {kinds.map((v) => (
-    <svg class={'art ' + v.k} viewBox={VIEWS[v.k][0]} preserveAspectRatio={VIEWS[v.k][1]} data-birds={v.birds} data-meteors={v.met}>
+    <svg class={'art ' + v.k} viewBox={box(VIEWS[frame][v.k])} preserveAspectRatio={VIEWS[frame][v.k].split(' ')[4] + 'YMax slice'} data-home={VIEWS.home[v.k]} data-hero={VIEWS.hero[v.k]} data-birds={v.birds} data-meteors={v.met}>
       <defs>
         <linearGradient id={'mtg-' + v.k} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eaf1f7" stop-opacity="0"/><stop offset="1" stop-color="#eaf1f7" stop-opacity=".9"/></linearGradient>
         <radialGradient id={'lg-' + v.k}><stop offset="0" stop-color="#f2b86c" stop-opacity=".55"/><stop offset="1" stop-color="#f2b86c" stop-opacity="0"/></radialGradient>
         <clipPath id={'sky-' + v.k}><rect x={v.sky[0]} y={v.sky[1]} width={v.sky[2]} height={v.sky[3]}/></clipPath>
       </defs>
-      <image class="im night" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={`/images/scene/${v.k}-night.webp`}/>
-      <image class="im day" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={`/images/scene/${v.k}-day.webp`}/>
+      <image class="im night" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={src(v.k + '-night')}/>
+      <image class="im day" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={src(v.k + '-day')}/>
       <g clip-path={`url(#sky-${v.k})`}><g class="meteors" style="opacity:var(--lampo)"></g></g>
       <g class="lamps">{lamps.map((l, i) => (
         <g class={'lp' + (l.plan ? ' plan' : '') + (l.slug === on ? ' on' : '')} data-slug={l.slug} data-lens={l.lens} transform={`translate(${l.x.toFixed(1)} ${l.y}) scale(${v.lamp})`}>
@@ -62,9 +68,9 @@ const kinds = [
         </g>
       ))}</g>
       <g class="birds"></g>
-      {v.k === 'tall' && <g class="cornice"></g>}
+      <g class="cornice"></g>
       {/* someone walking in, a lantern in hand: the only measure of how large the rest is */}
-      <g class="walker" transform={`translate(${v.walker[0]} ${v.walker[1]}) scale(${v.walker[2]})`}>
+      <g class="walker" data-home={v.walker.home.join(' ')} data-hero={v.walker.hero.join(' ')} transform={`translate(${v.walker[frame][0]} ${v.walker[frame][1]}) scale(${v.walker[frame][2]})`}>
         <g style="opacity:var(--lampo)"><g class="lamp" style="animation-delay:-3.1s"><circle cx="3.1" cy="-7.2" r="22" fill={`url(#lg-${v.k})`}/></g></g>
         <g transform="scale(.2)">
           <path class="cast" d="M-10.6 0L10.4-1.6L-22 13L-62 16.5z"/>
@@ -78,7 +84,6 @@ const kinds = [
       </g>
     </svg>
   ))}
-  <i class="lintel"></i>
 </div>
 <script is:inline>
 /* Load only the drawing this window shows, in the current light; the other light follows once the page is idle. */
@@ -92,35 +97,47 @@ const kinds = [
       });
     });
   }
-  /* On phones the navigation is written on the front of a slab that belongs to the building. It hangs from the top of
-     the screen whatever the phone's height, so it is worked out here in the building's own perspective:
-     eye 2.5 above the ground, 80 from the wall. Where the block hanging from it is in view the slab stands 18 in front
-     of the wall, flush with the block; elsewhere it is thinner, so that its shadow stays off the text. */
+  /* The navigation is written on the front of a slab that belongs to the building (on every page but the wide home page,
+     where the wall itself carries it). It hangs from the top of the screen whatever its height, so it is worked out here
+     in the building's own perspective: eye 2.5 above the ground, 80 from the wall. Where the block hanging from it is in
+     view the slab stands 18 in front of the wall, flush with the block; elsewhere it is thinner, so that its shadow stays
+     off the text. v: left edge, width and top of the view, in the drawing's units; h: height of the slab's front, likewise; thin: its depth where nothing hangs from it. */
   var X0 = 870, HZ = 851.54, WALL = 676.92 / 80;
-  function cornice() {
-    var g = box.querySelector('.cornice'), svg = g.ownerSVGElement, r = svg.getBoundingClientRect();
-    if (!r.width) return;
-    var vb = svg.viewBox.baseVal, s = Math.max(r.width / vb.width, r.height / vb.height), top = 900 - r.height / s;
-    var head = document.querySelector('.site-head'), h = head ? head.offsetHeight : 92;
-    var L = vb.x - 40, R = vb.x + vb.width + 40, f = top + (h + 2) / s;
-    var hang = f < -400, deep = hang ? 18 : Math.max(6, 80 * (1 - 936 / (HZ - f))), // thick enough to cover the block's own foot
-       NEAR = 676.92 / (80 - deep), w = HZ - (HZ - f) * WALL / NEAR; // the block hanging from the slab is still in view
+  function slab(g, v, h, thin) {
+    var top = v.top, L = v.x - 40, R = v.x + v.w + 40, f = top + h;
+    var hang = f < -400, deep = hang ? 18 : Math.max(thin, 80 * (1 - 936 / (HZ - f))), // thick enough to cover the block's own foot
+      NEAR = 676.92 / (80 - deep), w = HZ - (HZ - f) * WALL / NEAR; // the block hanging from the slab is still in view
     var bx = X0 - 58 * NEAR, bw = X0 - 58 * WALL, d = '', k, x, y;
     var out = function (cls, p) { d += '<path class="' + cls + '" d="' + p + '"/>'; };
     out('shade', 'M' + (hang ? bw : L) + ' ' + w + 'H751V' + (w + deep * 12.5) + 'H' + (hang ? bw : L) + 'z');
     out('front', 'M' + L + ' ' + (top - 900) + 'H' + R + 'V' + f + 'H' + L + 'z');
     out('under', hang ? 'M' + bx + ' ' + f + 'H' + R + 'V' + w + 'H' + bw + 'z' : 'M' + L + ' ' + f + 'H' + R + 'V' + w + 'H' + L + 'z');
-    for (k = -110, y = ''; k < 14; k += 4.66) { // beams of the underside, running back to the wall
+    for (k = Math.floor((L - X0) / WALL / 4.66) * 4.66, y = ''; k < (R - X0) / WALL; k += 4.66) { // beams of the underside, running back to the wall
       if (hang && k < -57) continue;
       x = X0 + k * NEAR; y += 'M' + x + ' ' + f + 'L' + (X0 + k * WALL) + ' ' + w + 'L' + (X0 + (k + 1.5) * WALL) + ' ' + w + 'L' + (X0 + (k + 1.5) * NEAR) + ' ' + f + 'z';
     }
     out('beam', y);
-    for (k = -133, y = ''; k < 20; k += 24) y += 'M' + (X0 + k * NEAR) + ' ' + (top - 900) + 'V' + f; // the wall's own joints carry on up
+    for (k = -13 - 24 * 9, y = ''; k < (R - X0) / NEAR; k += 24) if (X0 + k * NEAR > L) y += 'M' + (X0 + k * NEAR) + ' ' + (top - 900) + 'V' + f; // the wall's own joints carry on up
     for (k = 27.5; HZ - (k - 2.5) * NEAR > top - 900; k += 18) if (HZ - (k - 2.5) * NEAR < f) y += 'M' + L + ' ' + (HZ - (k - 2.5) * NEAR) + 'H' + R;
     out('joint', y);
     out('edge', 'M' + (hang ? bx : L) + ' ' + f + 'H' + R + 'M' + (hang ? bw : L) + ' ' + w + 'H751' + (hang ? 'M' + bx + ' ' + f + 'L' + bw + ' ' + w : ''));
     g.innerHTML = d;
   }
+  window.wimSlab = slab;
+  window.wimFront = function (svg, h) { return svg.classList.contains('tall') ? h + 2 : h - 17; }; // on wide pages it ends closer under the text
+  var home = box.classList.contains('in-home');
+  function cornice() {
+    box.querySelectorAll('svg.art').forEach(function (svg) {
+      var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, head = document.querySelector('.site-head'), h = head ? head.offsetHeight : 92;
+      if (!r.width || svg.style.transform || (home && svg.classList.contains('wide'))) return;
+      var s = Math.max(r.width / vb.width, r.height / vb.height);
+      slab(svg.querySelector('.cornice'), { x: s ? vb.x + (vb.width - r.width / s) / 2 : vb.x, w: r.width / s, top: 900 - r.height / s }, window.wimFront(svg, h) / s, svg.classList.contains('tall') ? 6 : 3.4);
+    });
+  }
+  /* arriving without the camera having moved on the page before: it settles here instead */
+  if (document.documentElement.classList.contains('settle')) box.querySelectorAll('svg.art').forEach(function (s) {
+    if (s.animate) s.animate([{ transform: 'scale(1.16)' }, { transform: 'none' }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  });
   load(); cornice();
   addEventListener('DOMContentLoaded', cornice);
   addEventListener('load', cornice);

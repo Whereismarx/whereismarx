@@ -43,12 +43,6 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
     <figure id="portrait"><div class="ph"><img src="/images/about.webp" width="900" height="1200" alt="Portrait of Marx in front of a large monochrome painting"></div><figcaption class="label"><div class="bi b"><div class="en"><b>Marx, Awake</b><span>c. 2026</span><span>Mixed media: corduroy, cotton, mild insomnia</span><span>Dimensions variable</span><span>On loan from the subject. Rarely on view; best observed after noon.</span><span class="acc">Acc. no. WIM.001</span></div><div class="zh"><b>《Marx，醒着》</b><span>约 2026 年</span><span>综合材料：灯芯绒、棉、轻度失眠</span><span>尺寸可变</span><span>本人惠借。极少展出，午后观测为宜。</span><span class="acc">藏品编号 WIM.001</span></div></div></figcaption></figure>
   </section>
 
-  <section class="sec" id="statement">
-    <h2 class="side" set:html={bi('Statement', '题记')} />
-    <div><div class="bi b"><p class="en">The age burns like a tempest. We live amid a resplendent garden of consumer spectacle, and at the same time upon the ruins of collapsed grand narratives; in a condition strung together from discontinuous instants, among fragments where feeling and reality brush past one another. What will tomorrow bring? Marx has not abandoned the search for answers.</p><p class="zh">时代像暴风一样燃烧着。我们生活在一个高度繁华的消费景观园林之中，同时也生活在一个宏大叙事坍塌的废墟之上。我们活在不连续的瞬间串联成的状态里，活在情感与现实擦肩而过的片段间。明天会发生什么呢？Marx没有放弃对问题答案的追寻。</p></div></div>
-    <div></div>
-  </section>
-
   <section class="sec" id="lenses">
     <h2 class="side" set:html={bi('Six lenses', '六个视角')} />
     <div>
@@ -104,11 +98,7 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
 #portrait .label span{display:block}
 #portrait .label .acc{margin-top:8px;font-size:var(--t1);letter-spacing:.03em}
 #portrait .label .zh{font-size:15px}
-/* the statement is the loudest text on the page and takes both columns */
-#statement,#colophon{align-items:baseline}
-#statement>div:nth-child(2){grid-column:2/4}
-#statement p{margin:0;font-weight:400;font-size:var(--t5);line-height:48px;letter-spacing:-.01em;text-wrap:pretty}
-#statement p.zh{font-size:28px;line-height:52px;letter-spacing:.03em;font-weight:300}
+#colophon{align-items:baseline}
 #lenses>div:nth-child(2){grid-column:2/4}
 #lenses>div:nth-child(2)>.bi{max-width:640px}
 #lensList{margin-top:16px}
@@ -135,7 +125,7 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
   .sec{grid-template-columns:minmax(0,640px) 260px;gap:0 44px;max-width:944px;justify-content:start}
   .sec>.side{grid-column:1/-1;margin-bottom:16px}
   #bio>.side{display:none}
-  #statement>div:nth-child(2),#lenses>div:nth-child(2){grid-column:1/-1}
+  #lenses>div:nth-child(2){grid-column:1/-1}
   .lens{grid-template-columns:150px minmax(0,1fr) 220px;gap:0 32px}
   .lens .ds{margin-left:0}
 }
@@ -143,8 +133,6 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
 @media(max-width:860px){
   .sec{grid-template-columns:minmax(0,1fr);max-width:600px;margin:64px auto 0;width:calc(100% - 2 * var(--m))}
   #portrait{position:static;order:-1;max-width:320px;margin:8px 0 32px}
-  #statement p{font-size:27px;line-height:38px}
-  #statement p.zh{font-size:22px;line-height:42px}
   .lens{grid-template-columns:minmax(0,1fr);gap:8px;padding:20px 0}
 }
 </style>

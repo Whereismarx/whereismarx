@@ -1,4 +1,6 @@
 /* Shared behaviour on every page: language, day/night, motion, meteors and birds. */
+import { initCamera } from './camera';
+
 export type Lang = 'en' | 'zh';
 export type Theme = 'day' | 'night';
 
@@ -128,6 +130,7 @@ function sky(svg: SVGSVGElement) {
 }
 
 export function initCommon() {
+  initCamera();
   document.querySelectorAll<HTMLElement>('[data-set-lang]').forEach((b) => (b.onclick = () => setLang(b.dataset.setLang as Lang)));
   document.querySelectorAll<HTMLElement>('[data-set-theme]').forEach((b) => (b.onclick = () => setTheme(b.dataset.setTheme as Theme)));
   document.querySelectorAll<HTMLElement>('[data-motion]').forEach(

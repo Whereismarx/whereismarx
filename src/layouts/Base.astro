@@ -2,6 +2,7 @@
 import '@fontsource-variable/cormorant-garamond/wght.css';
 import '@fontsource-variable/noto-serif-sc/wght.css';
 import '../styles/global.css';
+import garamond from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url';
 import Analytics from '@vercel/analytics/astro';
 
 interface Props { title: string; titleZh?: string; description?: string; image?: string; bodyClass?: string }
@@ -17,6 +18,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <meta name="description" content={description}>
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#2b4558">
+<link rel="preload" as="font" type="font/woff2" href={garamond} crossorigin>
 <link rel="canonical" href={canonical}>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="article">
@@ -36,8 +38,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   if(l==='zh'){document.title=r.dataset.titleZh}
   if(t==='day'){var d={s1:'#dce1e2',s2:'#dce1e2',r1:'#b4bec5',r2:'#dce1e2',r3:'#9aa6b8',r4:'#1d2634',under:'#6f7b92',ink:'#17212c',dim:'#47566a',paper:'#e9edee',panel:'rgba(236,240,240,.93)',line:'rgba(23,33,44,.16)',lampo:'0'};for(var k in d)r.style.setProperty('--'+k,d[k]);document.querySelector('meta[name=theme-color]').content='#dce1e2'}
   if(g('wim-motion')==='off')r.classList.add('still');
+  var c=g('wim-cam');try{sessionStorage.removeItem('wim-cam')}catch(e){}
+  if(c&&!r.classList.contains('still')){r.classList.add('arrive');if(c==='settle')r.classList.add('settle');setTimeout(function(){r.classList.remove('arrive','settle')},1600)}
+  addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(function(){});if(r.classList.contains('still'))v.skipTransition()});
 })();
 </script>
+<script type="speculationrules" is:inline>{"prefetch":[{"where":{"or":[{"href_matches":"/"},{"href_matches":"/about"},{"href_matches":"/essays/*"}]},"eagerness":"moderate"}]}</script>
 </head>
 <body class={bodyClass}>
 <a class="skip" href="#text">Skip to text</a>
