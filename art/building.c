@@ -85,18 +85,23 @@ const float EY=2.5f,EZ=50,FL=1100*80/130.f,CY=640+25*1100/130.f;
 void scene(){
  // the mass: one blank face, standing on a solid foot at the left, floating over the hall of six naves
  box(-900,-13,27.5f,330,130,262,0);
- box(-900,-98.8f,0,27.5f,130,262,0);
+ int BN=getenv("BAYS")?atoi(getenv("BAYS")):6;float XL=-13-1.8f-14*BN;
+ box(-900,XL,0,27.5f,130,262,0); // the solid foot begins where the bays end
  box(-86,-58,113,214,112,130,0);              // volume pushed out of the face
  box(-19.6f,-18.9f,27.5f,330,129.2f,130,0);   // one thin blade, full height
  G=7;for(int k=0;k<96;k++){float y=33+k*3.1f;box(-16.2f,-15.65f,y,y+.85f,129.7f,130.02f,3);} // stair shaft: a column of slots
  G=0;
  box(-98.8f,-13,0,27.5f,139,262,6);
- for(int i=0;i<=6;i++){float x=-13-1.8f-i*14.f;box(i==6?x-.2f:x,x+1.8f,0,27.5f,132.5f,139,0);}
+ for(int i=0;i<=BN;i++){float x=-13-1.8f-i*14.f;box(i==BN?x-.2f:x,x+1.8f,0,27.5f,132.5f,139,0);}
+ // past the sixth bay the wall comes forward little by little, so that every bay shows as many panes
+ for(int i=6;i<BN;i++){float x0=-13-(i+1)*14.f,x1=x0+12.2f,zb=132.5f+640.f/(-x1);G=20+i;box(x0,x1,0,27.5f,zb,140,6);
+  for(int q=0;q<=NR;q++)box(x0,x1,Y0+q*RH-.19f,Y0+q*RH+.19f,zb-26.f/(-x1),zb,0);for(int c=0;c<=NC;c++)box(x0+c*CW-.17f,x0+c*CW+.17f,Y0,Y0+NR*RH,zb-26.f/(-x1),zb,0);
+  box(x0,x1,0,Y0,zb-1,zb,0);box(x0,x1,Y0+NR*RH,27.5f,zb-.6f,zb,0);G=0;}
  for(int i=0;i<6;i++){float x0=-13-(i+1)*14.f,x1=x0+12.2f;G=20+i;
   for(int q=0;q<=NR;q++)box(x0,x1,Y0+q*RH-.19f,Y0+q*RH+.19f,138.65f,139,0);
   box(x0,x1,0,Y0,138.0f,139,0);box(x0,x1,Y0+NR*RH,27.5f,138.4f,139,0);
   for(int c=0;c<=NC;c++)box(x0+c*CW-.17f,x0+c*CW+.17f,Y0,Y0+NR*RH,138.65f,139,0);G=0;}
- G=8;for(float x=-98;x<-14;x+=2.33f)box(x,x+.5f,26.6f,27.5f,130.6f,138.5f,0);G=0;
+ G=8;for(float x=XL+.8f;x<-14;x+=2.33f)box(x,x+.5f,26.6f,27.5f,130.6f,138.5f,0);G=0;
  // canyon
  tower(-90,-19,760,275,330,-1,2.2f,30);tower(-120,-26,1200,345,415,-1,2.6f,31);
  box(17,700,22,700,150,250,0);box(30,700,0,22,175,250,0);for(int i=0;i<30;i++)box(17+i*16.f,19.0f+i*16.f,0,22,156,175,0);

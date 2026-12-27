@@ -14,8 +14,8 @@ export const store = (k: string, v?: string): string | null => {
 };
 
 export const PALETTE: Record<Theme, Record<string, string>> = {
-  day: { s1: '#dce1e2', s2: '#dce1e2', r1: '#b4bec5', r2: '#dce1e2', r3: '#9aa6b8', r4: '#2b3446', mist: 'rgba(255,255,255,.36)', ink: '#17212c', dim: '#47566a', paper: '#e9edee', panel: 'rgba(236,240,240,.93)', line: 'rgba(23,33,44,.16)', lampo: '0' },
-  night: { s1: '#2b4558', s2: '#2b4558', r1: '#2b4558', r2: '#2b4558', r3: '#172a3f', r4: '#060c15', mist: 'rgba(160,200,206,.13)', ink: '#eef4f3', dim: '#a3b6c0', paper: '#0c1824', panel: 'rgba(9,18,29,.80)', line: 'rgba(238,244,243,.17)', lampo: '1' },
+  day: { s1: '#dce1e2', s2: '#dce1e2', r1: '#b4bec5', r2: '#dce1e2', r3: '#9aa6b8', r4: '#1d2634',under: '#6f7b92', ink: '#17212c', dim: '#47566a', paper: '#e9edee', panel: 'rgba(236,240,240,.93)', line: 'rgba(23,33,44,.16)', lampo: '0' },
+  night: { s1: '#2b4558', s2: '#2b4558', r1: '#2b4558', r2: '#2b4558', r3: '#172a3f', r4: '#060c15',under: '#0e1927', ink: '#eef4f3', dim: '#a3b6c0', paper: '#0c1824', panel: 'rgba(9,18,29,.80)', line: 'rgba(238,244,243,.17)', lampo: '1' },
 };
 
 export const state = {
@@ -142,4 +142,8 @@ export function initCommon() {
   root.dataset.lang = state.lang;
   mark();
   document.querySelectorAll<SVGSVGElement>('.scene svg.art').forEach(sky);
+  // what shows beyond the page's end when it is pulled: wall above the top, paper below the foot
+  const low = () => root.classList.toggle('low', scrollY > innerHeight / 2);
+  addEventListener('scroll', low, { passive: true });
+  low();
 }

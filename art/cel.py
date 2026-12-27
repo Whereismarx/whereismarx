@@ -34,9 +34,6 @@ def cel(raw,X0,Y0,w_,h_,SS,OUT,p,night):
         yy=yu[:,None]; xx=(X0+(np.arange(w)+.5)/SS)[None,:]; d=np.hypot(xx-870,yy-OY); far=(z>250)|sky
         for r_,al in((150,.09),(95,.11)): m=(d<r_)&far; im[m]=im[m]*(1-al)+hx(p['sky1'])*al
     W,H=int(w_*OUT+.5),int(h_*OUT+.5); im=cv2.resize(np.clip(im,0,255),(W,H),interpolation=cv2.INTER_AREA).astype('u1')
-    # one person, for scale
-    q=lambda x,y:(int((x-X0)*OUT*16),int((y-Y0)*OUT*16)); ik=tuple(map(int,hx(p['ink'])))
-    cv2.fillPoly(im,[np.array([q(868.9,861),q(868.7,856.8),q(869.2,854.9),q(870.8,854.9),q(871.3,856.8),q(871.1,861)],'i4')],ik,cv2.LINE_AA,4); cv2.circle(im,q(870,853.8),int(.88*OUT*16),ik,-1,cv2.LINE_AA,4)
     return im
 A={'wide':(-760,0,2360,900,3.3,1.65),'tall':(-60,-980,1020,1880,3.2,1.6)}
 if __name__=='__main__':

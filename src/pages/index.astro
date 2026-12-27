@@ -194,6 +194,7 @@ document.querySelectorAll<HTMLElement>('#tabs button').forEach((b) => (b.onclick
 
 const readable = A.map((_, i) => i).filter((i) => !A[i].plan);
 let feat = readable.length ? readable[Math.floor(Math.random() * readable.length)] : -1;
+const turn = A.map((_, i) => i); // every sentence takes its turn, those still to be written included
 let shown: number | null = null, swapT: number | undefined, hoverCard = false, hoverRow = false;
 
 function fsize(t: string) {
@@ -292,11 +293,11 @@ $('clink').onmouseleave = () => (hoverCard = false);
 let rot: number | undefined;
 function next() {
   clearTimeout(rot);
-  if (readable.length < 2) return;
+  if (turn.length < 2 || feat < 0) return;
   rot = window.setTimeout(() => {
     if (!hoverCard && !hoverRow) {
       let n = feat;
-      while (n === feat) n = readable[Math.floor(Math.random() * readable.length)];
+      while (n === feat) n = turn[Math.floor(Math.random() * turn.length)];
       feat = n;
       card(feat);
     }

@@ -34,7 +34,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   var r=document.documentElement,l=g('wim-lang')||'en',t=g('wim-theme')||'night';
   r.dataset.lang=l;r.dataset.theme=t;
   if(l==='zh'){document.title=r.dataset.titleZh}
-  if(t==='day'){var d={s1:'#dce1e2',s2:'#dce1e2',r1:'#b4bec5',r2:'#dce1e2',r3:'#9aa6b8',r4:'#2b3446',mist:'rgba(255,255,255,.36)',ink:'#17212c',dim:'#47566a',paper:'#e9edee',panel:'rgba(236,240,240,.93)',line:'rgba(23,33,44,.16)',lampo:'0'};for(var k in d)r.style.setProperty('--'+k,d[k]);document.querySelector('meta[name=theme-color]').content='#dce1e2'}
+  if(t==='day'){var d={s1:'#dce1e2',s2:'#dce1e2',r1:'#b4bec5',r2:'#dce1e2',r3:'#9aa6b8',r4:'#1d2634',under:'#6f7b92',ink:'#17212c',dim:'#47566a',paper:'#e9edee',panel:'rgba(236,240,240,.93)',line:'rgba(23,33,44,.16)',lampo:'0'};for(var k in d)r.style.setProperty('--'+k,d[k]);document.querySelector('meta[name=theme-color]').content='#dce1e2'}
   if(g('wim-motion')==='off')r.classList.add('still');
 })();
 </script>

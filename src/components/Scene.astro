@@ -38,13 +38,9 @@ const VIEWS = {
   home: { wide: ['50 0 1550 900', 'xMinYMax slice'], tall: ['85 -960 860 1860', 'xMidYMax slice'] },
   hero: { wide: ['-760 0 2000 900', 'xMidYMax slice'], tall: ['-40 -960 860 1860', 'xMidYMax slice'] },
 }[frame];
-/* flat streaks of mist with drawn-out ends, one laid over another */
-const streak = (x: number, y: number, w: number, h: number) => `M${x} ${y}c${w * .28} ${-h} ${w * .7} ${-h * .8} ${w} ${-h * .1}c${-w * .3} ${h * .55} ${-w * .72} ${h * .6} ${-w} ${h * .1}z`;
 const kinds = [
-  { k: 'wide', art: [-760, 0, 2360, 900], lamp: 1, hit: 15, birds: '330,740,430,60', met: '890,-60,110,150', sky: [846, -20, 60, 206],
-    mist: [[streak(420, 826, 620, 26) + streak(620, 812, 480, 18) + streak(-640, 852, 620, 18)], [streak(700, 640, 420, 20) + streak(780, 618, 330, 12) + streak(-300, 700, 420, 12)]] },
-  { k: 'tall', art: [-60, -980, 1020, 1880], lamp: 1.5, hit: 26, birds: '420,770,300,60', met: '900,-900,60,900', sky: [846, -980, 66, 1166],
-    mist: [[streak(420, 826, 560, 28) + streak(600, 810, 420, 18)], [streak(430, -262, 560, 26) + streak(600, -290, 420, 16) + streak(-20, -610, 420, 18) + streak(640, 420, 330, 16)]] },
+  { k: 'wide', art: [-760, 0, 2360, 900], lamp: 1, hit: 15, birds: '330,740,430,60', met: '890,-60,110,150', sky: [846, -20, 60, 206], walker: [872, 868, 1.15] },
+  { k: 'tall', art: [-60, -980, 1020, 1880], lamp: 1.5, hit: 26, birds: '420,770,300,60', met: '900,-900,60,900', sky: [846, -980, 66, 1166], walker: frame === 'home' ? [872, 872, 1.9] : [752, 887, 1.9] },
 ] as const;
 ---
 <div id={id} class={'scene in-' + frame} aria-hidden="true">
@@ -58,7 +54,6 @@ const kinds = [
       <image class="im night" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={`/images/scene/${v.k}-night.webp`}/>
       <image class="im day" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={`/images/scene/${v.k}-day.webp`}/>
       <g clip-path={`url(#sky-${v.k})`}><g class="meteors" style="opacity:var(--lampo)"></g></g>
-      <g class="mistg b"><path d={v.mist[1][0]}/></g>
       <g class="lamps">{lamps.map((l, i) => (
         <g class={'lp' + (l.plan ? ' plan' : '') + (l.slug === on ? ' on' : '')} data-slug={l.slug} data-lens={l.lens} transform={`translate(${l.x.toFixed(1)} ${l.y}) scale(${v.lamp})`}>
           {!l.plan && <g style="opacity:var(--lampo)"><g class="lamp" style={`animation-delay:-${(i * 1.7) % 7}s`}><circle r="40" fill={`url(#lg-${v.k})`}/></g></g>}
@@ -67,7 +62,20 @@ const kinds = [
         </g>
       ))}</g>
       <g class="birds"></g>
-      <g class="mistg"><path d={v.mist[0][0]}/></g>
+      {v.k === 'tall' && <g class="cornice"></g>}
+      {/* someone walking in, a lantern in hand: the only measure of how large the rest is */}
+      <g class="walker" transform={`translate(${v.walker[0]} ${v.walker[1]}) scale(${v.walker[2]})`}>
+        <g style="opacity:var(--lampo)"><g class="lamp" style="animation-delay:-3.1s"><circle cx="3.1" cy="-7.2" r="22" fill={`url(#lg-${v.k})`}/></g></g>
+        <g transform="scale(.2)">
+          <path class="cast" d="M-10.6 0L10.4-1.6L-22 13L-62 16.5z"/>
+          <path class="who" d="M-7.4-14L-6.4-6L-6.8-2.4C-7.8-1.4-9-.8-9.2 0L-3 0L-3-6L-2.2-14zM2.2-14L4.4-7.4L5.6-3.6C5.8-2.6 5.4-1.8 5.8-1L9-2.2C9.2-3.8 8.2-5 7.8-6.2L7.2-14zM-1.6-87C-4.6-85.4-7.8-84.2-9.2-80.6C-10.6-76-10.9-69-10.7-62C-10.6-57.6-9.7-54.6-9.2-51.4C-10-42-13-31.6-18.6-23C-22-17.8-27.4-14.4-33.6-13C-27-10.4-19.4-10.4-12.6-12C-5.6-13.6 2-11.8 9.8-13.2C10-26 8.6-40 7.6-51.4C8.2-56 8.9-60.4 9.2-64.6L12.2-53.4L14.6-46.4C15.2-45.2 16.9-45.6 16.7-47L14.9-55C13.9-63.4 12.3-73 10.8-79C9.8-83 6.6-85.2 3.6-87zM-1.8-86C-2-88.2-3-89.4-3.3-91.6C-3.8-95.9-1.4-99.4 1.9-99.5C5.2-99.6 7.1-96.9 6.7-93.3C6.4-90.9 5-89.4 4.1-88L3.8-86z"/>
+          <path class="who" d="M-3.6-88.2C-1-86.6 3-86.6 5.4-88.4C6.4-86.6 6.2-84.4 5-83.2C1.6-81.6-2.4-82-5-83.4C-11-83.8-15.6-88-22-86.4C-28.4-84.8-33-79.6-41-81.8C-45-83-47.6-85.8-49.6-89C-45.6-86.6-41.4-86-37-87.4C-31-89.4-27-93-20.6-92.4C-14-91.8-9.6-87.2-3.6-88.2z"/>
+          <path class="bail" d="M15.6-46C13.9-44.2 13.5-42.6 13.6-41M15.6-46C17.3-44.2 17.7-42.6 17.6-41"/>
+          <path class="who" d="M12.6-40.8L15.6-43L18.6-40.8zM12.6-31.4H18.6V-30H12.6z"/>
+          <path class="flame" d="M13.2-40.8H18L18.3-31.4H12.9z"/>
+          <path class="rim" d="M7.6-51.4C8.6-40 10-26 9.8-13.2L7.4-12.9C8.4-26 7.8-40 7.6-51.4zM14.6-46.4L12.2-53.4L11.4-56.6L13.2-53L15.2-46.2z"/>
+        </g>
+      </g>
     </svg>
   ))}
   <i class="lintel"></i>
@@ -84,9 +92,40 @@ const kinds = [
       });
     });
   }
-  load();
+  /* On phones the navigation is written on the front of a slab that belongs to the building. It hangs from the top of
+     the screen whatever the phone's height, so it is worked out here in the building's own perspective:
+     eye 2.5 above the ground, 80 from the wall. Where the block hanging from it is in view the slab stands 18 in front
+     of the wall, flush with the block; elsewhere it is thinner, so that its shadow stays off the text. */
+  var X0 = 870, HZ = 851.54, WALL = 676.92 / 80;
+  function cornice() {
+    var g = box.querySelector('.cornice'), svg = g.ownerSVGElement, r = svg.getBoundingClientRect();
+    if (!r.width) return;
+    var vb = svg.viewBox.baseVal, s = Math.max(r.width / vb.width, r.height / vb.height), top = 900 - r.height / s;
+    var head = document.querySelector('.site-head'), h = head ? head.offsetHeight : 92;
+    var L = vb.x - 40, R = vb.x + vb.width + 40, f = top + (h + 2) / s;
+    var hang = f < -400, deep = hang ? 18 : Math.max(6, 80 * (1 - 936 / (HZ - f))), // thick enough to cover the block's own foot
+       NEAR = 676.92 / (80 - deep), w = HZ - (HZ - f) * WALL / NEAR; // the block hanging from the slab is still in view
+    var bx = X0 - 58 * NEAR, bw = X0 - 58 * WALL, d = '', k, x, y;
+    var out = function (cls, p) { d += '<path class="' + cls + '" d="' + p + '"/>'; };
+    out('shade', 'M' + (hang ? bw : L) + ' ' + w + 'H751V' + (w + deep * 12.5) + 'H' + (hang ? bw : L) + 'z');
+    out('front', 'M' + L + ' ' + (top - 900) + 'H' + R + 'V' + f + 'H' + L + 'z');
+    out('under', hang ? 'M' + bx + ' ' + f + 'H' + R + 'V' + w + 'H' + bw + 'z' : 'M' + L + ' ' + f + 'H' + R + 'V' + w + 'H' + L + 'z');
+    for (k = -110, y = ''; k < 14; k += 4.66) { // beams of the underside, running back to the wall
+      if (hang && k < -57) continue;
+      x = X0 + k * NEAR; y += 'M' + x + ' ' + f + 'L' + (X0 + k * WALL) + ' ' + w + 'L' + (X0 + (k + 1.5) * WALL) + ' ' + w + 'L' + (X0 + (k + 1.5) * NEAR) + ' ' + f + 'z';
+    }
+    out('beam', y);
+    for (k = -133, y = ''; k < 20; k += 24) y += 'M' + (X0 + k * NEAR) + ' ' + (top - 900) + 'V' + f; // the wall's own joints carry on up
+    for (k = 27.5; HZ - (k - 2.5) * NEAR > top - 900; k += 18) if (HZ - (k - 2.5) * NEAR < f) y += 'M' + L + ' ' + (HZ - (k - 2.5) * NEAR) + 'H' + R;
+    out('joint', y);
+    out('edge', 'M' + (hang ? bx : L) + ' ' + f + 'H' + R + 'M' + (hang ? bw : L) + ' ' + w + 'H751' + (hang ? 'M' + bx + ' ' + f + 'L' + bw + ' ' + w : ''));
+    g.innerHTML = d;
+  }
+  load(); cornice();
+  addEventListener('DOMContentLoaded', cornice);
+  addEventListener('load', cornice);
   addEventListener('load', function () { setTimeout(function () { load(true); }, 1200); });
   addEventListener('wim:theme', function () { load(); });
-  var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(load, 120); });
+  var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { load(); cornice(); }, 80); });
 })();
 </script>
