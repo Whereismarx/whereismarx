@@ -54,7 +54,7 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
    ends at 260, so the band is as high as the header plus 717 units; the text stands on the wall between the two. */
 .scene.in-hero{overflow:hidden;background:linear-gradient(var(--r2),var(--r2)) 0 0/100% calc(100% - var(--u) * 131) no-repeat}
 .scene.in-hero .art{inset:auto;bottom:0;height:auto}
-.scene.in-hero .wide{width:calc(var(--u) * 2560);left:min(0px,max(100% - var(--u) * 2360,50% - var(--u) * 1000))}
+.scene.in-hero .wide{width:calc(var(--u) * 2760);left:min(0px,max(100% - var(--u) * 2360,50% - var(--u) * 1000))}
 .scene.in-hero .tall{width:calc(var(--u) * 1020);left:calc(100% - var(--u) * 834)}
 .rough{--hall:#12202f;--mid:#4a6c7a;--right:#1b3046;--louv:#162a3f;--arc:#1a2f44;--sky:#abcbc9;--moon:#c4e0dc;--side:#12202f}
 html[data-theme=day] .rough{--hall:#8491a7;--mid:#b7c5d3;--right:#a5b0c1;--louv:#9ba6b6;--arc:#a4afbf;--sky:#bedae5;--moon:#d6e9ee;--side:#8390a6}
@@ -101,7 +101,7 @@ html.settle .scene{animation:arrive .6s ease backwards}
 @keyframes arrive{from{opacity:0}}
 html.move .hero .head,html.move main,html.move .site-foot,html.move #where,html.move #card,html.move #panel,html.move .foot{opacity:0;transition:opacity .45s ease;pointer-events:none}
 html.move body{overflow-x:clip}
-html.move .scene{z-index:5;background:none;overflow:visible}
+html.move .scene{z-index:5;background:none!important;overflow:visible}
 html.move .hero{z-index:6}
 html.move .scene .art{overflow:visible;transform-origin:0 0}
 

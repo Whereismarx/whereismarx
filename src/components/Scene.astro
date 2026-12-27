@@ -41,8 +41,8 @@ const essays = (await getEssays()).filter((a) => a.status !== 'draft');
    only a phone's home page lets the drawing cover its box. The building's foot is at 900: below it the wet ground runs on
    for another 130 units and thins out into the page. */
 const VIEWS = {
-  home: { wide: '-760 -240 2560 1270', tall: '85 -960 860 1860' },
-  hero: { wide: '-760 -240 2560 1270', tall: '-60 -980 1020 2010' },
+  home: { wide: '-760 -240 2760 1270', tall: '85 -960 860 1860' },
+  hero: { wide: '-760 -240 2760 1270', tall: '-60 -980 1020 2010' },
 } as const;
 /* browsers keep the pictures for a day; a changed picture gets a new address */
 const src = (n: string) => `/images/scene/${n}.webp?v=` + createHash('md5').update(readFileSync(`public/images/scene/${n}.webp`)).digest('hex').slice(0, 8);
@@ -55,8 +55,8 @@ const ROUGH: Record<'wide' | 'tall', [string, string, string?][]> = {
     ['f', 'M192 -240H568V-61H330z', 'M187 -240H525V-97H288z'],
     ['hall', 'M-760 640H751V900H-760z'], ['wall', col(14)],
     ['left', 'M751 183H826V900H751z'], ['mid', 'M824 237H910V872H824z'], ['sky', 'M827 237H908V322H827z'], ['moon', 'M833 428Q870 382 907 428Q870 476 833 428z'],
-    ['right', 'M908 237H987V872H908z'], ['louv', 'M985 237H1800V640H985z'], ['wall', 'M985 640H1800V718H985z'], ['arc', 'M985 718H1800V872H985z'],
-    ['under', 'M751 183H1800V240H760z'], ['hall', 'M-760 872H1800V900H-760z'],
+    ['right', 'M908 237H987V872H908z'], ['louv', 'M985 237H2000V640H985z'], ['wall', 'M985 640H2000V718H985z'], ['arc', 'M985 718H2000V872H985z'],
+    ['under', 'M751 183H2000V240H760z'], ['hall', 'M-760 872H2000V900H-760z'],
   ],
   tall: [
     ['f', 'M379 -980H567V160H331L142 -84z', 'M379 -980H525V125H289L142 -84z'],
@@ -66,7 +66,7 @@ const ROUGH: Record<'wide' | 'tall', [string, string, string?][]> = {
   ],
 };
 const kinds = [
-  { k: 'wide', art: [-760, -240, 2560, 1270], lamp: 1, hit: 15, met: '890,200,110,110', sky: [846, 236, 60, 86], walker: { home: [872, 868, 1.15], hero: [872, 868, 1.15] } },
+  { k: 'wide', art: [-760, -240, 2760, 1270], lamp: 1, hit: 15, met: '890,200,110,110', sky: [846, 236, 60, 86], walker: { home: [872, 868, 1.15], hero: [872, 868, 1.15] } },
   { k: 'tall', art: [-60, -980, 1020, 2010], lamp: 1.5, hit: 26, met: '900,-900,60,900', sky: [846, -980, 66, 1166], walker: { home: [872, 872, 1.9], hero: [738, 887, 1.9] } },
 ] as const;
 ---

@@ -38,7 +38,7 @@ def cel(raw,X0,Y0,w_,h_,SS,OUT,p,night,oy):
     ya=np.clip((Y0+(np.arange(H)+.5)/OUT-900)/FADE,0,1); al=((1-ya*ya*(3-2*ya))*255+.5).astype('u1')
     return np.dstack([im,np.broadcast_to(al[:,None],(H,W))])
 FADE=130
-A={'wide':(-760,-240,2560,1140+FADE,3.0,1.5),'tall':(-60,-980,1020,1880+FADE,3.2,1.6)}
+A={'wide':(-760,-240,2760,1140+FADE,3.0,1.5),'tall':(-60,-980,1020,1880+FADE,3.2,1.6)}
 if __name__=='__main__':
     for nm in sys.argv[1].split(','):
         os.environ['BAYS'],os.environ['GATE']=('14','1') if nm=='wide' else ('6','0')  # the wide drawing's windows run to its left end
