@@ -10,11 +10,11 @@ static inline V add(V a,V b){return v(a.x+b.x,a.y+b.y,a.z+b.z);}static inline V 
 static inline V had(V a,V b){return v(a.x*b.x,a.y*b.y,a.z*b.z);}static inline float dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;}
 static inline V nrm(V a){return mul(a,1/sqrtf(dot(a,a)));}
 typedef struct{V lo,hi;int mat,g;}B; // mat 0 concrete,1 ground,2 lit window,3 dark window,4 smooth concrete
-B b[9000];int nb=0,G=0,gi=100;
+B b[14000];int nb=0,G=0,gi=100;
 void box(float x0,float x1,float y0,float y1,float z0,float z1,int m){b[nb].lo=v(x0,y0,z0);b[nb].hi=v(x1,y1,z1);b[nb].mat=m;b[nb].g=G?G:gi++;nb++;}
 // wall with round void
-const float WZ0=430,WZ1=462,WX=74,WY=254,OCX=0,OCY=206,OCR=19.5f;
-typedef struct{V lo,hi;int l,r,s,n;}N;N nd[20000];int nn=0;int ord[9000];
+const float WZ0=430,WZ1=462,WX=74,WY=372,OCX=0,OCY=312,OCR=24.f;
+typedef struct{V lo,hi;int l,r,s,n;}N;N nd[30000];int nn=0;int ord[14000];
 int cax;int cmp(const void*a,const void*c){B*p=&b[*(int*)a],*q=&b[*(int*)c];float x=((float*)&p->lo)[cax]+((float*)&p->hi)[cax],y=((float*)&q->lo)[cax]+((float*)&q->hi)[cax];return x<y?-1:x>y;}
 int build(int s,int n){int id=nn++;V lo=v(1e9,1e9,1e9),hi=v(-1e9,-1e9,-1e9);for(int i=s;i<s+n;i++){B*q=&b[ord[i]];for(int k=0;k<3;k++){float*l=(float*)&lo,*h=(float*)&hi;l[k]=fminf(l[k],((float*)&q->lo)[k]);h[k]=fmaxf(h[k],((float*)&q->hi)[k]);}}
  nd[id].lo=lo;nd[id].hi=hi;nd[id].s=s;nd[id].n=n;nd[id].l=nd[id].r=-1;if(n<=3)return id;
@@ -81,6 +81,7 @@ void tower(float x0,float x1,float h,float z0,float z1,int side,float step,int g
  box(x0,x1,0,h,z0,z1,0);float xf=side>0?x0:x1;G=g;
  for(float z=z0+2;z<z1-1;z+=step)box(side>0?xf-1.6f:xf,side>0?xf:xf+1.6f,8,h-6,z,z+step*.3f,0);
  for(float y=12;y<h-6;y+=4.2f)box(side>0?xf-1.1f:xf,side>0?xf:xf+1.1f,y,y+.7f,z0+2,z1-2,0);G=0;}
+const float EY=2.5f,EZ=50,FL=1100*80/130.f,CY=640+25*1100/130.f;
 void scene(){
  // the mass: one blank face, standing on a solid foot at the left, floating over the hall of six naves
  box(-900,-13,27.5f,330,130,262,0);
@@ -97,11 +98,11 @@ void scene(){
   for(int c=0;c<=NC;c++)box(x0+c*CW-.17f,x0+c*CW+.17f,Y0,Y0+NR*RH,138.65f,139,0);G=0;}
  G=8;for(float x=-98;x<-14;x+=2.33f)box(x,x+.5f,26.6f,27.5f,130.6f,138.5f,0);G=0;
  // canyon
- tower(-90,-19,210,275,330,-1,2.2f,30);tower(-120,-26,330,345,415,-1,2.6f,31);
- box(17,700,22,330,150,250,0);box(30,700,0,22,175,250,0);for(int i=0;i<30;i++)box(17+i*16.f,19.0f+i*16.f,0,22,156,175,0);
- for(float x=22;x<520;x+=9)box(x,x+1.5f,34,330,144,150,0);
- G=9;for(float y=37;y<330;y+=3.4f)box(17,520,y,y+.55f,147.5f,150,0);for(float x=24.6f;x<520;x+=2.25f)box(x,x+.35f,34,330,148.2f,150,0);G=0;
- tower(20,130,250,262,325,1,2.2f,32);tower(27,150,330,342,415,1,2.6f,33);
+ tower(-90,-19,760,275,330,-1,2.2f,30);tower(-120,-26,1200,345,415,-1,2.6f,31);
+ box(17,700,22,700,150,250,0);box(30,700,0,22,175,250,0);for(int i=0;i<30;i++)box(17+i*16.f,19.0f+i*16.f,0,22,156,175,0);
+ for(float x=22;x<520;x+=9)box(x,x+1.5f,34,700,144,150,0);
+ G=9;for(float y=37;y<700;y+=3.4f)box(17,520,y,y+.55f,147.5f,150,0);for(float x=24.6f;x<520;x+=2.25f)box(x,x+.35f,34,700,148.2f,150,0);G=0;
+ tower(20,130,800,262,325,1,2.2f,32);tower(27,150,1200,342,415,1,2.6f,33);
  box(-26,28,87,90,300,306,0);box(-19,22,107,108.8f,278,281,0);box(-30,30,43,45.5f,352,358,0);
  // far behind everything, taller still
  box(-60,-20,0,1400,900,960,0);box(-300,-90,0,900,1100,1200,0);box(34,200,0,760,1000,1060,0);
@@ -110,16 +111,16 @@ void scene(){
  box(-5.3f,-4.9f,0,.45f,60,400,4);box(4.9f,5.3f,0,.45f,60,400,4);
 }
 // visible part of every window, in picture units
-void windows(){V o=v(0,12,0);printf("[");int first=1;for(int i=0;i<6;i++){float x0=-13-(i+1)*14.f;for(int q=0;q<NR;q++)for(int c=0;c<NC;c++){float cx=x0+(c+.5f)*CW,cy=Y0+(q+.5f)*RH,lx=1e9,hx=-1e9,ly=1e9,hy=-1e9;
- for(int a=-20;a<=20;a++)for(int e=-20;e<=20;e++){V p=v(cx+a*.02f,cy+e*.025f,138.95f);V d=nrm(v(p.x,p.y-12,p.z));H h;if(hit(o,d,1e5,&h,0)&&h.mat==6){lx=fminf(lx,p.x);hx=fmaxf(hx,p.x);ly=fminf(ly,p.y);hy=fmaxf(hy,p.y);}}
- if(hx-lx<.38f||hy-ly<.5f)continue;float k=1100/139.f;printf("%s[%d,%.1f,%.1f,%.1f,%.1f]",first?"":",",5-i,870+lx*k,770-(hy-12)*k,(hx-lx)*k,(hy-ly)*k);first=0;}}printf("]");}
+void windows(){V o=v(0,EY,EZ);printf("[");int first=1;for(int i=0;i<6;i++){float x0=-13-(i+1)*14.f;for(int q=0;q<NR;q++)for(int c=0;c<NC;c++){float cx=x0+(c+.5f)*CW,cy=Y0+(q+.5f)*RH,lx=1e9,hx=-1e9,ly=1e9,hy=-1e9;
+ for(int a=-20;a<=20;a++)for(int e=-20;e<=20;e++){V p=v(cx+a*.02f,cy+e*.025f,138.95f);V d=nrm(v(p.x,p.y-EY,p.z-EZ));H h;if(hit(o,d,1e5,&h,0)&&h.mat==6){lx=fminf(lx,p.x);hx=fmaxf(hx,p.x);ly=fminf(ly,p.y);hy=fmaxf(hy,p.y);}}
+ if(hx-lx<.2f||hy-ly<.4f)continue;float k=FL/(139-EZ);printf("%s[%d,%.1f,%.1f,%.1f,%.1f]",first?"":",",5-i,870+lx*k,CY-(hy-EY)*k,(hx-lx)*k,(hy-ly)*k);first=0;}}printf("]");}
 int main(int c,char**a){ // x0 y0 w h scale night spp | "win"
  scene();for(int i=0;i<nb;i++)ord[i]=i;build(0,nb);fprintf(stderr,"boxes %d\n",nb);if(c<3){windows();return 0;}
  float X0=atof(a[1]),YY=atof(a[2]),S=atof(a[5]);int W=atof(a[3])*S+.5,Ht=atof(a[4])*S+.5;night=atoi(a[6]);int spp=atoi(a[7]);
- L=night?nrm(v(-.62f,.80f,-.50f)):nrm(v(-.60f,.85f,-.62f));V o=v(0,12,0);
+ L=night?nrm(v(-.62f,.80f,-.50f)):nrm(v(-.60f,.85f,-.62f));V o=v(0,EY,EZ);
  float*im=malloc((size_t)W*Ht*28); // group, normal, sun, z, mat, joint, occlusion
  #pragma omp parallel for schedule(dynamic,8)
- for(int y=0;y<Ht;y++)for(int x=0;x<W;x++){float*q=im+7*((size_t)y*W+x);memset(q,0,28);V d=nrm(v((X0+(x+.5f)/S-870)/1100,-(YY+(y+.5f)/S-770)/1100,1));H h;q[0]=-1;q[3]=1e5;if(!hit(o,d,1e5,&h,0))continue;V p=add(o,mul(d,h.t));V n=h.n;q[0]=h.id;q[1]=fabsf(n.z)>.7f?1:n.y>.7f?2:n.y<-.7f?3:n.x>0?4:5;V p2=add(p,mul(n,.02f));H z;float nl=dot(n,L);q[2]=nl>.02f&&!hit(p2,L,1e5,&z,1);q[3]=p.z;q[4]=h.mat;
+ for(int y=0;y<Ht;y++)for(int x=0;x<W;x++){float*q=im+7*((size_t)y*W+x);memset(q,0,28);V d=nrm(v((X0+(x+.5f)/S-870)/FL,-(YY+(y+.5f)/S-CY)/FL,1));H h;q[0]=-1;q[3]=1e5;if(!hit(o,d,1e5,&h,0))continue;V p=add(o,mul(d,h.t));V n=h.n;q[0]=h.id;q[1]=fabsf(n.z)>.7f?1:n.y>.7f?2:n.y<-.7f?3:n.x>0?4:5;V p2=add(p,mul(n,.02f));H z;float nl=dot(n,L);q[2]=nl>.02f&&!hit(p2,L,1e5,&z,1);q[3]=p.z;q[4]=h.mat;
   if(h.mat==0&&fabsf(n.y)<.7f&&p.z<200){float u=fabsf(n.x)>.7f?p.z:p.x+13,w=p.y-27.5f;
    float P=4,Q=3,fu=u/P-floorf(u/P),fw=w/Q-floorf(w/Q);if(fminf(fu,1-fu)*P<.05f||fminf(fw,1-fw)*Q<.05f)q[5]=1;
    P=24;Q=18;fu=u/P-floorf(u/P);fw=w/Q-floorf(w/Q);if(fminf(fu,1-fu)*P<.075f||fminf(fw,1-fw)*Q<.075f)q[5]=2;}
