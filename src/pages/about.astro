@@ -16,8 +16,8 @@ const LENS = [
   ['Sign', '符号', 'Cultural studies', '文化研究', 'How symbols, tastes and subcultures let people recognise one another and draw borders.', '符号、品味与亚文化，如何让人彼此辨认，又划出边界。'],
   ['Form', '形式', 'Aesthetics', '美学', 'How art, film and performance change the way we see and feel.', '艺术、电影与表演，如何改变我们观看与感受的方式。'],
 ];
-/* the question stands on its own line */
-const lines = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/([?？])\s*(?=\S)/, '$1<br>');
+/* the question stands on its own line, and no word is left alone on the last */
+const lines = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/([?？])\s*(?=\S)/, '$1<br>').replace(/ (\S+)$/, '&nbsp;$1');
 const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}</span><span class="zh">${zh}</span></span>`;
 ---
 <Base title="About — Whereismarx" titleZh="关于 — Whereismarx" description="About Marx, the observer behind Whereismarx, and the six lenses the archive is read through.">

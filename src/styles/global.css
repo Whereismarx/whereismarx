@@ -16,6 +16,8 @@
 :root{
   --m:40px;
   /* type scale: 12 14 17 20 24 36 + display. Spacing moves in steps of 8. */
+  /* the one large size, the same on every page: the sentence at home, the title of an essay, the line on About */
+  --display:clamp(40px,4.1vw,78px);
   --t0:12px;--t1:14px;--t2:17px;--t3:20px;--t4:24px;--t5:36px;
   /* outer edge of the page grid (contents 200 + text 640 + notes 280); the header and footer share it */
   --edge:max(var(--m),calc((100% - 1232px) / 2));
@@ -29,7 +31,7 @@ a{color:inherit}
 .lab{font-size:14px;font-weight:500;letter-spacing:.03em;font-variant-numeric:lining-nums tabular-nums}
 :focus-visible{outline:1px solid var(--dim);outline-offset:4px}
 html.still *,html.still *::before,html.still *::after{animation:none!important}
-@media(max-width:760px){:root{--m:20px}body{font-size:19px;line-height:30px}}
+@media(max-width:760px){:root{--m:20px;--display:clamp(32px,9.2vw,44px)}body{font-size:19px;line-height:30px}}
 @media(max-width:1180px){:root{--edge:max(var(--m),calc((100% - 944px) / 2))}}
 @media(max-width:860px){:root{--edge:max(var(--m),calc((100% - 640px + 2 * var(--m)) / 2))}}
 
@@ -127,7 +129,7 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 
 /* Hero (essay and about pages) */
 :root{--u:max(.6px,max(100vw / 2360,min(100vw / 2000,.95px)));--hh:calc(104px + var(--u) * 717)}
-@media(max-width:500px){:root{--u:max(.505px,100vw / 774);--hh:calc(var(--u) * 983)}}
+@media(max-width:500px){.hero .head{bottom:calc(var(--u) * 260 + 26px)!important}:root{--u:max(.53px,100vw / 774);--hh:calc(var(--u) * 983)}}
 @media(max-width:380px){:root{--u:max(.56px,100vw / 774)}}
 @media(max-width:340px){:root{--u:.64px}}
 .hero{position:relative;height:var(--hh)}
@@ -136,17 +138,21 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 .hero.whole .art{bottom:calc(var(--u) * -130)!important}
 .hero~main{position:relative;z-index:1} /* the text comes up over the last of the ground */
 .hero .site-head{position:absolute;padding-left:var(--edge);padding-right:var(--edge)}
-.hero .head{position:absolute;left:0;right:0;bottom:calc(var(--u) * 260 + 16px);z-index:2;padding:0 var(--m)}
+.hero .head{position:absolute;left:0;right:0;bottom:calc(var(--u) * 336);z-index:2;padding:0 var(--m)}
 .hero .head .wrap{max-width:1232px;margin:0 auto;padding-left:256px}
 .hero .kicker{color:var(--ink);opacity:.72;display:flex;flex-wrap:wrap;gap:6px 18px}
-.hero h1{margin:14px 0 0;font-weight:400;font-size:clamp(46px,7vw,92px);line-height:1;letter-spacing:-.015em;max-width:min(720px,100%);text-wrap:balance}
-.hero h1.short{font-size:clamp(46px,min(7.6vw,12vh),108px)}
-.hero h1.long{font-size:clamp(34px,4.2vw,60px);line-height:1.08}
-.hero h1.line{font-size:clamp(36px,4vw,56px);line-height:1.1;margin-top:16px;max-width:none}
-.hero h1.line .zh{font-size:.8em;line-height:1.375}
-.hero h1 .zh{font-size:.84em;font-weight:300;line-height:1.2;letter-spacing:.03em}
-.hero .q{margin:16px 0 0;font-size:clamp(22px,2.2vw,var(--t4));line-height:32px;max-width:28em;opacity:.82}
+/* --room: from where the text begins to 56 short of the blade beside the canyon (706 in the drawing) */
+.hero{container-type:inline-size;--start:calc(max(var(--m),(100cqw - 1232px) / 2) + 256px);--room:calc(min(0px,max(100cqw - var(--u) * 2360,50cqw - var(--u) * 1000)) + var(--u) * 1466 - 56px - var(--start))}
+@media(max-width:1180px){.hero{--start:max(var(--m),(100cqw - 944px) / 2)}}
+@media(max-width:860px){.hero{--start:max(var(--m),(100cqw - 640px) / 2)}}
+@media(max-width:500px){.hero{--room:calc(100cqw - var(--u) * 68 - 14px - var(--m))}}
+.hero h1{margin:14px 0 0;font-weight:400;font-size:var(--display);line-height:1.08;letter-spacing:-.012em;max-width:min(var(--room),100%);text-wrap:balance}
+.hero h1.long{font-size:calc(var(--display) * .82)}
+.hero h1.line .zh{word-break:keep-all}
+.hero h1 .zh{font-size:.9em;font-weight:300;line-height:1.3;letter-spacing:.02em}
+.hero .q{margin:16px 0 0;font-size:clamp(22px,2.2vw,var(--t4));line-height:32px;max-width:min(28em,var(--room));text-wrap:pretty;opacity:.82}
 .hero .q .zh{font-weight:300}
+@media(min-width:1181px) and (max-width:1320px){.hero .q{font-size:21px}}
 @media(max-width:1180px){.hero .head .wrap{max-width:944px;padding-left:0}}
 @media(max-width:860px){.hero .head .wrap{max-width:640px}}
 

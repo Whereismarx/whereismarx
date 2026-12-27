@@ -27,7 +27,7 @@ function framing(tall: boolean, to: Kind, W: number, H: number): View {
     return { s, x: tall ? (W - 860 * s) / 2 - 85 * s : W > 900 ? W - pw - 985 * s : -50 * s, y: H - 900 * s, w: W / s, top: 900 - H / s };
   }
   // as in global.css: --u and the place of the drawing on inner pages
-  const V = innerWidth, s = tall ? Math.max(V <= 340 ? 0.64 : V <= 380 ? 0.56 : 0.505, V / 774) : Math.max(0.6, V / 2360, Math.min(V / 2000, 0.95));
+  const V = innerWidth, s = tall ? Math.max(V <= 340 ? 0.64 : V <= 380 ? 0.56 : 0.53, V / 774) : Math.max(0.6, V / 2360, Math.min(V / 2000, 0.95));
   return { s, x: tall ? W - 774 * s : Math.min(0, Math.max(W - 2360 * s, W / 2 - 1000 * s)) + 760 * s, y: H - 900 * s, w: W / s, top: 900 - H / s };
 }
 

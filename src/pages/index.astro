@@ -82,14 +82,14 @@ body.home .site-head{position:fixed;pointer-events:none}
 body.home .site-head>*{pointer-events:auto}
 :root{--pw:clamp(380px,38vw,540px)}
 /* the sentence is set on the blank wall: above the hall (260 units high), left of the blade beside the canyon (at 706) */
-#card{position:fixed;left:var(--m);bottom:calc(var(--hs) * 260 + 20px);width:calc(100vw - var(--pw) - var(--hs) * 279 - var(--m) - 24px);z-index:3}
+#card{position:fixed;left:var(--m);bottom:calc(var(--hs) * 336);width:calc(100vw - var(--pw) - var(--hs) * 279 - var(--m) - 48px);z-index:3}
 #card .in{transition:opacity 1.1s ease,transform 1.4s cubic-bezier(.2,.7,.2,1),filter 1.1s ease}
 #card.swap .in{opacity:0;transform:translateY(6px);filter:blur(3px)}
 #cq>*{align-self:end}
 .cm{display:block;color:var(--ink);opacity:.7;margin-bottom:16px;line-height:1.62;letter-spacing:.03em}
 #clink{display:block;color:inherit;text-decoration:none}
-#cq{display:grid;font-weight:400;letter-spacing:-.01em;line-height:1.06;font-size:var(--fs,72px);max-width:15em;text-wrap:balance;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-#cq .zh{word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;letter-spacing:.02em;font-weight:300}
+#cq{display:grid;font-weight:400;letter-spacing:-.012em;line-height:1.08;font-size:var(--fs,var(--display));max-width:15em;text-wrap:balance;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+#cq .zh{font-size:.9em;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;letter-spacing:.02em;font-weight:300}
 #ct{display:flex;align-items:baseline;margin-top:24px;font-size:var(--t4);line-height:32px;color:var(--ink);transition:color .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
 #ct .ar{display:inline-block;opacity:.45;transform:none;margin-left:.5em;transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
 #clink:hover #cq,#clink:focus-visible #cq{transform:translateX(10px)}
@@ -146,9 +146,10 @@ body.home .site-head>*{pointer-events:auto}
   /* phones: the tower fills the first screen and scrolls away with it; the archive follows on plain paper */
   :root{--fh:max(100svh,520px)}
   body.home #scene{position:absolute;inset:0 0 auto;height:var(--fh)}
-  #card{position:relative;left:0;bottom:auto;width:auto;min-height:var(--fh);display:flex;flex-direction:column;justify-content:flex-end;padding:120px 28.5vw calc(max(30.3vw,var(--fh) * .14) + 18px) var(--m)}
+  #card{position:relative;left:0;bottom:auto;width:auto;min-height:var(--fh);display:flex;flex-direction:column;justify-content:flex-end;padding:120px 30vw calc(max(30.3vw,var(--fh) * .14) + 32px) var(--m)}
   #card{pointer-events:none}
   #card .in>*{pointer-events:auto}
+  .cm{white-space:nowrap}
   #panel{position:relative;width:auto;padding:60px var(--m) 70px;border-left:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   #rows{overflow:visible;-webkit-mask-image:none;mask-image:none;padding-bottom:0}
   .hd,.row{grid-template-columns:34px minmax(0,1fr) 40px}
@@ -204,21 +205,12 @@ let feat = readable.length ? readable[Math.floor(Math.random() * readable.length
 const turn = A.map((_, i) => i); // every sentence takes its turn, those still to be written included
 let shown: number | null = null, swapT: number | undefined, hoverCard = false, hoverRow = false;
 
-function fsize(t: string) {
-  const mob = innerWidth <= 900, cs = getComputedStyle($('card')), w = $('card').clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const n = [...t].reduce((s, c) => s + (/[\u3000-\u9fff\uff00-\uffef]/.test(c) ? 2.4 : 1), 0);
-  const base = n < 24 ? 112 : n < 40 ? 96 : n < 56 ? 84 : 76, m = n < 24 ? 96 : n < 40 ? 82 : n < 56 ? 70 : 62;
-  // the sentence is the one loud thing on the page: it grows with the window, up to a quarter larger
-  const big = Math.min(base * 0.76 * Math.min(1.25, Math.max(1, innerWidth / 1440)), innerHeight * 0.09);
-  return Math.round(Math.max(mob ? 30 : 34, Math.min(mob ? m * (innerWidth > 560 ? 1 : 0.62) : big, w / (mob ? (innerWidth > innerHeight ? 9.4 : 7.4) : n < 24 ? 7.4 : 9.4))));
-}
-/* then step down until the whole block stands clear of the site name */
-function fit(en: string, zh: string) {
-  const set = (v: number) => root.style.setProperty('--fs', v + 'px');
-  let v = Math.min(fsize(en), fsize(zh));
-  set(v);
+/* the sentence is set in the size shared by every page (--display); only one too long for the wall is stepped down */
+function fit() {
+  root.style.removeProperty('--fs');
   if (innerWidth <= 900) return;
-  while (v > 30 && $('card').getBoundingClientRect().top < 96) set((v -= 2));
+  let v = parseFloat(getComputedStyle($('cq')).fontSize);
+  while (v > 30 && $('card').getBoundingClientRect().top < 110) root.style.setProperty('--fs', (v -= 2) + 'px');
 }
 
 /* the window belonging to the sentence on screen burns brighter; a lens lights its own windows */
@@ -254,7 +246,7 @@ function fill(i: number) {
   $('ctZ').textContent = a.zt + (a.plan ? '（待写）' : '');
   ($('clink') as HTMLAnchorElement).href = a.plan ? '#' : '/essays/' + a.s;
   $('cr').innerHTML = L.map((l) => { const w = wt(a, l); return '<div><u class="' + (w === 2 ? 'm' : w === 1 ? 'a' : '') + '"></u><em class="lab bi"><span class="en">' + l.slice(0, 3).toLowerCase() + '</span><span class="zh">' + LZ[l][0] + '</span></em></div>'; }).join('');
-  fit(a.q, a.zq);
+  fit();
   shown = i;
   lit();
   $('card').classList.remove('swap');
@@ -315,9 +307,9 @@ function next() {
 setLens(null);
 if (feat >= 0) card(feat, true);
 else $('cr').innerHTML = L.map((l) => '<div><u></u><em class="lab bi"><span class="en">' + l.slice(0, 3).toLowerCase() + '</span><span class="zh">' + LZ[l][0] + '</span></em></div>').join('');
-if (feat < 0) fit($('cqE').textContent || '', $('cqZ').textContent || '');
+if (feat < 0) fit();
 next();
 let rz: number | undefined;
-addEventListener('resize', () => { clearTimeout(rz); rz = window.setTimeout(() => { if (shown !== null) fit(A[shown].q, A[shown].zq); }, 150); });
+addEventListener('resize', () => { clearTimeout(rz); rz = window.setTimeout(() => { if (shown !== null) fit(); }, 150); });
 </script>
 </Base>
