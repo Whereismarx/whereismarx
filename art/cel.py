@@ -1,4 +1,4 @@
-import numpy as np,cv2,sys,json,subprocess,cairo,random
+import numpy as np,cv2,os,sys,json,subprocess,cairo,random
 def hx(c): c=c.lstrip('#'); return np.array([int(c[i:i+2],16) for i in (4,2,0)],'f4')
 NP=dict(sky0='#4d7886',sky1='#c4e0dc',F='#2b4558',T='#5b8292',U='#152536',L='#42647a',f='#172a3f',t='#21384c',u='#0e1927',r='#12202f',l='#1b3046',d='#0b1521',g='#101d29',G='#1d3445',air='#6f9ba6',ink='#060c15',inkA=.85,j1=.93,j2=.82,w3='#081019',far='#9cc0c2')
 DP=dict(sky0='#6ea6c8',sky1='#d6e9ee',F='#dce1e2',T='#f2f5f4',U='#aab3bf',L='#e8eceb',f='#9aa6b8',t='#b4bdc9',u='#6f7b92',r='#8390a6',l='#a5b0c0',d='#66728b',g='#98a3b0',G='#cfd4d3',air='#cfe0e8',ink='#2b3446',inkA=.8,j1=.965,j2=.89,w3='#47536b',far='#dbe9ee')
@@ -38,6 +38,7 @@ def cel(raw,X0,Y0,w_,h_,SS,OUT,p,night):
 A={'wide':(-760,0,2360,900,3.3,1.65),'tall':(-60,-980,1020,1880,3.2,1.6)}
 if __name__=='__main__':
     for nm in sys.argv[1].split(','):
+        os.environ['BAYS']='14' if nm=='wide' else '6'  # the wide drawing's windows run to its left end
         X0,Y0,w,h,SS,O=A[nm]
         for t,p in((1,NP),(0,DP)):
             f=f'{nm}{t}.raw'
