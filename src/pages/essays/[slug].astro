@@ -66,7 +66,6 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
     {(both ? a.en!.heads.length || a.zh!.heads.length : only?.heads.length) ? <span class="lab" set:html={bi('Contents', '目录')} /> : null}
     {both ? <div class="bi b"><div class="en tocl" set:html={toc(a.en!)} /><div class="zh tocl" set:html={toc(a.zh!)} /></div> : only && <div class="tocl" set:html={toc(only)} />}
     <p id="left" class="lab"></p>
-    <button type="button" id="up" class="lab" data-up set:html={bi('Back to top ↑', '回到顶部 ↑')} />
     <div class="share"><span class="lab" set:html={bi('Share', '分享')} />
       <button type="button" data-sh="x">X</button>
       <button type="button" data-sh="in">LinkedIn</button>
@@ -104,6 +103,9 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
     )}
   </article>
 
+  {/* how far one has read, in the gap between the text and its notes, and the way back up */}
+  <div id="rail"><i></i><button type="button" data-up aria-label="Back to top / 回到顶部"><span aria-hidden="true">↑</span><span class="lab" set:html={bi('Top', '顶部')} /></button></div>
+
   <aside id="margin" aria-label="Notes">
     {notes.map((n) => (
       <div class={'mn ' + n.c} data-for={n.id}><span class="lab">{n.c === 'zh' || (!n.c && onlyLang === 'zh') ? '批注' : 'Note'}</span>{n.text}</div>
@@ -126,6 +128,7 @@ body{overflow-x:clip}
 #toc{position:sticky;top:40px;align-self:start;font-size:var(--t2);line-height:22px;padding-top:6px}
 #toc>.lab{color:var(--dim);display:block;margin-bottom:12px}
 #toc .tocl a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;text-decoration:none;color:var(--dim);padding:4px 0;transition:color .4s}
+#toc .tocl a>span:first-child{white-space:nowrap}
 #toc .tocl a:hover,#toc .tocl a.on{color:var(--ink)}
 .share{margin-top:32px;display:flex;flex-wrap:wrap;gap:4px 16px}
 .share>.lab{color:var(--dim);flex:0 0 100%}
@@ -164,9 +167,15 @@ html[data-lang=en] .body.both>.zh,html[data-lang=zh] .body.both>.en{display:none
 .refs li .back{text-decoration:none;padding:0 6px}
 #left{color:var(--dim);margin:20px 0 0;min-height:1.3em}
 #where{display:none}
-#up{display:block;color:var(--dim);margin-top:8px;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s,color .3s}
-#up.show{opacity:1;visibility:visible;transition:opacity .5s,color .3s}
-#up:hover{color:var(--ink)}
+/* the reading line: it has the 56 between the text and the notes to itself, so it never meets either */
+#rail,#margin{grid-area:1/3}
+#rail{position:sticky;top:0;align-self:start;height:100vh;width:56px;margin-left:-56px;--from:16vh;--run:68vh;--p:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;pointer-events:none;z-index:2}
+#rail.show{opacity:1;visibility:visible;transition:opacity .5s}
+#rail::before,#rail i{content:"";position:absolute;left:50%;top:var(--from);width:1px;height:var(--run);background:var(--line)}
+#rail i{background:var(--dim);transform-origin:0 0;transform:scaleY(var(--p))}
+#rail button{position:absolute;left:0;width:56px;top:var(--from);transform:translateY(calc(var(--p) * var(--run) - 50%));background:var(--paper);color:var(--dim);display:grid;justify-items:center;padding:6px 0 7px;font-size:18px;line-height:20px;pointer-events:auto;transition:color .3s}
+#rail button .bi>*{justify-self:center}
+#rail button:hover{color:var(--ink)}
 .refs li:target,.ref:target{color:var(--ink)}
 .ref+.ref::before{content:","}
 .na{background:linear-gradient(transparent 62%,var(--line) 62%)}
@@ -227,7 +236,7 @@ html[data-theme=night] #text figure.chart img,html[data-theme=night] #modal img.
 }
 @media(max-width:560px){#fn{left:0!important;right:0;bottom:0;top:auto!important;width:auto;border-width:1px 0 0;padding:18px var(--m) calc(22px + env(safe-area-inset-bottom));max-height:50vh;overflow:auto}}
 @media(min-width:1400px){#text{font-size:21px;line-height:34px}#text .body .zh p,#text .body.zhonly p{font-size:20px}}
-@media(max-width:1180px){#page{grid-template-columns:minmax(0,736px) 260px;gap:0 44px}#toc{display:none}#share2{display:flex}}
+@media(max-width:1180px){#page{grid-template-columns:minmax(0,736px) 260px;gap:0 44px}#toc,#rail{display:none}#share2{display:flex}}
 @media(max-width:500px){#page{padding-top:14px}.hero .mt{margin-top:8px}.hero .mt .lab,.hero .mt>span{line-height:20px}#text .body>div>figure:first-child,#text .body>figure:first-child{margin-top:12px}}
 @media(max-width:860px){#text table{display:block;overflow-x:auto;font-size:15px}#text td:first-child,#text th:first-child{position:sticky;left:0;background:var(--paper)}#page{grid-template-columns:minmax(0,1fr);max-width:760px;margin:0 auto}#margin{display:none}#text figure.side{float:none;width:100%;margin:28px 0}.mobnote{display:block;font-size:17px;line-height:1.45;color:var(--dim);border-left:2px solid var(--line);padding-left:14px;margin:-6px 0 24px}.zh .mobnote{font-size:15px;line-height:1.75}.mobnote .lab{display:block;font-size:13px}}
 #qbar{position:absolute;z-index:8;display:none;gap:4px;background:var(--ink);color:var(--paper);padding:6px 8px;font-size:15px;transform:translate(-50%,-100%);margin-top:-10px}
@@ -345,7 +354,8 @@ function follow() {
   $('whereL').textContent = left;
   if (cur >= 0) $('whereT').textContent = hs[cur].textContent!.replace(/^([IVX]+\.|[一二三四五六七八九十]+)/, '$1 ');
   $('where').classList.toggle('show', cur >= 0);
-  $('up').classList.toggle('show', scrollY > innerHeight * 0.9);
+  $('rail').classList.toggle('show', scrollY > innerHeight * 0.9);
+  $('rail').style.setProperty('--p', f.toFixed(4));
 }
 let fr = 0;
 addEventListener('scroll', () => { cancelAnimationFrame(fr); fr = requestAnimationFrame(follow); closeFn(); }, { passive: true });
