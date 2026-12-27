@@ -148,8 +148,14 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 
 /* Hero (essay and about pages) */
 :root{--u:max(.6px,max(100vw / 2360,min(100vw / 2000,.95px)));--hh:calc(104px + var(--u) * 717)}
-/* phones: the header, 222 for the text, then the whole portal under it; index.astro uses the same scale and place */
-@media(max-width:500px){:root{--u:calc(100vw / 928);--hh:calc(306px + var(--u) * 717)}}
+/* phones: the header on a strip of wall, the whole portal, and the title under it, next to the text it belongs to;
+   index.astro uses the same scale and place */
+@media(max-width:500px){
+  :root{--u:calc(100vw / 928);--hh:calc(100px + var(--u) * 717)}
+  .hero:not(.whole){height:auto!important}
+  .hero:not(.whole)>.scene{inset:0 0 auto!important;height:calc(var(--hh) + var(--u) * 130)}
+  .hero:not(.whole) .head{position:relative!important;top:auto!important;padding-top:calc(var(--hh) + var(--u) * 96)}
+}
 :root{--fh:max(100svh - 84px,304px + 89.1vw)}
 @media(max-width:900px) and (min-aspect-ratio:1/1){:root{--fh:max(100svh,560px)}}
 .hero{position:relative;height:var(--hh)}
