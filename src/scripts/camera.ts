@@ -111,9 +111,11 @@ addEventListener('pageshow', (e) => {
 export function initCamera() {
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
-    if (!a || a.target || a.origin !== location.origin || a.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') || !kindOf(a.pathname) || a.hash) return;
+    const a = (e.target as Element).closest?.('a[href]');
+    if (!a || a.getAttribute('target')) return;
+    const u = new URL(a.getAttribute('href')!, location.href); // also for links inside the drawing
+    if (u.origin !== location.origin || u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') || !kindOf(u.pathname) || u.hash) return;
     e.preventDefault();
-    go(a.href);
+    go(u.href);
   });
 }

@@ -92,6 +92,10 @@ const kinds = [
       {v.k === 'tall' && <g class="cornice"></g>}
       {/* someone walking in, a lantern in hand: the only measure of how large the rest is */}
       <g class="walker" data-home={v.walker.home.join(' ')} data-hero={v.walker.hero.join(' ')} transform={`translate(${v.walker[frame][0]} ${v.walker[frame][1]}) scale(${v.walker[frame][2]})`}>
+        {/* he is the author: a click on him leads to About (the header has the same link for keyboards and screen readers) */}
+        <a class="me" href="/about" tabindex="-1">
+        {!Astro.url.pathname.startsWith('/about') && <circle class="reach" cx="0" cy="-9" r="28" fill="transparent"/>}
+        <text class="wl en" y="-27" text-anchor="middle">About</text><text class="wl zh" y="-27" text-anchor="middle">关于</text>
         <g style="opacity:var(--lampo)"><g class="lamp" style="animation-delay:-3.1s"><circle cx="3.1" cy="-7.2" r="22" fill={`url(#lg-${v.k})`}/></g></g>
         <g transform="scale(.2)">
           <path class="cast" d="M-10.6 0L10.4-1.6L-22 13L-62 16.5z"/>
@@ -102,6 +106,7 @@ const kinds = [
           <path class="flame" d="M13.2-40.8H18L18.3-31.4H12.9z"/>
           <path class="rim" d="M7.6-51.4C8.6-40 10-26 9.8-13.2L7.4-12.9C8.4-26 7.8-40 7.6-51.4zM14.6-46.4L12.2-53.4L11.4-56.6L13.2-53L15.2-46.2z"/>
         </g>
+        </a>
       </g>
     </svg>
   ))}

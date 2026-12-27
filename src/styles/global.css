@@ -78,6 +78,13 @@ html[data-theme=night] .rough .d,html[data-theme=day] .rough .n{display:none}
 html{background:var(--r2)}
 html.low{background:var(--paper)}
 /* the walker */
+.scene .me{pointer-events:none;cursor:pointer;outline:none}
+.scene .me .reach{pointer-events:auto}
+.me .lamp circle{transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-origin:3.1px -7.2px}
+.wl{font:500 17px var(--serif);fill:var(--ink);opacity:0;transition:opacity .4s ease}
+html[data-lang=en] .wl.zh,html[data-lang=zh] .wl.en{display:none}
+@media(hover:hover){.me:hover .wl{opacity:1}.me:hover .lamp circle{transform:scale(1.4)}}
+html.move .me *{pointer-events:none!important}
 .who{fill:var(--r4)}
 .bail{fill:none;stroke:var(--r4);stroke-width:1}
 .cast{fill:var(--r4);opacity:.35}
