@@ -13,7 +13,7 @@ typedef struct{V lo,hi;int mat,g;}B; // mat 0 concrete,1 ground,2 lit window,3 d
 B b[14000];int nb=0,G=0,gi=100;
 void box(float x0,float x1,float y0,float y1,float z0,float z1,int m){b[nb].lo=v(x0,y0,z0);b[nb].hi=v(x1,y1,z1);b[nb].mat=m;b[nb].g=G?G:gi++;nb++;}
 // wall with round void
-const float WZ0=430,WZ1=462,WX=74,WY=372,OCX=0,OCY=312,OCR=24.f;
+const float WZ0=430,WZ1=462,WX=74,OCX=0,OCR=24.f;float WY=372,OCY=312;
 typedef struct{V lo,hi;int l,r,s,n;}N;N nd[30000];int nn=0;int ord[14000];
 int cax;int cmp(const void*a,const void*c){B*p=&b[*(int*)a],*q=&b[*(int*)c];float x=((float*)&p->lo)[cax]+((float*)&p->hi)[cax],y=((float*)&q->lo)[cax]+((float*)&q->hi)[cax];return x<y?-1:x>y;}
 int build(int s,int n){int id=nn++;V lo=v(1e9,1e9,1e9),hi=v(-1e9,-1e9,-1e9);for(int i=s;i<s+n;i++){B*q=&b[ord[i]];for(int k=0;k<3;k++){float*l=(float*)&lo,*h=(float*)&hi;l[k]=fminf(l[k],((float*)&q->lo)[k]);h[k]=fmaxf(h[k],((float*)&q->hi)[k]);}}
@@ -83,13 +83,16 @@ void tower(float x0,float x1,float h,float z0,float z1,int side,float step,int g
  for(float y=12;y<h-6;y+=4.2f)box(side>0?xf-1.1f:xf,side>0?xf:xf+1.1f,y,y+.7f,z0+2,z1-2,0);G=0;}
 const float EY=2.5f,EZ=50,FL=1100*80/130.f,CY=640+25*1100/130.f;
 void scene(){
+ // GATE: at 81.5, on a joint of the wall, the mass runs on across the canyon and over the other building: one great portal.
+ // The far wall is then lower, so that a strip of sky stays open under it.
+ int gate=getenv("GATE")&&atoi(getenv("GATE"));const float GY=81.5f;if(gate){WY=300;OCY=250;}
  // the mass: one blank face, standing on a solid foot at the left, floating over the hall of six naves
  box(-900,-13,27.5f,330,130,262,0);
  int BN=getenv("BAYS")?atoi(getenv("BAYS")):6;float XL=-13-1.8f-14*BN;
  box(-900,XL,0,27.5f,130,262,0); // the solid foot begins where the bays end
  box(-86,-58,113,214,112,130,0);              // volume pushed out of the face
- box(-19.6f,-18.9f,27.5f,330,129.2f,130,0);   // one thin blade, full height
- G=7;for(int k=0;k<96;k++){float y=33+k*3.1f;box(-16.2f,-15.65f,y,y+.85f,129.7f,130.02f,3);} // stair shaft: a column of slots
+ box(-19.6f,-18.9f,27.5f,GY,129.2f,130,0);   // one thin blade, up to the same joint
+ G=7;for(int k=0;k<15;k++){float y=33+k*3.1f;box(-16.2f,-15.65f,y,y+.85f,129.7f,130.02f,3);} // stair shaft: a column of slots
  G=0;
  box(-98.8f,-13,0,27.5f,139,262,6);
  for(int i=0;i<=BN;i++){float x=-13-1.8f-i*14.f;box(i==BN?x-.2f:x,x+1.8f,0,27.5f,132.5f,139,0);}
@@ -102,6 +105,7 @@ void scene(){
   box(x0,x1,0,Y0,138.0f,139,0);box(x0,x1,Y0+NR*RH,27.5f,138.4f,139,0);
   for(int c=0;c<=NC;c++)box(x0+c*CW-.17f,x0+c*CW+.17f,Y0,Y0+NR*RH,138.65f,139,0);G=0;}
  G=8;for(float x=XL+.8f;x<-14;x+=2.33f)box(x,x+.5f,26.6f,27.5f,130.6f,138.5f,0);G=0;
+ if(gate){G=100;box(-13.01f,700,GY,330,130,138,0);G=8;for(float x=-12.2f;x<120;x+=4.66f)box(x,x+.8f,GY-.9f,GY,130.6f,137.6f,0);G=0;}
  // canyon
  tower(-90,-19,760,275,330,-1,2.2f,30);tower(-120,-26,1200,345,415,-1,2.6f,31);
  box(17,700,22,700,150,250,0);box(30,700,0,22,175,250,0);for(int i=0;i<30;i++)box(17+i*16.f,19.0f+i*16.f,0,22,156,175,0);

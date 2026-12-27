@@ -10,7 +10,7 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
     <span class="bi navrows">
       {([['en', 'Archive', 'About', 'Day', 'Night'], ['zh', '档案', '关于', '昼', '夜']] as const).map(([l, ar, ab, d, n]) => (
         <span class={'navrow ' + l}>
-          {current !== 'home' && <a href="/">{ar}</a>}
+          {current !== 'home' && <a href="/" class="nx">{ar}</a>}
           <a href="/about" class={current === 'about' ? 'cur' : ''}>{ab}</a>
           <span class="tog lab"><button type="button" data-set-theme="day">{d}</button><span>/</span><button type="button" data-set-theme="night">{n}</button></span>
         </span>

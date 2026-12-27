@@ -47,7 +47,19 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
 .scene .art{position:absolute;inset:0;width:100%;height:100%}
 .scene .tall{display:none}
 @media(max-aspect-ratio:1/1){.scene.in-home .wide{display:none}.scene.in-home .tall{display:block}}
-@media(max-width:760px){.scene.in-hero .wide{display:none}.scene.in-hero .tall{display:block}}
+@media(max-width:500px){.scene.in-hero .wide{display:none}.scene.in-hero .tall{display:block}}
+/* inner pages. --u: size of one unit of the drawing. The portal opens 717 units above the drawing's foot and the hall
+   ends at 260, so the band is as high as the header plus 717 units; the text stands on the wall between the two. */
+.scene.in-hero{overflow:hidden}
+.scene.in-hero .art{inset:auto;bottom:0;height:auto}
+.scene.in-hero .wide{width:calc(var(--u) * 2360);left:min(0px,max(100% - var(--u) * 2360,50% - var(--u) * 1000))}
+.scene.in-hero .tall{width:calc(var(--u) * 1020);left:calc(100% - var(--u) * 834)}
+.rough{--hall:#12202f;--mid:#4a6c7a;--right:#1b3046;--louv:#162a3f;--arc:#1a2f44;--sky:#abcbc9;--moon:#c4e0dc;--side:#12202f}
+html[data-theme=day] .rough{--hall:#8491a7;--mid:#b7c5d3;--right:#a5b0c1;--louv:#9ba6b6;--arc:#a4afbf;--sky:#bedae5;--moon:#d6e9ee;--side:#8390a6}
+.tall .rough{--sky:#4c7884}
+html[data-theme=day] .tall .rough{--sky:#6fa7c8}
+.m-f{fill:var(--r3)}.m-wall{fill:var(--r2)}.m-under{fill:var(--under)}.m-hall,.m-left{fill:var(--hall)}.m-mid{fill:var(--mid)}.m-right{fill:var(--right)}.m-louv{fill:var(--louv)}.m-arc{fill:var(--arc)}.m-sky{fill:var(--sky)}.m-moon{fill:var(--moon)}.m-side{fill:var(--side)}
+html[data-theme=night] .rough .d,html[data-theme=day] .rough .n{display:none}
 .im.day{opacity:calc(1 - var(--lampo))}
 .scene .art{transform-origin:50% 100%}
 /* the slab that carries the navigation (drawn by Scene.astro) */
@@ -58,7 +70,7 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
 .cornice .joint{fill:none;stroke:var(--r4);stroke-width:1.2;opacity:.14}
 .cornice .edge{fill:none;stroke:var(--r4);stroke-width:1.5;opacity:.7}
 /* pulling a page down past its top shows more of the same wall, not a bare strip */
-.scene::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--r2)}
+.scene.in-home::before,.hero::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--r2)}
 html{background:var(--r2)}
 html.low{background:var(--paper)}
 /* the walker */
@@ -82,16 +94,14 @@ html.low{background:var(--paper)}
 .met{animation:mt .75s cubic-bezier(.2,.2,.6,1) forwards}
 @keyframes mt{0%{opacity:0;transform:translateX(0)}12%{opacity:1}100%{opacity:0;transform:translateX(480px)}}
 
-/* from one page to the next: the camera moves (src/scripts/camera.ts), then the new page's text comes up */
-@view-transition{navigation:auto}
-::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:vtout .45s ease both}
-::view-transition-new(root){mix-blend-mode:normal;animation:none}
-@keyframes vtout{to{opacity:0}}
-html.arrive .hero .head,html.arrive main,html.arrive .site-foot,html.arrive #card,html.arrive #panel,html.arrive .foot{animation:arrive .9s ease backwards .1s}
+/* from one page to the next: the camera moves (src/scripts/camera.ts) and the next page opens on the frame where it ended.
+   The large masses of the building are part of the page (Scene.astro), so nothing blinks; then the new text comes up. */
+html.arrive .hero .head,html.arrive main,html.arrive .site-foot,html.arrive #card,html.arrive #panel,html.arrive .foot,html.arrive .nx{animation:arrive .9s ease backwards .05s}
+html.settle .scene{animation:arrive .6s ease backwards}
 @keyframes arrive{from{opacity:0}}
 html.move .hero .head,html.move main,html.move .site-foot,html.move #where,html.move #card,html.move #panel,html.move .foot{opacity:0;transition:opacity .45s ease;pointer-events:none}
 html.move body{overflow-x:clip}
-html.move .scene{z-index:5;background:none}
+html.move .scene{z-index:5;background:none;overflow:visible}
 html.move .hero{z-index:6}
 html.move .scene .art{overflow:visible;transform-origin:0 0}
 
@@ -118,13 +128,14 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 .readout em{display:grid;justify-items:start;font-style:normal;color:var(--dim);margin-top:4px;font-size:var(--t0);line-height:16px}
 
 /* Hero (essay and about pages) */
-:root{--hh:max(576px,min(69vh,max(630px,37vw)))}
-@media(max-width:760px){:root{--hh:max(540px,min(66vh,max(600px,35vw)))}}
-@media(max-width:380px){:root{--hh:585px}}
+:root{--u:max(.6px,max(100vw / 2360,min(100vw / 2000,.95px)));--hh:calc(104px + var(--u) * 717)}
+@media(max-width:500px){:root{--u:max(.505px,100vw / 774);--hh:calc(var(--u) * 983)}}
+@media(max-width:380px){:root{--u:max(.56px,100vw / 774)}}
+@media(max-width:340px){:root{--u:.64px}}
 .hero{position:relative;height:var(--hh)}
 .hero>.scene{position:absolute;inset:0}
 .hero .site-head{position:absolute;padding-left:var(--edge);padding-right:var(--edge)}
-.hero .head{position:absolute;left:0;right:0;bottom:max(calc(13vw + 12px),calc(29% + 12px));z-index:2;padding:0 var(--m)}
+.hero .head{position:absolute;left:0;right:0;bottom:calc(var(--u) * 260 + 16px);z-index:2;padding:0 var(--m)}
 .hero .head .wrap{max-width:1232px;margin:0 auto;padding-left:256px}
 .hero .kicker{color:var(--ink);opacity:.72;display:flex;flex-wrap:wrap;gap:6px 18px}
 .hero h1{margin:14px 0 0;font-weight:400;font-size:clamp(46px,7vw,92px);line-height:1;letter-spacing:-.015em;max-width:min(720px,100%);text-wrap:balance}
@@ -136,7 +147,6 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 .hero .q{margin:16px 0 0;font-size:clamp(22px,2.2vw,var(--t4));line-height:32px;max-width:28em;opacity:.82}
 .hero .q .zh{font-weight:300}
 @media(max-width:1180px){.hero .head .wrap{max-width:944px;padding-left:0}}
-@media(max-width:760px){.hero .head{bottom:max(calc(30.3vw + 14px),calc(14% + 14px))}}
 @media(max-width:860px){.hero .head .wrap{max-width:640px}}
 
 .skip{position:absolute;left:-999px;top:8px;z-index:20;background:var(--ink);color:var(--paper);padding:6px 12px}

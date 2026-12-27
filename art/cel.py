@@ -2,8 +2,8 @@ import numpy as np,cv2,os,sys,json,subprocess,cairo,random
 def hx(c): c=c.lstrip('#'); return np.array([int(c[i:i+2],16) for i in (4,2,0)],'f4')
 NP=dict(sky0='#4d7886',sky1='#c4e0dc',F='#2b4558',T='#5b8292',U='#152536',L='#42647a',f='#172a3f',t='#21384c',u='#0e1927',r='#12202f',l='#1b3046',d='#0b1521',g='#101d29',G='#1d3445',air='#6f9ba6',ink='#060c15',inkA=.85,j1=.93,j2=.82,w3='#081019',far='#9cc0c2')
 DP=dict(sky0='#6ea6c8',sky1='#d6e9ee',F='#dce1e2',T='#f2f5f4',U='#aab3bf',L='#e8eceb',f='#9aa6b8',t='#b4bdc9',u='#6f7b92',r='#8390a6',l='#a5b0c0',d='#66728b',g='#98a3b0',G='#cfd4d3',air='#cfe0e8',ink='#2b3446',inkA=.8,j1=.965,j2=.89,w3='#47536b',far='#dbe9ee')
-CY=640+25*1100/130; FL=1100*80/130; OY=CY-(312-2.5)*FL/(430-50)
-def cel(raw,X0,Y0,w_,h_,SS,OUT,p,night):
+CY=640+25*1100/130; FL=1100*80/130; OY=lambda nm:CY-((250 if nm=='wide' else 312)-2.5)*FL/(430-50)
+def cel(raw,X0,Y0,w_,h_,SS,OUT,p,night,oy):
     w,h=int(w_*SS+.5),int(h_*SS+.5); b=np.memmap(raw,'f4','r',shape=(h,w,7)); idd=np.array(b[...,0]).astype('i4');n=np.array(b[...,1]).astype('u1');sun=np.array(b[...,2])>.5;z=np.array(b[...,3]);mat=np.array(b[...,4]).astype('u1');j=np.array(b[...,5]).astype('u1');pass
     yu=Y0+(np.arange(h)+.5)/SS; im=np.zeros((h,w,3),'f4'); sky=idd<0
     g=np.clip((yu+200)/620,0,1)[:,None,None]; im[:]=hx(p['sky0'])*(1-g)+hx(p['sky1'])*g
@@ -31,16 +31,16 @@ def cel(raw,X0,Y0,w_,h_,SS,OUT,p,night):
     e=cv2.dilate(e,np.ones((2,2),'u1'))>0; a=np.where(z<200,1.,np.where(z<345,.5,np.where(z<520,.25,0)))*np.where(fine,.28,1)*(e&~sky)*p['inkA']
     im=im*(1-a[...,None])+hx(p['ink'])*a[...,None]; im=im.astype('f4')
     if night:
-        yy=yu[:,None]; xx=(X0+(np.arange(w)+.5)/SS)[None,:]; d=np.hypot(xx-870,yy-OY); far=(z>250)|sky
+        yy=yu[:,None]; xx=(X0+(np.arange(w)+.5)/SS)[None,:]; d=np.hypot(xx-870,yy-oy); far=(z>250)|sky
         for r_,al in((150,.09),(95,.11)): m=(d<r_)&far; im[m]=im[m]*(1-al)+hx(p['sky1'])*al
     W,H=int(w_*OUT+.5),int(h_*OUT+.5); im=cv2.resize(np.clip(im,0,255),(W,H),interpolation=cv2.INTER_AREA).astype('u1')
     return im
 A={'wide':(-760,0,2360,900,3.3,1.65),'tall':(-60,-980,1020,1880,3.2,1.6)}
 if __name__=='__main__':
     for nm in sys.argv[1].split(','):
-        os.environ['BAYS']='14' if nm=='wide' else '6'  # the wide drawing's windows run to its left end
+        os.environ['BAYS'],os.environ['GATE']=('14','1') if nm=='wide' else ('6','0')  # the wide drawing's windows run to its left end
         X0,Y0,w,h,SS,O=A[nm]
         for t,p in((1,NP),(0,DP)):
             f=f'{nm}{t}.raw'
             if 'keep' not in sys.argv: subprocess.run(f'./m {X0} {Y0} {w} {h} {SS} {t} 0 > {f}',shell=True,check=True,stderr=subprocess.DEVNULL)
-            cv2.imwrite(f'{nm}-{"night" if t else "day"}.png',cel(f,X0,Y0,w,h,SS,O,p,t))
+            cv2.imwrite(f'{nm}-{"night" if t else "day"}.png',cel(f,X0,Y0,w,h,SS,O,p,t,OY(nm)))
