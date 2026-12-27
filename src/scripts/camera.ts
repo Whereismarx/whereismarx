@@ -19,13 +19,12 @@ function measure(width: number) {
   p.remove();
   return out;
 }
-/* the wide home page moves its picture to the left when the archive would cover the canyon (index.astro) */
-const shift = (W: number, H: number) => (W > 900 ? Math.max(0, Math.max(W / 1550, H / 900) * 855 - (W - Math.min(540, Math.max(380, W * 0.38)))) : 0);
-
 function framing(tall: boolean, to: Kind, W: number, H: number): View {
   if (to === 'home') {
-    const [vx, vw, vh] = tall ? [85, 860, 1860] : [50, 1550, 900], sh = tall ? 0 : shift(W, H), s = Math.max((W + sh) / vw, H / vh);
-    return { s, x: tall ? (W - vw * s) / 2 - vx * s : -vx * s - sh, y: H - 900 * s, w: vw, top: 900 - H / s };
+    // as in index.astro: --hs and the place of the drawing
+    const pw = Math.min(540, Math.max(380, W * 0.38));
+    const s = tall ? Math.max(W / 860, H / 1860) : W > 900 ? Math.max(H / 1125, (W - pw) / 1745) : Math.max(W / 1550, H / 900);
+    return { s, x: tall ? (W - 860 * s) / 2 - 85 * s : W > 900 ? W - pw - 985 * s : -50 * s, y: H - 900 * s, w: W / s, top: 900 - H / s };
   }
   // as in global.css: --u and the place of the drawing on inner pages
   const V = innerWidth, s = tall ? Math.max(V <= 340 ? 0.64 : V <= 380 ? 0.56 : 0.505, V / 774) : Math.max(0.6, V / 2360, Math.min(V / 2000, 0.95));

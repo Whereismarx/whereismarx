@@ -122,7 +122,7 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 html{scroll-behavior:smooth;scroll-padding-top:40px}
 body{overflow-x:clip}
 .hero .mt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px;margin-top:24px;color:var(--dim)}
-#page{display:grid;grid-template-columns:200px minmax(0,640px) 280px;gap:0 56px;justify-content:center;padding:20px var(--m) 100px}
+#page{display:grid;grid-template-columns:200px minmax(0,640px) 280px;gap:0 56px;justify-content:center;padding:calc(20px + var(--u) * 64) var(--m) 100px}
 #toc{position:sticky;top:40px;align-self:start;font-size:var(--t2);line-height:22px;padding-top:6px}
 #toc>.lab{color:var(--dim);display:block;margin-bottom:12px}
 #toc .tocl a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;text-decoration:none;color:var(--dim);padding:4px 0;transition:color .4s}
@@ -188,6 +188,7 @@ html[data-lang=en] .body.both>.zh,html[data-lang=zh] .body.both>.en{display:none
 #text figcaption .lab{color:var(--ink);margin-right:8px}
 #text figure.zoom{cursor:zoom-in}
 /* charts on white: blend into the page by day, recolour (light-on-dark, hues kept) by night */
+#text figure.chart{isolation:isolate;background:var(--paper)}
 #text figure.chart img,#modal img.chart{mix-blend-mode:multiply;transition:filter .8s}
 html[data-theme=night] #text figure.chart img,html[data-theme=night] #modal img.chart{filter:invert(1) hue-rotate(180deg) brightness(.92);mix-blend-mode:lighten}
 #text figure.side{float:right;width:44%;margin:8px 0 14px 30px}
@@ -450,9 +451,9 @@ async function quoteCard(t: string) {
   c.width = W; c.height = H;
   const x = c.getContext('2d')!, p = PALETTE[state.theme], F = '"Cormorant Garamond Variable","Noto Serif SC Variable",serif';
   x.fillStyle = p.s1; x.fillRect(0, 0, W, H);
-  // the tall drawing starts at (-60, -980); the card shows 860 units of it, down to the floor
+  // the tall drawing starts at (-60, -980); the card shows 860 units of it, down to the floor at 900
   const k = W / 860, art = new Image(); art.src = '/images/scene/tall-' + state.theme + '.webp';
-  await art.decode().then(() => x.drawImage(art, 0, H - 1880 * k, 1020 * k, 1880 * k)).catch(() => {});
+  await art.decode().then(() => x.drawImage(art, 0, H - 1880 * k, 1020 * k, 2010 * k)).catch(() => {});
   const own = document.querySelector<SVGGElement>('#scene .tall .lp.on'), at = own?.getAttribute('transform')?.match(/translate\(([\d.]+) ([\d.]+)\)/);
   if (at) {
     const lx = (+at[1] + 60) * k, ly = H - (900 - +at[2]) * k;

@@ -36,12 +36,13 @@ const essays = (await getEssays()).filter((a) => a.status !== 'draft');
   }
 });
 
-/* the two framings of the same place; src/scripts/camera.ts moves from one to the other. At home the drawing covers the
-   window; on inner pages the whole drawing is placed by the style sheet, so that the header always falls on the plain
-   concrete above the portal (or, on phones, below the hanging block), whatever the size of the window. */
+/* Two framings of the same place; src/scripts/camera.ts moves from one to the other. The style sheet places the whole
+   drawing (global.css for inner pages, index.astro for the wide home page), so that text always falls on plain wall;
+   only a phone's home page lets the drawing cover its box. The building's foot is at 900: below it the wet ground runs on
+   for another 130 units and thins out into the page. */
 const VIEWS = {
-  home: { wide: '50 0 1550 900', tall: '85 -960 860 1860' },
-  hero: { wide: '-760 0 2360 900', tall: '-60 -980 1020 1880' },
+  home: { wide: '-760 -240 2560 1270', tall: '85 -960 860 1860' },
+  hero: { wide: '-760 -240 2560 1270', tall: '-60 -980 1020 2010' },
 } as const;
 /* browsers keep the pictures for a day; a changed picture gets a new address */
 const src = (n: string) => `/images/scene/${n}.webp?v=` + createHash('md5').update(readFileSync(`public/images/scene/${n}.webp`)).digest('hex').slice(0, 8);
@@ -51,11 +52,11 @@ const src = (n: string) => `/images/scene/${n}.webp?v=` + createHash('md5').upda
 const col = (n: number) => Array.from({ length: n }, (_, i) => `M${(870 - 8.205 * (14.8 + 14 * i)).toFixed(1)} 648h14.8v222h-14.8z`).join('');
 const ROUGH: Record<'wide' | 'tall', [string, string, string?][]> = {
   wide: [
-    ['f', 'M207 0H567V160H331z', 'M202 0H525V125H289z'],
+    ['f', 'M192 -240H568V-61H330z', 'M187 -240H525V-97H288z'],
     ['hall', 'M-760 640H751V900H-760z'], ['wall', col(14)],
     ['left', 'M751 183H826V900H751z'], ['mid', 'M824 237H910V872H824z'], ['sky', 'M827 237H908V322H827z'], ['moon', 'M833 428Q870 382 907 428Q870 476 833 428z'],
-    ['right', 'M908 237H987V872H908z'], ['louv', 'M985 237H1600V640H985z'], ['wall', 'M985 640H1600V718H985z'], ['arc', 'M985 718H1600V872H985z'],
-    ['under', 'M751 183H1600V240H760z'], ['hall', 'M-760 872H1600V900H-760z'],
+    ['right', 'M908 237H987V872H908z'], ['louv', 'M985 237H1800V640H985z'], ['wall', 'M985 640H1800V718H985z'], ['arc', 'M985 718H1800V872H985z'],
+    ['under', 'M751 183H1800V240H760z'], ['hall', 'M-760 872H1800V900H-760z'],
   ],
   tall: [
     ['f', 'M379 -980H567V160H331L142 -84z', 'M379 -980H525V125H289L142 -84z'],
@@ -65,13 +66,13 @@ const ROUGH: Record<'wide' | 'tall', [string, string, string?][]> = {
   ],
 };
 const kinds = [
-  { k: 'wide', art: [-760, 0, 2360, 900], lamp: 1, hit: 15, met: '890,200,110,110', sky: [846, 236, 60, 86], walker: { home: [872, 868, 1.15], hero: [872, 868, 1.15] } },
-  { k: 'tall', art: [-60, -980, 1020, 1880], lamp: 1.5, hit: 26, met: '900,-900,60,900', sky: [846, -980, 66, 1166], walker: { home: [872, 872, 1.9], hero: [738, 887, 1.9] } },
+  { k: 'wide', art: [-760, -240, 2560, 1270], lamp: 1, hit: 15, met: '890,200,110,110', sky: [846, 236, 60, 86], walker: { home: [872, 868, 1.15], hero: [872, 868, 1.15] } },
+  { k: 'tall', art: [-60, -980, 1020, 2010], lamp: 1.5, hit: 26, met: '900,-900,60,900', sky: [846, -980, 66, 1166], walker: { home: [872, 872, 1.9], hero: [738, 887, 1.9] } },
 ] as const;
 ---
 <div id={id} class={'scene in-' + frame} aria-hidden="true">
   {kinds.map((v) => (
-    <svg class={'art ' + v.k} viewBox={VIEWS[frame][v.k]} preserveAspectRatio={(v.k === 'wide' ? 'xMin' : 'xMid') + 'YMax slice'} data-meteors={v.met}>
+    <svg class={'art ' + v.k} viewBox={VIEWS[frame][v.k]} preserveAspectRatio="xMidYMax slice" data-meteors={v.met}>
       <defs>
         <linearGradient id={'mtg-' + v.k} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eaf1f7" stop-opacity="0"/><stop offset="1" stop-color="#eaf1f7" stop-opacity=".9"/></linearGradient>
         <radialGradient id={'lg-' + v.k}><stop offset="0" stop-color="#f2b86c" stop-opacity=".55"/><stop offset="1" stop-color="#f2b86c" stop-opacity="0"/></radialGradient>

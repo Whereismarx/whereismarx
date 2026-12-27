@@ -90,7 +90,7 @@ void scene(){
  box(-900,-13,27.5f,330,130,262,0);
  int BN=getenv("BAYS")?atoi(getenv("BAYS")):6;float XL=-13-1.8f-14*BN;
  box(-900,XL,0,27.5f,130,262,0); // the solid foot begins where the bays end
- box(-86,-58,113,214,112,130,0);              // volume pushed out of the face
+ {float up=gate?26:0;box(-86,-58,113+up,214+up,112,130,0);}              // volume pushed out of the face
  box(-19.6f,-18.9f,27.5f,GY,129.2f,130,0);   // one thin blade, up to the same joint
  G=7;for(int k=0;k<15;k++){float y=33+k*3.1f;box(-16.2f,-15.65f,y,y+.85f,129.7f,130.02f,3);} // stair shaft: a column of slots
  G=0;
@@ -117,7 +117,7 @@ void scene(){
  box(-60,-20,0,1400,900,960,0);box(-300,-90,0,900,1100,1200,0);box(34,200,0,760,1000,1060,0);
  // approach
  for(int i=0;i<9;i++)box(-9,9,0,.5f+i*.5f,400+i*3.f,430,4);
- box(-5.3f,-4.9f,0,.45f,60,400,4);box(4.9f,5.3f,0,.45f,60,400,4);
+ box(-5.3f,-4.9f,0,.45f,51,400,4);box(4.9f,5.3f,0,.45f,51,400,4);
 }
 // visible part of every window, in picture units
 void windows(){V o=v(0,EY,EZ);printf("[");int first=1;for(int i=0;i<6;i++){float x0=-13-(i+1)*14.f;for(int q=0;q<NR;q++)for(int c=0;c<NC;c++){float cx=x0+(c+.5f)*CW,cy=Y0+(q+.5f)*RH,lx=1e9,hx=-1e9,ly=1e9,hy=-1e9;
