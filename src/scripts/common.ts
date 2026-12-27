@@ -14,8 +14,8 @@ export const store = (k: string, v?: string): string | null => {
 };
 
 export const PALETTE: Record<Theme, Record<string, string>> = {
-  day: { s1: '#c9d2d8', s2: '#e9ecec', r1: '#b4bec5', r2: '#96a3ad', r3: '#6f7d88', r4: '#46525d', mist: 'rgba(240,243,244,.75)', ink: '#1b232a', dim: '#56636d', paper: '#eceeee', panel: 'rgba(236,239,240,.62)', line: 'rgba(27,35,42,.12)', lampo: '0' },
-  night: { s1: '#0b1420', s2: '#22344a', r1: '#1c2b3c', r2: '#15222f', r3: '#0f1924', r4: '#0a1119', mist: 'rgba(70,92,114,.35)', ink: '#e4e9ed', dim: '#8a99a7', paper: '#0d1520', panel: 'rgba(9,15,23,.55)', line: 'rgba(228,233,237,.11)', lampo: '1' },
+  day: { s1: '#dce1e2', s2: '#dce1e2', r1: '#b4bec5', r2: '#dce1e2', r3: '#9aa6b8', r4: '#2b3446', mist: 'rgba(255,255,255,.36)', ink: '#17212c', dim: '#47566a', paper: '#e9edee', panel: 'rgba(236,240,240,.93)', line: 'rgba(23,33,44,.16)', lampo: '0' },
+  night: { s1: '#2b4558', s2: '#2b4558', r1: '#2b4558', r2: '#2b4558', r3: '#172a3f', r4: '#060c15', mist: 'rgba(160,200,206,.13)', ink: '#eef4f3', dim: '#a3b6c0', paper: '#0c1824', panel: 'rgba(9,18,29,.80)', line: 'rgba(238,244,243,.17)', lampo: '1' },
 };
 
 export const state = {
@@ -71,17 +71,20 @@ const quiet = () => root.classList.contains('still') || document.hidden;
 function sky(svg: SVGSVGElement) {
   const met = svg.querySelector('.meteors')!;
   const brd = svg.querySelector('.birds')!;
-  const [bx0, bx1] = (svg.dataset.birds || '900-1350').split('-').map(Number);
+  const [bx, by, bw, bh] = svg.dataset.birds!.split(',').map(Number); // where flocks rise from
+  const [mx, my, mw, mh] = svg.dataset.meteors!.split(',').map(Number); // the strip of open sky
+  const off = () => quiet() || getComputedStyle(svg).display === 'none';
+  const kind = svg.classList.contains('tall') ? 'tall' : 'wide';
   const meteor = () =>
     setTimeout(() => {
-      if (state.theme === 'night' && !quiet()) {
-        const x = 950 + Math.random() * 550, y = 20 + Math.random() * 120, len = 150 + Math.random() * 100;
+      if (state.theme === 'night' && !off()) {
+        const x = mx + Math.random() * mw, y = my + Math.random() * mh, len = 150 + Math.random() * 100;
         const g = document.createElementNS(SVGNS, 'g');
         g.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(155)');
         const m = document.createElementNS(SVGNS, 'rect');
         m.setAttribute('width', String(len));
         m.setAttribute('height', '1.3');
-        m.setAttribute('fill', 'url(#mtg)');
+        m.setAttribute('fill', 'url(#mtg-' + kind + ')');
         m.setAttribute('class', 'met');
         g.appendChild(m);
         met.appendChild(g);
@@ -93,11 +96,11 @@ function sky(svg: SVGSVGElement) {
   const birds = () =>
     setTimeout(
       () => {
-        if (state.theme === 'day' && !quiet()) {
-          const n = 2 + Math.floor(Math.random() * 4), x0 = bx0 + Math.random() * (bx1 - bx0), y0 = 735 + Math.random() * 30, fx = 140 + Math.random() * 180, fy = -(240 + Math.random() * 120);
+        if (state.theme === 'day' && !off()) {
+          const n = 2 + Math.floor(Math.random() * 4), x0 = bx + Math.random() * bw, y0 = by + Math.random() * bh, fx = 140 + Math.random() * 180, fy = -(240 + Math.random() * 120);
           for (let k = 0; k < n; k++) {
             const o = document.createElementNS(SVGNS, 'g');
-            o.setAttribute('transform', 'translate(' + (x0 + k * 14 + Math.random() * 16) + ' ' + (y0 + Math.random() * 18) + ')');
+            o.setAttribute('transform', 'translate(' + (x0 + k * 9 + Math.random() * 10) + ' ' + (y0 + Math.random() * 12) + ') scale(.62)');
             const f = document.createElementNS(SVGNS, 'g');
             f.setAttribute('class', 'fly');
             f.style.setProperty('--fx', fx + Math.random() * 60 + 'px');
@@ -138,5 +141,5 @@ export function initCommon() {
   );
   root.dataset.lang = state.lang;
   mark();
-  document.querySelectorAll<SVGSVGElement>('svg.scene').forEach(sky);
+  document.querySelectorAll<SVGSVGElement>('.scene svg.art').forEach(sky);
 }

@@ -50,7 +50,7 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
       <span set:html={bi(lensEn, lensZh)} />
       {a.fiction && <span set:html={bi('† fiction', '† 虚构')} />}
     </div>
-    <h1 class={a.title.length <= 20 ? 'short' : ''}><span class="bi"><span class="en">{a.title}</span><span class="zh">{zhTitle}</span></span></h1>
+    <h1 class={a.title.length <= 20 ? 'short' : a.title.length > 34 ? 'long' : ''}><span class="bi"><span class="en">{a.title}</span><span class="zh">{zhTitle}</span></span></h1>
     {(a.question || zhQ) && <p class="q"><span class="bi"><span class="en">{a.question}</span><span class="zh">{zhQ}</span></span></p>}
     <div class="mt lab">
       <div class="readout" aria-label="Lenses used">
@@ -436,20 +436,27 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   if (cur) lines.push(cur);
   return lines;
 }
-function quoteCard(t: string) {
+async function quoteCard(t: string) {
   const c = document.createElement('canvas'), W = 1200, H = 1500;
   c.width = W; c.height = H;
   const x = c.getContext('2d')!, p = PALETTE[state.theme], F = '"Cormorant Garamond Variable","Noto Serif SC Variable",serif';
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, p.s1); g.addColorStop(0.7, p.s2); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const k = W / 1600, oy = H - 900 * k;
-  ['L1', 'L2', 'L3', 'L4'].forEach((id, i) => { x.save(); x.translate(0, oy + 60); x.scale(k, k); x.fillStyle = [p.r1, p.r2, p.r3, p.r4][i]; x.fill(new Path2D(document.querySelector('#scene .' + id)!.getAttribute('d')!)); x.restore(); });
+  x.fillStyle = p.s1; x.fillRect(0, 0, W, H);
+  // the tall drawing starts at (-60, -980); the card shows 860 units of it, down to the floor
+  const k = W / 860, art = new Image(); art.src = '/images/scene/tall-' + state.theme + '.webp';
+  await art.decode().then(() => x.drawImage(art, 0, H - 1880 * k, 1020 * k, 1880 * k)).catch(() => {});
+  const own = document.querySelector<SVGGElement>('#scene .tall .lp.on'), at = own?.getAttribute('transform')?.match(/translate\(([\d.]+) ([\d.]+)\)/);
+  if (at) {
+    const lx = (+at[1] + 60) * k, ly = H - (900 - +at[2]) * k;
+    if (state.theme === 'night') { const g = x.createRadialGradient(lx, ly, 0, lx, ly, 62 * k); g.addColorStop(0, 'rgba(242,184,108,.55)'); g.addColorStop(1, 'rgba(242,184,108,0)'); x.fillStyle = g; x.fillRect(lx - 62 * k, ly - 62 * k, 124 * k, 124 * k); }
+    x.fillStyle = '#f6c27a'; x.fillRect(lx - 3 * k, ly - 4.3 * k, 6 * k, 8.6 * k);
+  }
   x.fillStyle = p.ink; x.globalAlpha = 0.75; x.font = '500 30px ' + F; x.fillText((E.no && /\d/.test(E.no) ? 'No.' + E.no + ' — ' : '') + 'Whereismarx', 90, 130); x.globalAlpha = 1;
   const zh = /[\u3000-\u9fff]/.test(t), fs = t.length < (zh ? 40 : 90) ? (zh ? 62 : 74) : t.length < (zh ? 80 : 170) ? (zh ? 50 : 60) : (zh ? 40 : 48);
   x.font = (zh ? '300 ' : '400 ') + fs + 'px ' + F;
   let y = 230 + fs;
   wrapLines(x, '“' + t + '”', W - 180).forEach((l) => { x.fillText(l, 90, y); y += fs * (zh ? 1.5 : 1.12); });
   x.globalAlpha = 0.8; x.font = '500 34px ' + F; x.fillText('— ' + (state.lang === 'zh' ? '《' + E.zt + '》' : E.t), 90, y + 40); x.globalAlpha = 1;
-  x.font = '500 26px ' + F; x.fillStyle = 'rgba(230,236,240,.85)'; x.fillText('whereismarx.com', 90, H - 70);
+  x.globalAlpha = 0.8; x.font = '500 26px ' + F; x.fillText('whereismarx.com', 90, H - 262 * k - 30); x.globalAlpha = 1;
   c.toBlob((b) => {
     const img = new Image(); img.src = URL.createObjectURL(b!); img.alt = 'Quote card'; img.style.width = 'min(420px,80vw)';
     const wrap = document.createElement('div'); wrap.appendChild(img);
