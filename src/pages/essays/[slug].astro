@@ -122,7 +122,7 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 html{scroll-behavior:smooth;scroll-padding-top:40px}
 body{overflow-x:clip}
 .hero .mt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px;margin-top:24px;color:var(--dim)}
-#page{display:grid;grid-template-columns:200px minmax(0,640px) 280px;gap:0 56px;justify-content:center;padding:calc(20px + var(--u) * 64) var(--m) 100px}
+#page{display:grid;grid-template-columns:200px minmax(0,var(--text)) 280px;gap:0 56px;justify-content:center;padding:calc(20px + var(--u) * 64) var(--m) 100px}
 #toc{position:sticky;top:40px;align-self:start;font-size:var(--t2);line-height:22px;padding-top:6px}
 #toc>.lab{color:var(--dim);display:block;margin-bottom:12px}
 #toc .tocl a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;text-decoration:none;color:var(--dim);padding:4px 0;transition:color .4s}
@@ -226,8 +226,9 @@ html[data-theme=night] #text figure.chart img,html[data-theme=night] #modal img.
   #whereList a.on{color:var(--ink)}
 }
 @media(max-width:560px){#fn{left:0!important;right:0;bottom:0;top:auto!important;width:auto;border-width:1px 0 0;padding:18px var(--m) calc(22px + env(safe-area-inset-bottom));max-height:50vh;overflow:auto}}
-@media(max-width:1180px){#page{grid-template-columns:minmax(0,640px) 260px;gap:0 44px}#toc{display:none}#share2{display:flex}}
-@media(max-width:860px){#text table{display:block;overflow-x:auto;font-size:15px}#text td:first-child,#text th:first-child{position:sticky;left:0;background:var(--paper)}#page{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto}#margin{display:none}#text figure.side{float:none;width:100%;margin:28px 0}.mobnote{display:block;font-size:17px;line-height:1.45;color:var(--dim);border-left:2px solid var(--line);padding-left:14px;margin:-6px 0 24px}.zh .mobnote{font-size:15px;line-height:1.75}.mobnote .lab{display:block;font-size:13px}}
+@media(min-width:1400px){#text{font-size:21px;line-height:34px}#text .body .zh p,#text .body.zhonly p{font-size:20px}}
+@media(max-width:1180px){#page{grid-template-columns:minmax(0,736px) 260px;gap:0 44px}#toc{display:none}#share2{display:flex}}
+@media(max-width:860px){#text table{display:block;overflow-x:auto;font-size:15px}#text td:first-child,#text th:first-child{position:sticky;left:0;background:var(--paper)}#page{grid-template-columns:minmax(0,1fr);max-width:760px;margin:0 auto}#margin{display:none}#text figure.side{float:none;width:100%;margin:28px 0}.mobnote{display:block;font-size:17px;line-height:1.45;color:var(--dim);border-left:2px solid var(--line);padding-left:14px;margin:-6px 0 24px}.zh .mobnote{font-size:15px;line-height:1.75}.mobnote .lab{display:block;font-size:13px}}
 #qbar{position:absolute;z-index:8;display:none;gap:4px;background:var(--ink);color:var(--paper);padding:6px 8px;font-size:15px;transform:translate(-50%,-100%);margin-top:-10px}
 #qbar button{color:var(--paper);padding:4px 8px;opacity:.85}
 #qbar button:hover{opacity:1}
@@ -451,12 +452,12 @@ async function quoteCard(t: string) {
   c.width = W; c.height = H;
   const x = c.getContext('2d')!, p = PALETTE[state.theme], F = '"Cormorant Garamond Variable","Noto Serif SC Variable",serif';
   x.fillStyle = p.s1; x.fillRect(0, 0, W, H);
-  // the tall drawing starts at (-60, -980); the card shows 860 units of it, down to the floor at 900
-  const k = W / 860, art = new Image(); art.src = '/images/scene/tall-' + state.theme + '.webp';
-  await art.decode().then(() => x.drawImage(art, 0, H - 1880 * k, 1020 * k, 2010 * k)).catch(() => {});
+  // the tall drawing starts at (60, -1400); the card shows it from 75 across, down to the wet ground at 930
+  const k = W / 1050, X0 = 75, FOOT = 930, art = new Image(); art.src = '/images/scene/tall-' + state.theme + '.webp';
+  await art.decode().then(() => x.drawImage(art, (60 - X0) * k, H - (FOOT + 1400) * k, 1080 * k, 2430 * k)).catch(() => {});
   const own = document.querySelector<SVGGElement>('#scene .tall .lp.on'), at = own?.getAttribute('transform')?.match(/translate\(([\d.]+) ([\d.]+)\)/);
   if (at) {
-    const lx = (+at[1] + 60) * k, ly = H - (900 - +at[2]) * k;
+    const lx = (+at[1] - X0) * k, ly = H - (FOOT - +at[2]) * k;
     if (state.theme === 'night') { const g = x.createRadialGradient(lx, ly, 0, lx, ly, 62 * k); g.addColorStop(0, 'rgba(242,184,108,.55)'); g.addColorStop(1, 'rgba(242,184,108,0)'); x.fillStyle = g; x.fillRect(lx - 62 * k, ly - 62 * k, 124 * k, 124 * k); }
     x.fillStyle = '#f6c27a'; x.fillRect(lx - 3 * k, ly - 4.3 * k, 6 * k, 8.6 * k);
   }
@@ -466,7 +467,7 @@ async function quoteCard(t: string) {
   let y = 230 + fs;
   wrapLines(x, '“' + t + '”', W - 180).forEach((l) => { x.fillText(l, 90, y); y += fs * (zh ? 1.5 : 1.12); });
   x.globalAlpha = 0.8; x.font = '500 34px ' + F; x.fillText('— ' + (state.lang === 'zh' ? '《' + E.zt + '》' : E.t), 90, y + 40); x.globalAlpha = 1;
-  x.globalAlpha = 0.8; x.font = '500 26px ' + F; x.fillText('whereismarx.com', 90, H - 262 * k - 30); x.globalAlpha = 1;
+  x.globalAlpha = 0.8; x.font = '500 26px ' + F; x.fillText('whereismarx.com', 90, H - (FOOT - 640) * k - 40); x.globalAlpha = 1;
   c.toBlob((b) => {
     const img = new Image(); img.src = URL.createObjectURL(b!); img.alt = 'Quote card'; img.style.width = 'min(420px,80vw)';
     const wrap = document.createElement('div'); wrap.appendChild(img);

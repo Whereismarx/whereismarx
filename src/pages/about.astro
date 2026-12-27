@@ -40,7 +40,7 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
       <div class="bi b"><p class="en">His name is a variant of Marcus, after Mars, the Roman god of war, and carries no particular political connotation. Should one insist, his politics might best be described as critical fully automated luxury LGBTQIA+ space communism.</p><p class="zh">Marx的名字是Marcus的变体，来自于罗马神话中的战神马尔斯，没有什么特殊政治含义。如果非要说有的话，Marx的政治倾向是：批判式全自动奢华LGBTQIA+太空共产主义。</p></div>
       {about.email && <div class="bi b"><p class="en">Correspondence, should you wish it: <a href={'mailto:' + about.email}>{about.email}</a></p><p class="zh">来信请寄：<a href={'mailto:' + about.email}>{about.email}</a></p></div>}
     </div>
-    <figure id="portrait"><div class="ph"><img src="/images/about.webp" width="900" height="1200" alt="Portrait of Marx in front of a large monochrome painting"></div><figcaption class="label"><div class="bi b"><div class="en"><b>Marx, Awake</b><span>c. 2026</span><span>Mixed media: corduroy, cotton, mild insomnia</span><span>Dimensions variable</span><span>On loan from the subject. Rarely on view; best observed after noon.</span><span class="acc">Acc. no. WIM.001</span></div><div class="zh"><b>《Marx，醒着》</b><span>约 2026 年</span><span>综合材料：灯芯绒、棉、轻度失眠</span><span>尺寸可变</span><span>本人惠借。极少展出，午后观测为宜。</span><span class="acc">藏品编号 WIM.001</span></div></div></figcaption></figure>
+    <figure id="portrait"><div class="ph"><img src="/images/about.webp" width="900" height="1200" alt="Portrait of Marx in front of a large monochrome painting"></div><figcaption class="label"><div class="bi b"><div class="en"><b>Marx, Awake</b><span>c. 2026</span><span>Mixed media: corduroy, cotton, mild insomnia</span><span>Dimensions variable</span><span>On loan from the subject. Rarely on view; best observed after noon.</span><span class="acc">Acc. no. WIM.001</span></div><div class="zh"><b>《醒着的Marx》</b><span>约 2026 年</span><span>综合材料：灯芯绒、棉、轻度失眠</span><span>尺寸可变</span><span>本人惠借。极少展出，午后观测为宜。</span><span class="acc">藏品编号 WIM.001</span></div></div></figcaption></figure>
   </section>
 
   <section class="sec" id="lenses">
@@ -84,7 +84,7 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
 
 <style is:global>
 /* one grid for every section: heading, text, and a third column the portrait and the disciplines share */
-.sec{display:grid;grid-template-columns:200px minmax(0,640px) 280px;gap:0 56px;justify-content:center;max-width:1232px;margin:96px auto 0;padding:24px 0 0;border-top:1px solid var(--line)}
+.sec{display:grid;grid-template-columns:200px minmax(0,var(--text)) 280px;gap:0 56px;justify-content:center;max-width:var(--page);margin:96px auto 0;padding:24px 0 0;border-top:1px solid var(--line)}
 .sec>.side{margin:0;font-weight:400;font-size:var(--t4);line-height:32px}
 .sec>.side .zh{font-size:21px}
 .sec p{margin:0 0 24px}
@@ -100,7 +100,7 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
 #portrait .label .zh{font-size:15px}
 #colophon{align-items:baseline}
 #lenses>div:nth-child(2){grid-column:2/4}
-#lenses>div:nth-child(2)>.bi{max-width:640px}
+#lenses>div:nth-child(2)>.bi{max-width:var(--text)}
 #lensList{margin-top:16px}
 .lens{display:grid;grid-template-columns:160px minmax(0,1fr) 280px;gap:0 56px;align-items:baseline;padding:24px 0;border-top:1px solid var(--line)}
 .lens .ds{margin-left:-24px}
@@ -122,7 +122,7 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
 #colophon p.zh{font-size:15px;line-height:28px}
 @media(max-width:1312px){.sec{margin-left:var(--m);margin-right:var(--m)}}
 @media(max-width:1180px){
-  .sec{grid-template-columns:minmax(0,640px) 260px;gap:0 44px;max-width:944px;justify-content:start}
+  .sec{grid-template-columns:minmax(0,1fr) 260px;gap:0 44px;max-width:1040px;justify-content:start}
   .sec>.side{grid-column:1/-1;margin-bottom:16px}
   #bio>.side{display:none}
   #lenses>div:nth-child(2){grid-column:1/-1}
@@ -131,7 +131,7 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
 }
 @media(min-width:1025px) and (max-width:1180px){.sec{margin-left:auto;margin-right:auto}}
 @media(max-width:860px){
-  .sec{grid-template-columns:minmax(0,1fr);max-width:600px;margin:64px auto 0;width:calc(100% - 2 * var(--m))}
+  .sec{grid-template-columns:minmax(0,1fr);max-width:720px;margin:64px auto 0;width:calc(100% - 2 * var(--m))}
   #portrait{position:static;order:-1;max-width:320px;margin:8px 0 32px}
   .lens{grid-template-columns:minmax(0,1fr);gap:8px;padding:20px 0}
 }

@@ -6,16 +6,16 @@ const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}<
 <header class="site-head">
   <a class="brand" href="/">Whereismarx<small class="lab" set:html={bi('Observatory archive · vol. 1', '观测档案 · 第一卷')} /></a>
   <nav>
-    {/* one evenly spaced row per language, both ending at the same point; EN / 中 never moves */}
+    {/* one evenly spaced row per language, both ending at the same point; the language switch never moves. The items are the same on every page */}
     <span class="bi navrows">
       {([['en', 'Archive', 'About', 'Day', 'Night'], ['zh', '档案', '关于', '昼', '夜']] as const).map(([l, ar, ab, d, n]) => (
         <span class={'navrow ' + l}>
-          {current !== 'home' && <a href="/" class="nx">{ar}</a>}
-          <a href="/about" class={current === 'about' ? 'cur' : ''}>{ab}</a>
-          <span class="tog lab"><button type="button" data-set-theme="day">{d}</button><span>/</span><button type="button" data-set-theme="night">{n}</button></span>
+          <a href="/" class={current === 'home' ? 'cur' : ''} aria-current={current === 'home' ? 'page' : undefined} data-archive>{ar}</a>
+          <a href="/about" class={current === 'about' ? 'cur' : ''} aria-current={current === 'about' ? 'page' : undefined}>{ab}</a>
+          <span class="tog"><button type="button" data-set-theme="day">{d}</button><span>/</span><button type="button" data-set-theme="night">{n}</button></span>
         </span>
       ))}
     </span>
-    <span class="tog lab"><button type="button" data-set-lang="en">EN</button><span>/</span><button type="button" data-set-lang="zh">中</button></span>
+    <span class="langs" role="group" aria-label="Language / 语言"><button type="button" data-set-lang="en" lang="en">EN</button><button type="button" data-set-lang="zh" lang="zh">中文</button></span>
   </nav>
 </header>

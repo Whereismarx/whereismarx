@@ -3,7 +3,7 @@
 import { root, store } from './common';
 
 type Kind = 'home' | 'hero';
-type View = { s: number; x: number; y: number; w: number; top: number }; // screen = drawing * s + (x, y)
+type View = { s: number; x: number; y: number }; // screen = drawing * s + (x, y)
 const T = 1150, EASE = 'cubic-bezier(.62,0,.18,1)';
 const kindOf = (path: string): Kind | null => (path === '/' ? 'home' : /^\/(about|essays\/[^/]+)\/?$/.test(path) ? 'hero' : null);
 let played: Animation[] = [], busy = false;
@@ -12,10 +12,10 @@ let played: Animation[] = [], busy = false;
 function measure(width: number) {
   const p = document.createElement('div');
   p.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${width}px`;
-  p.innerHTML = '<i style="display:block;height:var(--hh);padding-left:var(--edge)"></i><i style="display:block;width:100px;height:100px;overflow:scroll"></i>';
+  p.innerHTML = '<i style="display:block;height:var(--hh);padding-left:var(--edge);"></i><i style="display:block;width:100px;height:100px;overflow:scroll"></i><i style="display:block;height:var(--fh)"></i>';
   document.body.append(p);
-  const [a, b] = p.children as unknown as HTMLElement[], cs = getComputedStyle(a);
-  const out = { hh: parseFloat(cs.height), edge: parseFloat(cs.paddingLeft), bar: b.offsetWidth - b.clientWidth };
+  const [a, b, c] = p.children as unknown as HTMLElement[], cs = getComputedStyle(a);
+  const out = { hh: parseFloat(cs.height), edge: parseFloat(cs.paddingLeft), bar: b.offsetWidth - b.clientWidth, fh: c.offsetHeight };
   p.remove();
   return out;
 }
@@ -23,13 +23,13 @@ function framing(tall: boolean, to: Kind, W: number, H: number): View {
   if (to === 'home') {
     // as in index.astro: --hs and the place of the drawing
     const pw = Math.min(540, Math.max(380, W * 0.38));
-    const far = !tall && W > 900, foot = far ? 1020 : 900; // what the bottom of the window falls on
-    const s = tall ? Math.max(W / 860, H / 1860) : far ? Math.max(H / 1200, (W - pw) / 1840) : Math.max(W / 1550, H / 900);
-    return { s, x: tall ? (W - 860 * s) / 2 - 85 * s : far ? W - pw - 1080 * s : -50 * s, y: H - foot * s, w: W / s, top: foot - H / s };
+    const side = W > 900, foot = tall ? 1010 : side ? 1020 : 900; // what the bottom of the first screen falls on
+    const s = tall ? (side ? W - pw : W) / 928 : side ? Math.max(H / 1200, (W - pw) / 1840) : Math.max(W / 1550, H / 900);
+    return { s, x: tall ? -130 * s : side ? W - pw - 1080 * s : -50 * s, y: H - foot * s };
   }
   // as in global.css: --u and the place of the drawing on inner pages
-  const V = innerWidth, s = tall ? Math.max(V <= 340 ? 0.64 : V <= 380 ? 0.56 : 0.53, V / 774) : Math.max(0.6, V / 2360, Math.min(V / 2000, 0.95));
-  return { s, x: tall ? W - 774 * s : Math.min(0, Math.max(W - 2360 * s, W / 2 - 1000 * s)) + 760 * s, y: H - 900 * s, w: W / s, top: 900 - H / s };
+  const V = innerWidth, s = tall ? V / 928 : Math.max(0.6, V / 2360, Math.min(V / 2000, 0.95));
+  return { s, x: tall ? -130 * s : Math.min(0, Math.max(W - 2360 * s, W / 2 - 1000 * s)) + 760 * s, y: H - 900 * s };
 }
 
 function play(url: string, to: Kind): boolean {
@@ -37,12 +37,12 @@ function play(url: string, to: Kind): boolean {
   if (!scene || !svg || !svg.animate) return false;
   const from: Kind = scene.classList.contains('in-home') ? 'home' : 'hero';
   const box = scene.getBoundingClientRect();
-  if (from === to || box.bottom < innerHeight * 0.45) return false; // same framing, or scrolled away from it
+  if (from === to || box.bottom < innerHeight * 0.3) return false; // same framing, or scrolled away from it
   // the next page may show the other drawing
   const tall = svg.classList.contains('tall');
   if (tall !== (to === 'home' ? innerWidth <= innerHeight : innerWidth <= 500)) return false;
   const m0 = measure(innerWidth), W = to === 'hero' ? innerWidth - m0.bar : innerWidth, m = measure(W);
-  const H = to === 'hero' ? m.hh : innerWidth > 900 ? innerHeight : Math.max(innerHeight, innerWidth > innerHeight ? 560 : 520);
+  const H = to === 'hero' ? m.hh : innerWidth > 900 ? innerHeight : m.fh;
   const b = framing(tall, to, W, H), ctm = svg.getScreenCTM()!, r = svg.getBoundingClientRect();
   const k = b.s / ctm.a, tx = b.x - r.left - k * (ctm.e - r.left), ty = b.y - r.top - k * (ctm.f - r.top);
   const opt = { duration: T, easing: EASE, fill: 'forwards' as const };
@@ -52,13 +52,7 @@ function play(url: string, to: Kind): boolean {
   run(svg, [{ transform: 'none' }, { transform: `translate(${tx}px,${ty}px) scale(${k})` }]);
   // the drawing ends where the frame ends, so the full window closes to a band across the top by itself
 
-  // everything belongs to the drawing and stays where it is; only a phone's home page hangs its slab from the top of the
-  // screen, so it is put in place, out of sight, before the camera tilts up to it
   const head = document.querySelector<HTMLElement>('.site-head')!;
-  if (tall && to === 'home') (window as any).wimSlab(svg.querySelector('.cornice'), { x: -b.x / b.s, w: W / b.s, top: b.top }, (head.offsetHeight + 2) / b.s);
-  // the walker walks to where the next page has him
-  const wk = svg.querySelector<SVGGElement>('.walker')!, at = (v: Kind) => { const [x, y, z] = wk.dataset[v]!.split(' '); return `translate(${x}px,${y}px) scale(${z})`; };
-  if (wk.dataset.home !== wk.dataset.hero) run(wk, [{ transform: at(from) }, { transform: at(to) }]);
   // the header keeps to the grid of the page being entered
   const side = to === 'hero' ? m.edge : parseFloat(getComputedStyle(root).getPropertyValue('--m')), cs = getComputedStyle(head);
   run(head, [

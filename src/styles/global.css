@@ -18,9 +18,11 @@
   /* type scale: 12 14 17 20 24 36 + display. Spacing moves in steps of 8. */
   /* the one large size, the same on every page: the sentence at home, the title of an essay, the line on About */
   --display:clamp(40px,4.1vw,78px);
+  /* the text column widens with the window; notes and contents keep their size beside it */
+  --text:clamp(640px,100vw - 712px,760px);--page:calc(var(--text) + 592px);
   --t0:12px;--t1:14px;--t2:17px;--t3:20px;--t4:24px;--t5:36px;
-  /* outer edge of the page grid (contents 200 + text 640 + notes 280); the header and footer share it */
-  --edge:max(var(--m),calc((100% - 1232px) / 2));
+  /* outer edge of the page grid (contents 200 + text + notes 280); the header and footer share it */
+  --edge:max(var(--m),calc((100% - var(--page)) / 2));
   --serif:"Cormorant Garamond Variable","Noto Serif SC Variable","Cormorant Garamond","Noto Serif SC",Georgia,"Songti SC","SimSun",serif;
   transition:--s1 1.8s,--s2 1.8s,--r1 1.8s,--r2 1.8s,--r3 1.8s,--r4 1.8s,--under 1.8s,--ink 1.2s,--dim 1.2s,--paper 1.2s,--panel 1.2s,--line 1.2s,--lampo 1.8s;
 }
@@ -31,9 +33,9 @@ a{color:inherit}
 .lab{font-size:14px;font-weight:500;letter-spacing:.03em;font-variant-numeric:lining-nums tabular-nums}
 :focus-visible{outline:1px solid var(--dim);outline-offset:4px}
 html.still *,html.still *::before,html.still *::after{animation:none!important}
-@media(max-width:760px){:root{--m:20px;--display:clamp(32px,9.2vw,44px)}body{font-size:19px;line-height:30px}}
-@media(max-width:1180px){:root{--edge:max(var(--m),calc((100% - 944px) / 2))}}
-@media(max-width:860px){:root{--edge:max(var(--m),calc((100% - 640px + 2 * var(--m)) / 2))}}
+@media(max-width:760px){:root{--m:20px;--t2:16px;--t4:22px;--display:clamp(30px,8.5vw,44px)}body{font-size:19px;line-height:30px}}
+@media(max-width:1180px){:root{--edge:max(var(--m),calc((100% - 1040px) / 2))}}
+@media(max-width:860px){:root{--edge:max(var(--m),calc((100% - 720px + 2 * var(--m)) / 2))}}
 
 /* Both languages sit in the same place and cross-fade, so nothing moves when switching. */
 .bi{display:inline-grid;vertical-align:top}.bi.b{display:grid}
@@ -55,24 +57,14 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
 .scene.in-hero{overflow:hidden;background:linear-gradient(var(--r2),var(--r2)) 0 0/100% calc(100% - var(--u) * 131) no-repeat}
 .scene.in-hero .art{inset:auto;bottom:0;height:auto}
 .scene.in-hero .wide{width:calc(var(--u) * 2760);left:min(0px,max(100% - var(--u) * 2360,50% - var(--u) * 1000))}
-.scene.in-hero .tall{width:calc(var(--u) * 1020);left:calc(100% - var(--u) * 834)}
+.scene.in-hero .tall{width:calc(var(--u) * 1080);left:calc(var(--u) * -70)}
 .rough{--hall:#12202f;--mid:#4a6c7a;--right:#1b3046;--louv:#162a3f;--arc:#1a2f44;--sky:#abcbc9;--moon:#c4e0dc;--side:#12202f}
 html[data-theme=day] .rough{--hall:#8491a7;--mid:#b7c5d3;--right:#a5b0c1;--louv:#9ba6b6;--arc:#a4afbf;--sky:#bedae5;--moon:#d6e9ee;--side:#8390a6}
-.tall .rough{--sky:#4c7884}
-html[data-theme=day] .tall .rough{--sky:#6fa7c8}
 .m-f{fill:var(--r3)}.m-wall{fill:var(--r2)}.m-under{fill:var(--under)}.m-hall,.m-left{fill:var(--hall)}.m-mid{fill:var(--mid)}.m-right{fill:var(--right)}.m-louv{fill:var(--louv)}.m-arc{fill:var(--arc)}.m-sky{fill:var(--sky)}.m-moon{fill:var(--moon)}.m-side{fill:var(--side)}
 html[data-theme=night] .rough .d,html[data-theme=day] .rough .n{display:none}
 .im.day{opacity:calc(1 - var(--lampo))}
 .im.night{opacity:min(1,calc(var(--lampo) * 4))}
-.scene.in-home .tall{overflow:visible}
 .scene .art{transform-origin:50% 100%}
-/* the slab that carries the navigation (drawn by Scene.astro) */
-.cornice .front{fill:var(--r2)}
-.cornice .under{fill:var(--under)}
-.cornice .shade{fill:var(--r3);opacity:.88}
-.cornice .beam{fill:var(--r4);opacity:.2}
-.cornice .joint{fill:none;stroke:var(--r4);stroke-width:1.2;opacity:.14}
-.cornice .edge{fill:none;stroke:var(--r4);stroke-width:1.5;opacity:.7}
 /* pulling a page down past its top shows more of the same wall, not a bare strip */
 .scene.in-home::before,.hero::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--r2)}
 html{background:var(--r2)}
@@ -103,7 +95,7 @@ html.move .me *{pointer-events:none!important}
 
 /* from one page to the next: the camera moves (src/scripts/camera.ts) and the next page opens on the frame where it ended.
    The large masses of the building are part of the page (Scene.astro), so nothing blinks; then the new text comes up. */
-html.arrive .hero .head,html.arrive main,html.arrive .site-foot,html.arrive #card,html.arrive #panel,html.arrive .foot,html.arrive .nx{animation:arrive .9s ease backwards .05s}
+html.arrive .hero .head,html.arrive main,html.arrive .site-foot,html.arrive #card,html.arrive #panel,html.arrive .foot{animation:arrive .9s ease backwards .05s}
 html.settle .scene{animation:arrive .6s ease backwards}
 @keyframes arrive{from{opacity:0}}
 html.move .hero .head,html.move main,html.move .site-foot,html.move #where,html.move #card,html.move #panel,html.move .foot{opacity:0;transition:opacity .45s ease;pointer-events:none}
@@ -116,15 +108,35 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 .site-head{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:calc(var(--m) - 10px) var(--m);z-index:6}
 .brand{font-size:var(--t4);font-weight:400;text-decoration:none;line-height:1.3}
 .brand small{display:block;color:var(--ink);opacity:.74;margin-top:2px}
-.site-head nav{display:flex;gap:22px;align-items:baseline;font-size:17px;flex-wrap:wrap;justify-content:flex-end}
+.site-head nav{display:flex;gap:22px;align-items:baseline;font-size:17px;justify-content:flex-end}
 .navrows>*{justify-self:end}
-.navrow{display:flex;gap:inherit;column-gap:22px;row-gap:8px;align-items:baseline;flex-wrap:wrap;justify-content:flex-end}
+.navrow{display:flex;column-gap:22px;align-items:baseline;justify-content:flex-end;white-space:nowrap}
+.navrow.zh{font-size:16px}
 .site-head nav a{text-decoration:none;color:var(--dim);transition:color .3s}
 .site-head nav a:hover,.site-head nav a.cur{color:var(--ink)}
-.tog{display:flex;gap:8px;color:var(--dim)}
+.tog{display:flex;gap:7px;color:var(--dim)}
 .tog button{color:var(--dim);transition:color .3s}
 .tog button.on{color:var(--ink)}
-@media(max-width:560px){.site-head nav{gap:8px 14px}.navrow{column-gap:14px}.brand small{white-space:nowrap}}
+/* the language switch stands apart: a rule before it, and a line under the language being read */
+.langs{display:flex;gap:14px;white-space:nowrap;padding-left:22px;position:relative}
+.langs::before{content:"";position:absolute;left:0;top:.3em;bottom:.2em;border-left:1px solid color-mix(in srgb,var(--ink) 34%,transparent)}
+.langs button{color:var(--ink);opacity:.72;border-bottom:1px solid transparent;line-height:24px;transition:opacity .3s,border-color .3s}
+.langs button:hover{opacity:1}
+.langs button.on{opacity:1;border-bottom-color:var(--ink)}
+@media(min-width:901px) and (max-width:1180px){.site-head nav{font-size:16px;gap:14px}.navrow{column-gap:14px}.langs{padding-left:14px;gap:11px}}
+/* phones: name and language on the first line; under a hairline, where one is and what light it is in */
+@media(max-width:700px){
+  .site-head{display:grid;grid-template-columns:1fr auto;gap:0;align-items:baseline;padding-top:14px;padding-bottom:0}
+  .site-head nav{display:contents}
+  .brand small{display:none}
+  .langs{grid-area:1/2;padding-left:0;gap:18px;font-size:16px}.langs::before{display:none}
+  .langs button{padding:8px 0 2px;margin-top:-8px}
+  .navrows{grid-area:2/1/auto/-1;margin-top:8px;border-top:1px solid var(--line);font-size:16px}
+  .navrows>*{justify-self:stretch}
+  .navrow,.navrow.zh{column-gap:24px;justify-content:flex-start;font-size:16px}
+  .navrow .tog{margin-left:auto}
+  .navrow a,.navrow .tog>*{padding:9px 0;margin:0}
+}
 
 /* Six-cell lens readout */
 .readout{display:flex;gap:5px}
@@ -136,23 +148,28 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 
 /* Hero (essay and about pages) */
 :root{--u:max(.6px,max(100vw / 2360,min(100vw / 2000,.95px)));--hh:calc(104px + var(--u) * 717)}
-@media(max-width:500px){.hero .head{bottom:calc(var(--u) * 260 + 26px)!important}:root{--u:max(.53px,100vw / 774);--hh:calc(var(--u) * 983)}}
-@media(max-width:380px){:root{--u:max(.56px,100vw / 774)}}
-@media(max-width:340px){:root{--u:.64px}}
+/* phones: the header, 222 for the text, then the whole portal under it; index.astro uses the same scale and place */
+@media(max-width:500px){:root{--u:calc(100vw / 928);--hh:calc(306px + var(--u) * 717)}}
+:root{--fh:max(100svh - 84px,304px + 89.1vw)}
+@media(max-width:900px) and (min-aspect-ratio:1/1){:root{--fh:max(100svh,560px)}}
 .hero{position:relative;height:var(--hh)}
 .hero>.scene{position:absolute;inset:0 0 calc(var(--u) * -130)}
+.hero.whole{--hh:100vh;--u:max(100vw / 2000,100vh / 900)}
+@media(max-width:500px){.hero.whole{--hh:100svh;--u:calc(100vw / 928)}}
 .hero.whole>.scene{bottom:0}
 .hero.whole .art{bottom:calc(var(--u) * -130)!important}
+@media(max-width:500px){.hero.whole .art{bottom:calc(var(--u) * -20)!important}}
 .hero~main{position:relative;z-index:1} /* the text comes up over the last of the ground */
 .hero .site-head{position:absolute;padding-left:var(--edge);padding-right:var(--edge)}
 .hero .head{position:absolute;left:0;right:0;bottom:calc(var(--u) * 336);z-index:2;padding:0 var(--m)}
-.hero .head .wrap{max-width:1232px;margin:0 auto;padding-left:256px}
+.hero .head .wrap{max-width:var(--page);margin:0 auto;padding-left:256px}
 .hero .kicker{color:var(--ink);opacity:.72;display:flex;flex-wrap:wrap;gap:6px 18px}
 /* --room: from where the text begins to 56 short of the blade beside the canyon (706 in the drawing) */
-.hero{container-type:inline-size;--start:calc(max(var(--m),(100cqw - 1232px) / 2) + 256px);--room:calc(min(0px,max(100cqw - var(--u) * 2360,50cqw - var(--u) * 1000)) + var(--u) * 1466 - 56px - var(--start))}
-@media(max-width:1180px){.hero{--start:max(var(--m),(100cqw - 944px) / 2)}}
-@media(max-width:860px){.hero{--start:max(var(--m),(100cqw - 640px) / 2)}}
-@media(max-width:500px){.hero{--room:calc(100cqw - var(--u) * 68 - 14px - var(--m))}}
+.hero{container-type:inline-size;--start:calc(max(var(--m),(100cqw - var(--page)) / 2) + 256px);--room:calc(min(0px,max(100cqw - var(--u) * 2360,50cqw - var(--u) * 1000)) + var(--u) * 1466 - 56px - var(--start))}
+@media(max-width:1180px){.hero{--start:max(var(--m),(100cqw - 1040px) / 2)}}
+@media(max-width:860px){.hero{--start:max(var(--m),(100cqw - 720px) / 2)}}
+@media(max-width:500px){.hero{--room:100cqw}.hero .head{top:102px;bottom:auto}.hero .readout{display:none}}
+@media(max-width:760px){.hero .q{font-size:19px!important;line-height:28px!important;margin-top:12px}.hero h1{margin-top:8px!important}}
 .hero h1{margin:14px 0 0;font-weight:400;font-size:var(--display);line-height:1.08;letter-spacing:-.012em;max-width:min(var(--room),100%);text-wrap:balance}
 .hero h1.long{font-size:calc(var(--display) * .82)}
 .hero h1.line .zh{word-break:keep-all}
@@ -160,13 +177,12 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 .hero .q{margin:16px 0 0;font-size:clamp(22px,2.2vw,var(--t4));line-height:32px;max-width:min(28em,var(--room));text-wrap:pretty;opacity:.82}
 .hero .q .zh{font-weight:300}
 @media(min-width:1181px) and (max-width:1320px){.hero .q{font-size:21px}}
-@media(max-width:1180px){.hero .head .wrap{max-width:944px;padding-left:0}}
-@media(max-width:860px){.hero .head .wrap{max-width:640px}}
+@media(max-width:1180px){.hero .head .wrap{max-width:1040px;padding-left:0}}
+@media(max-width:860px){.hero .head .wrap{max-width:720px}}
 
 .skip{position:absolute;left:-999px;top:8px;z-index:20;background:var(--ink);color:var(--paper);padding:6px 12px}
 .skip:focus{left:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){.tog button{padding:10px 6px;margin:-10px -4px}.site-head nav a{padding:8px 0;margin:-8px 0}}
 
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);font-size:16px;background:var(--ink);color:var(--paper);padding:8px 14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:10;white-space:nowrap}
 #toast.show{opacity:1}

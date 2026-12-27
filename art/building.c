@@ -90,7 +90,7 @@ void scene(){
  box(-900,-13,27.5f,330,130,262,0);
  int BN=getenv("BAYS")?atoi(getenv("BAYS")):6;float XL=-13-1.8f-14*BN;
  box(-900,XL,0,27.5f,130,262,0); // the solid foot begins where the bays end
- {float up=gate?26:0;box(-86,-58,113+up,214+up,112,130,0);}              // volume pushed out of the face
+ {int plain=getenv("PLAIN")&&atoi(getenv("PLAIN"));if(!plain)box(-86,-58,139,240,112,130,0);}              // volume pushed out of the face
  box(-19.6f,-18.9f,27.5f,GY,129.2f,130,0);   // one thin blade, up to the same joint
  G=7;for(int k=0;k<15;k++){float y=33+k*3.1f;box(-16.2f,-15.65f,y,y+.85f,129.7f,130.02f,3);} // stair shaft: a column of slots
  G=0;
@@ -105,7 +105,7 @@ void scene(){
   box(x0,x1,0,Y0,138.0f,139,0);box(x0,x1,Y0+NR*RH,27.5f,138.4f,139,0);
   for(int c=0;c<=NC;c++)box(x0+c*CW-.17f,x0+c*CW+.17f,Y0,Y0+NR*RH,138.65f,139,0);G=0;}
  G=8;for(float x=XL+.8f;x<-14;x+=2.33f)box(x,x+.5f,26.6f,27.5f,130.6f,138.5f,0);G=0;
- if(gate){G=100;box(-13.01f,700,GY,330,130,138,0);G=8;for(float x=-12.2f;x<120;x+=4.66f)box(x,x+.8f,GY-.9f,GY,130.6f,137.6f,0);G=0;}
+ if(gate){G=100;box(-13.01f,700,GY,330,130,138,0);G=8;if(!(getenv("PLAIN")&&atoi(getenv("PLAIN"))))for(float x=-12.2f;x<120;x+=4.66f)box(x,x+.8f,GY-.9f,GY,130.6f,137.6f,0);G=0;}
  // canyon
  tower(-90,-19,760,275,330,-1,2.2f,30);tower(-120,-26,1200,345,415,-1,2.6f,31);
  box(17,700,22,700,150,250,0);box(30,700,0,22,175,250,0);for(int i=0;i<30;i++)box(17+i*16.f,19.0f+i*16.f,0,22,156,175,0);

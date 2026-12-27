@@ -57,9 +57,10 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
     {list.map((a, i) => (
       <a class={'row' + (a.status === 'forthcoming' ? ' plan' : '')} href={a.status === 'forthcoming' ? undefined : '/essays/' + a.slug} data-i={i} role="link" tabindex="0">
         <span class={'no lab' + (a.status === 'draft' ? ' draftmark' : '')}>{a.status === 'draft' ? 'draft' : a.no}</span>
-        <span class="ti"><span class="tt bi"><span class="en">{a.title + (a.fiction ? ' †' : '')}</span><span class="zh">{(a.zhTitle || a.title) + (a.fiction ? ' †' : '')}</span></span></span>
+        <span class="ti"><span class="tt bi"><span class="en">{a.title + (a.fiction ? ' †' : '')}{a.status !== 'forthcoming' && <span class="go" aria-hidden="true">{'\u00a0'}→</span>}</span><span class="zh">{(a.zhTitle || a.title) + (a.fiction ? ' †' : '')}{a.status !== 'forthcoming' && <span class="go" aria-hidden="true">{'\u00a0'}→</span>}</span></span></span>
         <span class="ln lab"><span class="lm bi"><span class="en">{a.main.slice(0, 3).toLowerCase()}</span><span class="zh">{LZ[a.main][0]}</span></span><span class="rt bi"><span class="en"></span><span class="zh"></span></span></span>
-        <span class="yr lab">{a.date ? a.date.slice(0, 4) : '—'}</span>
+        <span class="yr lab">{a.status === 'forthcoming' ? <span class="bi"><span class="en">soon</span><span class="zh">待写</span></span> : a.date ? a.date.slice(0, 4) : '—'}</span>
+        <span class="mt lab"><span class="bi"><span class="en">{(a.status === 'forthcoming' ? 'Forthcoming' : 'No.' + a.no + '\u2003' + (a.date ? a.date.slice(0, 4) : '')) + '\u2003' + a.main.toLowerCase()}</span><span class="zh">{(a.status === 'forthcoming' ? '待写' : 'No.' + a.no + '\u2003' + (a.date ? a.date.slice(0, 4) : '')) + '\u2003' + LZ[a.main]}</span></span></span>
       </a>
     ))}
   </div>
@@ -77,6 +78,11 @@ body.home #scene{position:fixed;inset:0;z-index:0;overflow-x:clip}
    one. camera.ts repeats these figures. */
 :root{--hs:max(100vh / 1200,(100vw - var(--pw)) / 1840)}
 @media(max-width:900px){:root{--hs:max(100vw / 1550,var(--fh) / 900)}}
+/* upright windows: the tall drawing, 928 units across, standing at the foot of the first screen */
+@media(max-aspect-ratio:1/1){:root{--hs:calc((100vw - var(--pw)) / 928)}}
+@media(max-width:900px) and (max-aspect-ratio:1/1){:root{--hs:calc(100vw / 928)}}
+body.home #scene .tall{inset:auto;bottom:calc(var(--hs) * -20);width:calc(var(--hs) * 1080);height:auto;left:calc(var(--hs) * -70)}
+@media(max-aspect-ratio:1/1){body.home #scene{background:linear-gradient(var(--r2),var(--r2)) 0 0/100% calc(100% - var(--hs) * 111) no-repeat}}
 body.home #scene .wide{inset:auto;bottom:calc(var(--hs) * -10);width:calc(var(--hs) * 2760);height:auto;left:calc(100vw - var(--pw) - var(--hs) * 1840)}
 @media(min-width:901px) and (min-aspect-ratio:1/1){body.home #scene{background:linear-gradient(var(--r2),var(--r2)) 0 0/100% calc(100% - var(--hs) * 121) no-repeat}}
 @media(max-width:900px){body.home #scene .wide{left:calc(var(--hs) * -810);bottom:calc(var(--hs) * -130)}}
@@ -122,12 +128,17 @@ body.home .site-head>*{pointer-events:auto}
 .row .tt{display:grid}
 .row .no,.row .ln,.row .yr{line-height:22px;position:relative;top:1px}
 .foot.r .bi>*{justify-self:end}
+.row .mt{display:none}
+/* a row that can be opened says so where it stands: an arrow after its title, a rule under it when pointed at */
+.row .go{color:var(--dim);transition:color .3s}
+.row:not(.plan):hover .go{color:var(--ink)}
+.row:not(.plan):hover .tt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .row.plan{cursor:default}
 .row.plan .ti{color:var(--dim)}
-.row:hover,.row.cur{background:var(--line)}
-.lensed .row{opacity:.28}
+.row:not(.plan):hover,.row:not(.plan).cur{background:var(--line)}
+.lensed .row{opacity:.42}
 .lensed .row.match{opacity:1}
-.rowsHov .row{opacity:.45}
+.rowsHov .row{opacity:.72}
 .rowsHov .row.cur,.rowsHov .row.rel{opacity:1}
 #scene,#scene *{pointer-events:none}
 #scene .lp .hit,#scene .me .reach{pointer-events:auto}
@@ -145,28 +156,36 @@ body.home .site-head>*{pointer-events:auto}
 @media(max-width:900px){
   body.home{height:auto;overflow-x:hidden;overflow-y:auto}
   body.home .site-head{position:absolute}
-  /* phones: the tower fills the first screen and scrolls away with it; the archive follows on plain paper */
-  :root{--fh:max(100svh,520px)}
+  /* phones: the sentence on the blank wall, the portal under it; the first screen stops short of the window's foot, so
+     that the head of the archive always shows below */
   body.home #scene{position:absolute;inset:0 0 auto;height:var(--fh)}
-  #card{position:relative;left:0;bottom:auto;width:auto;min-height:var(--fh);display:flex;flex-direction:column;justify-content:flex-end;padding:120px 30vw calc(max(30.3vw,var(--fh) * .14) + 32px) var(--m)}
+  #card{position:relative;left:0;bottom:auto;width:auto;min-height:var(--fh);display:flex;flex-direction:column;justify-content:flex-end;padding:92px var(--m) calc(var(--hs) * 827 + 32px)}
   #card{pointer-events:none}
   #card .in>*{pointer-events:auto}
-  .cm{white-space:nowrap}
-  #panel{position:relative;width:auto;padding:60px var(--m) 70px;border-left:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  #rows{overflow:visible;-webkit-mask-image:none;mask-image:none;padding-bottom:0}
-  .hd,.row{grid-template-columns:34px minmax(0,1fr) 40px}
-  .hd .ln,.row .ln{display:none}
-  #tabs{overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--m) * -1);padding-right:var(--m)}
-  #tabs::-webkit-scrollbar{display:none}
-  #tabs .trow{flex-wrap:nowrap}
+  .cm{white-space:nowrap;margin-bottom:10px}
+  #cq{max-width:none}
+  #ct{font-size:19px;line-height:28px;margin-top:16px}
+  #cr{display:none}
+  #panel{position:relative;width:auto;padding:16px var(--m) 84px;border-left:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #rows{overflow:visible;-webkit-mask-image:none;mask-image:none;padding-bottom:0;border-top:1px solid var(--line)}
+  .hd{display:none}
+  .row{display:block;padding:14px 0}
+  .row .no,.row .ln,.row .yr{display:none}
+  .row .ti{display:block;font-size:19px;line-height:26px;text-wrap:pretty}
+  .row .mt{display:block;color:var(--dim);margin-top:2px;line-height:20px}
+  .row.plan .ti{color:var(--ink);opacity:.72}
+  #tabs{font-size:16px;margin-bottom:12px}
+  #tabs .trow{gap:2px 16px}
+  #tabs .trow.en{font-size:clamp(13.5px,3.85vw,16px);gap:2px clamp(9px,2.75vw,16px)}
   .foot.l{display:none}
-  .foot.r{position:absolute;bottom:auto;margin-top:-50px}
+  .foot.r{position:absolute;bottom:auto;margin-top:-56px}
 }
 /* phones held sideways, and other low windows without the side panel: back to the wide drawing */
 @media(max-width:900px) and (min-aspect-ratio:1/1){
-  :root{--fh:max(100svh,560px)}
   #card{padding:84px calc(100vw - var(--hs) * 656 + 16px) calc(var(--hs) * 260 + 10px) var(--m)}
 }
+/* windows upright but wide enough for the archive beside them */
+@media(min-width:901px) and (max-aspect-ratio:1/1){#card{bottom:calc(var(--hs) * 827 + 56px);width:calc(100vw - var(--pw) - var(--m) * 2)}}
 </style>
 
 <script>
@@ -306,6 +325,11 @@ function next() {
   }, Math.min(5000, 3000 + (state.lang === 'zh' ? A[feat].zq : A[feat].q).length * 30) + 2000);
 }
 
+document.querySelectorAll<HTMLElement>('[data-archive]').forEach((a) => (a.onclick = (e) => {
+  e.preventDefault();
+  setLens(null);
+  if (innerWidth <= 900) $('panel').scrollIntoView({ behavior: root.classList.contains('still') ? 'auto' : 'smooth' });
+}));
 setLens(null);
 if (feat >= 0) card(feat, true);
 else $('cr').innerHTML = L.map((l) => '<div><u></u><em class="lab bi"><span class="en">' + l.slice(0, 3).toLowerCase() + '</span><span class="zh">' + LZ[l][0] + '</span></em></div>').join('');

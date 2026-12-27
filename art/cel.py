@@ -2,7 +2,7 @@ import numpy as np,cv2,os,sys,json,subprocess,cairo,random
 def hx(c): c=c.lstrip('#'); return np.array([int(c[i:i+2],16) for i in (4,2,0)],'f4')
 NP=dict(sky0='#4d7886',sky1='#c4e0dc',F='#2b4558',T='#5b8292',U='#152536',L='#42647a',f='#172a3f',t='#21384c',u='#0e1927',r='#12202f',l='#1b3046',d='#0b1521',g='#101d29',G='#1d3445',air='#6f9ba6',ink='#060c15',inkA=.85,j1=.93,j2=.82,w3='#081019',far='#9cc0c2')
 DP=dict(sky0='#6ea6c8',sky1='#d6e9ee',F='#dce1e2',T='#f2f5f4',U='#aab3bf',L='#e8eceb',f='#9aa6b8',t='#b4bdc9',u='#6f7b92',r='#8390a6',l='#a5b0c0',d='#66728b',g='#98a3b0',G='#cfd4d3',air='#cfe0e8',ink='#2b3446',inkA=.8,j1=.965,j2=.89,w3='#47536b',far='#dbe9ee')
-CY=640+25*1100/130; FL=1100*80/130; OY=lambda nm:CY-((250 if nm=='wide' else 312)-2.5)*FL/(430-50)
+CY=640+25*1100/130; FL=1100*80/130; OY=lambda nm:CY-(250-2.5)*FL/(430-50)
 def cel(raw,X0,Y0,w_,h_,SS,OUT,p,night,oy):
     w,h=int(w_*SS+.5),int(h_*SS+.5); b=np.memmap(raw,'f4','r',shape=(h,w,7)); idd=np.array(b[...,0]).astype('i4');n=np.array(b[...,1]).astype('u1');sun=np.array(b[...,2])>.5;z=np.array(b[...,3]);mat=np.array(b[...,4]).astype('u1');j=np.array(b[...,5]).astype('u1');pass
     yu=Y0+(np.arange(h)+.5)/SS; im=np.zeros((h,w,3),'f4'); sky=idd<0
@@ -38,10 +38,10 @@ def cel(raw,X0,Y0,w_,h_,SS,OUT,p,night,oy):
     ya=np.clip((Y0+(np.arange(H)+.5)/OUT-900)/FADE,0,1); al=((1-ya*ya*(3-2*ya))*255+.5).astype('u1')
     return np.dstack([im,np.broadcast_to(al[:,None],(H,W))])
 FADE=130
-A={'wide':(-760,-240,2760,1140+FADE,3.0,1.5),'tall':(-60,-980,1020,1880+FADE,3.2,1.6)}
+A={'wide':(-760,-240,2760,1140+FADE,3.0,1.5),'tall':(60,-1400,1080,2300+FADE,3.0,1.5)}
 if __name__=='__main__':
     for nm in sys.argv[1].split(','):
-        os.environ['BAYS'],os.environ['GATE']=('14','1') if nm=='wide' else ('6','0')  # the wide drawing's windows run to its left end
+        os.environ.update(BAYS='14',GATE='1',PLAIN='1' if nm=='tall' else '0')  # one building; the tall drawing for phones leaves out the block above and the ribs under the portal
         X0,Y0,w,h,SS,O=A[nm]
         for t,p in((1,NP),(0,DP)):
             f=f'{nm}{t}.raw'

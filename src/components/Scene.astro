@@ -37,20 +37,18 @@ const essays = (await getEssays()).filter((a) => a.status !== 'draft');
 });
 
 /* Two framings of the same place; src/scripts/camera.ts moves from one to the other. The style sheet places the whole
-   drawing (global.css for inner pages, index.astro for the wide home page), so that text always falls on plain wall;
-   only a phone's home page lets the drawing cover its box. The building's foot is at 900: below it the wet ground runs on
-   for another 130 units and thins out into the page. */
-const VIEWS = {
-  home: { wide: '-760 -240 2760 1270', tall: '85 -960 860 1860' },
-  hero: { wide: '-760 -240 2760 1270', tall: '-60 -980 1020 2010' },
-} as const;
+   drawing (global.css for inner pages, index.astro for the home page), so that text always falls on plain wall. The
+   building's foot is at 900: below it the wet ground runs on for another 130 units and thins out into the page. The tall
+   drawing, for phones, is the same portal under a much higher stretch of wall; there both framings have the same scale,
+   so the camera only rises or sinks. */
+const VIEWS = { wide: '-760 -240 2760 1270', tall: '60 -1400 1080 2430' } as const;
 /* browsers keep the pictures for a day; a changed picture gets a new address */
 const src = (n: string) => `/images/scene/${n}.webp?v=` + createHash('md5').update(readFileSync(`public/images/scene/${n}.webp`)).digest('hex').slice(0, 8);
 /* The large masses, written into the page itself: they are there from the first frame, before any picture has arrived,
    so the building never blinks out when one page gives way to the next. The picture then covers them exactly.
    [class, night path, day path if the shadow falls elsewhere] */
 const col = (n: number) => Array.from({ length: n }, (_, i) => `M${(870 - 8.205 * (14.8 + 14 * i)).toFixed(1)} 648h14.8v222h-14.8z`).join('');
-const ROUGH: Record<'wide' | 'tall', [string, string, string?][]> = {
+const ROUGH: Record<string, [string, string, string?][]> = {
   wide: [
     ['f', 'M192 -240H568V-61H330z', 'M187 -240H525V-97H288z'],
     ['hall', 'M-760 640H751V900H-760z'], ['wall', col(14)],
@@ -58,21 +56,16 @@ const ROUGH: Record<'wide' | 'tall', [string, string, string?][]> = {
     ['right', 'M908 237H987V872H908z'], ['louv', 'M985 237H2000V640H985z'], ['wall', 'M985 640H2000V718H985z'], ['arc', 'M985 718H2000V872H985z'],
     ['under', 'M751 183H2000V240H760z'], ['hall', 'M-760 872H2000V900H-760z'],
   ],
-  tall: [
-    ['f', 'M379 -980H567V160H331L142 -84z', 'M379 -980H525V125H289L142 -84z'],
-    ['hall', 'M59 640H751V900H59z'], ['wall', col(7)],
-    ['left', 'M751 -980H826V900H751z'], ['sky', 'M824 -980H910V190H824z'], ['mid', 'M824 190H910V872H824z'], ['right', 'M908 -980H960V872H908z'],
-    ['side', 'M237 -980V-355L379 -84V-980z'], ['under', 'M-68 -355H237L379 -84H142z'], ['hall', 'M-60 872H960V900H-60z'],
-  ],
 };
+ROUGH.tall = ROUGH.wide.slice(1); // no block above the wall, so no shadow
 const kinds = [
-  { k: 'wide', art: [-760, -240, 2760, 1270], lamp: 1, hit: 15, met: '890,200,110,110', sky: [846, 236, 60, 86], walker: { home: [872, 868, 1.15], hero: [872, 868, 1.15] } },
-  { k: 'tall', art: [-60, -980, 1020, 2010], lamp: 1.5, hit: 26, met: '900,-900,60,900', sky: [846, -980, 66, 1166], walker: { home: [872, 872, 1.9], hero: [738, 887, 1.9] } },
+  { k: 'wide', art: [-760, -240, 2760, 1270], lamp: 1, hit: 15, met: '890,200,110,110', sky: [846, 236, 60, 86], walker: [872, 868, 1.15] },
+  { k: 'tall', art: [60, -1400, 1080, 2430], lamp: 1.6, hit: 30, met: '890,200,110,110', sky: [846, 236, 60, 86], walker: [872, 870, 2.1] },
 ] as const;
 ---
 <div id={id} class={'scene in-' + frame} aria-hidden="true">
   {kinds.map((v) => (
-    <svg class={'art ' + v.k} viewBox={VIEWS[frame][v.k]} preserveAspectRatio="xMidYMax slice" data-meteors={v.met}>
+    <svg class={'art ' + v.k} viewBox={VIEWS[v.k]} preserveAspectRatio="xMidYMax slice" data-meteors={v.met}>
       <defs>
         <linearGradient id={'mtg-' + v.k} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eaf1f7" stop-opacity="0"/><stop offset="1" stop-color="#eaf1f7" stop-opacity=".9"/></linearGradient>
         <radialGradient id={'lg-' + v.k}><stop offset="0" stop-color="#f2b86c" stop-opacity=".55"/><stop offset="1" stop-color="#f2b86c" stop-opacity="0"/></radialGradient>
@@ -89,9 +82,8 @@ const kinds = [
           <circle class="hit" r={v.hit} fill="transparent"/>
         </g>
       ))}</g>
-      {v.k === 'tall' && <g class="cornice"></g>}
       {/* someone walking in, a lantern in hand: the only measure of how large the rest is */}
-      <g class="walker" data-home={v.walker.home.join(' ')} data-hero={v.walker.hero.join(' ')} transform={`translate(${v.walker[frame][0]} ${v.walker[frame][1]}) scale(${v.walker[frame][2]})`}>
+      <g class="walker" transform={`translate(${v.walker[0]} ${v.walker[1]}) scale(${v.walker[2]})`}>
         {/* he is the author: a click on him leads to About (the header has the same link for keyboards and screen readers) */}
         <a class="me" href="/about" tabindex="-1">
         {!Astro.url.pathname.startsWith('/about') && <circle class="reach" cx="0" cy="-9" r="28" fill="transparent"/>}
@@ -123,47 +115,13 @@ const kinds = [
       });
     });
   }
-  /* On a phone's home page the navigation is written on the front of a slab that belongs to the building. It hangs from
-     the top of the screen whatever the phone's height, so it is worked out here in the building's own perspective: eye 2.5
-     above the ground, 80 from the wall. Where the block hanging from it is in view the slab stands 18 in front of the wall,
-     flush with the block. v: left edge, width and top of the view, in the drawing's units; h: height of the front, likewise. */
-  var X0 = 870, HZ = 851.54, WALL = 676.92 / 80;
-  function slab(g, v, h) {
-    var top = v.top, L = v.x - 40, R = v.x + v.w + 40, f = top + h;
-    var hang = f < -400, deep = hang ? 18 : Math.max(6, 80 * (1 - 936 / (HZ - f))), // thick enough to cover the block's own foot
-      NEAR = 676.92 / (80 - deep), w = HZ - (HZ - f) * WALL / NEAR; // the block hanging from the slab is still in view
-    var bx = X0 - 58 * NEAR, bw = X0 - 58 * WALL, d = '', k, x, y;
-    var out = function (cls, p) { d += '<path class="' + cls + '" d="' + p + '"/>'; };
-    out('shade', 'M' + (hang ? bw : L) + ' ' + w + 'H751V' + (w + deep * 12.5) + 'H' + (hang ? bw : L) + 'z');
-    out('front', 'M' + L + ' ' + (top - 900) + 'H' + R + 'V' + f + 'H' + L + 'z');
-    out('under', hang ? 'M' + bx + ' ' + f + 'H' + R + 'V' + w + 'H' + bw + 'z' : 'M' + L + ' ' + f + 'H' + R + 'V' + w + 'H' + L + 'z');
-    for (k = Math.floor((L - X0) / WALL / 4.66) * 4.66, y = ''; k < (R - X0) / WALL; k += 4.66) { // beams of the underside, running back to the wall
-      if (hang && k < -57) continue;
-      x = X0 + k * NEAR; y += 'M' + x + ' ' + f + 'L' + (X0 + k * WALL) + ' ' + w + 'L' + (X0 + (k + 1.5) * WALL) + ' ' + w + 'L' + (X0 + (k + 1.5) * NEAR) + ' ' + f + 'z';
-    }
-    out('beam', y);
-    for (k = -13 - 24 * 9, y = ''; k < (R - X0) / NEAR; k += 24) if (X0 + k * NEAR > L) y += 'M' + (X0 + k * NEAR) + ' ' + (top - 900) + 'V' + f; // the wall's own joints carry on up
-    for (k = 27.5; HZ - (k - 2.5) * NEAR > top - 900; k += 18) if (HZ - (k - 2.5) * NEAR < f) y += 'M' + L + ' ' + (HZ - (k - 2.5) * NEAR) + 'H' + R;
-    out('joint', y);
-    out('edge', 'M' + (hang ? bx : L) + ' ' + f + 'H' + R + 'M' + (hang ? bw : L) + ' ' + w + 'H751' + (hang ? 'M' + bx + ' ' + f + 'L' + bw + ' ' + w : ''));
-    g.innerHTML = d;
-  }
-  window.wimSlab = slab;
-  function cornice() {
-    var svg = box.querySelector('svg.tall'), r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, head = document.querySelector('.site-head');
-    if (!r.width || svg.style.transform || !box.classList.contains('in-home')) return;
-    var s = Math.max(r.width / vb.width, r.height / vb.height);
-    slab(svg.querySelector('.cornice'), { x: vb.x + (vb.width - r.width / s) / 2, w: r.width / s, top: 900 - r.height / s }, ((head ? head.offsetHeight : 92) + 2) / s);
-  }
   /* arriving without the camera having moved on the page before: it settles here instead */
   if (document.documentElement.classList.contains('settle')) box.querySelectorAll('svg.art').forEach(function (s) {
     if (s.animate) s.animate([{ transform: 'scale(1.16)' }, { transform: 'none' }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.2,1)' });
   });
-  load(); cornice();
-  addEventListener('DOMContentLoaded', cornice);
-  addEventListener('load', cornice);
+  load();
   addEventListener('load', function () { setTimeout(function () { load(true); }, 1200); });
   addEventListener('wim:theme', function () { load(); });
-  var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { load(); cornice(); }, 80); });
+  var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { load(); }, 80); });
 })();
 </script>
