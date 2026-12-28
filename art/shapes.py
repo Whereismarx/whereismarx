@@ -23,4 +23,4 @@ for k,(x0,x1,top) in {'wide':(-760,2000,-240),'tall':(60,1140,-1400)}.items():
     r['side']=f(d)+f'L{c[-1][0]:.0f} {top}'+f(c[::-1]).replace('M','L',1)+'z'
     r['right']=f(c)+f'L{max(x1,int(c[-1][0]))} {top}H{x1}V{c[0][1]:.0f}z'
     print(k);[print("    ['"+n+"', '"+v+"'],") for n,v in r.items()]
-    s=curve(p[2],1,0,top,0); print('   sky',f([q for q in s])+'L'+f(d[::-1])[1:]+'z')
+    s=curve(p[2],1,0,top,0); print('   sky',f([q for q in s])+f'L{d[-1][0]+3:.0f} {top}L'+f(d[::-1])[1:]+'z')

@@ -62,9 +62,15 @@ const ROUGH: Record<string, [string, string][]> = {
   ],
 };
 const kinds = [
-  { k: 'wide', art: [-760, -240, 2760, 1270], dx: 0, lamp: 1, hit: 15, met: '930,-120,150,420', sky: 'M998 687L996 682L992 668L986 644L977 611L967 568L957 516L947 455L937 384L928 304L920 214L914 115L908 6L904 -112L900 -240L1099 -141L1095 -18L1091 95L1085 200L1079 296L1071 382L1063 459L1054 527L1045 587L1036 637L1028 678L1020 709L1015 732L1011 746L1010 750z', walker: [627, 889, 1.22] },
-  { k: 'tall', art: [60, -1400, 1080, 2430], dx: 74.6, lamp: 1.6, hit: 30, met: '960,-500,120,800', sky: 'M990 687L988 676L984 644L976 591L968 516L960 420L953 303L947 165L942 5L939 -176L937 -378L935 -602L933 -846L932 -1113L932 -1400L1107 -1170L1105 -906L1103 -661L1101 -435L1097 -229L1092 -43L1085 123L1077 270L1066 398L1053 505L1040 594L1027 662L1016 711L1008 741L1006 750z', walker: [600, 876, 1.75] },
+  { k: 'wide', art: [-760, -240, 2760, 1270], dx: 0, lamp: 1, hit: 15, met: '1040,-230,90,260', sky: 'M998 687L996 682L992 668L986 644L977 611L967 568L957 516L947 455L937 384L928 304L920 214L914 115L908 6L904 -112L900 -240L1103 -240L1099 -141L1095 -18L1091 95L1085 200L1079 296L1071 382L1063 459L1054 527L1045 587L1036 637L1028 678L1020 709L1015 732L1011 746L1010 750z', walker: [627, 889, 1.22] },
+  { k: 'tall', art: [60, -1400, 1080, 2430], dx: 74.6, lamp: 1.6, hit: 30, met: '1040,-800,90,700', sky: 'M990 687L988 676L984 644L976 591L968 516L960 420L953 303L947 165L942 5L939 -176L937 -378L935 -602L933 -846L932 -1113L932 -1400L1108 -1400L1107 -1170L1105 -906L1103 -661L1101 -435L1097 -229L1092 -43L1085 123L1077 270L1066 398L1053 505L1040 594L1027 662L1016 711L1008 741L1006 750z', walker: [600, 876, 1.75] },
 ] as const;
+/* the same stars at every build; those over the piers are cut away by the outline of the sky */
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const STARS = Object.fromEntries(([['wide', 880, 260, -240, 860, 120, 1], ['tall', 928, 212, -1100, 1700, 190, 1.7]] as const).map(([k, x, w, y, h, n, s]) => [k, Array.from({ length: n }, (_, i) => {
+  const v = rnd() ** 1.25; // thinner towards the horizon
+  return { x: (x + rnd() * w).toFixed(1), y: (y + v * h).toFixed(1), r: ((0.45 + 0.95 * rnd() ** 3) * s).toFixed(2), o: ((0.45 + 0.55 * rnd()) * (1 - 0.7 * v)).toFixed(2), tw: i % 6 === 0 ? (rnd() * 6).toFixed(1) : '' };
+})]));
 ---
 <div id={id} class={'scene in-' + frame} aria-hidden="true">
   {kinds.map((v) => (
@@ -72,12 +78,16 @@ const kinds = [
       <defs>
         <linearGradient id={'mtg-' + v.k} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eaf1f7" stop-opacity="0"/><stop offset="1" stop-color="#eaf1f7" stop-opacity=".9"/></linearGradient>
         <radialGradient id={'lg-' + v.k}><stop offset="0" stop-color="#f2b86c" stop-opacity=".55"/><stop offset="1" stop-color="#f2b86c" stop-opacity="0"/></radialGradient>
+        <linearGradient id={'dusk-' + v.k} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1726" stop-opacity=".55"/><stop offset="1" stop-color="#0b1726" stop-opacity="0"/></linearGradient>
+        <linearGradient class="thinning" id={'thin-' + v.k} x1="0" y1="0" x2="0" y2="1">{[0, .16, .5, .84, 1].map((o, i) => <stop offset={i / 4} stop-opacity={o}/>)}</linearGradient>
         <clipPath id={'sky-' + v.k}><path d={v.sky}/></clipPath>
       </defs>
       <g class="rough">{ROUGH[v.k].map(([c, d]) => <path class={'m-' + c} d={d}/>)}</g>
       <image class="im night" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={src(v.k + '-night')}/>
       <image class="im day" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={src(v.k + '-day')}/>
-      <g clip-path={`url(#sky-${v.k})`}><g class="meteors" style="opacity:var(--lampo)"></g></g>
+       <g class="thin"><rect x={v.art[0]} y="868" width={v.art[2]} height="163" fill={`url(#thin-${v.k})`}/></g>
+      <g clip-path={`url(#sky-${v.k})`}><g class="stars"><rect x="860" y={v.art[1]} width="300" height={690 - v.art[1]} fill={`url(#dusk-${v.k})`}/>
+        {STARS[v.k].map((s) => <g opacity={s.o}><circle cx={s.x} cy={s.y} r={s.r} class={s.tw && 'tw'} style={s.tw && `animation-delay:-${s.tw}s`}/></g>)}</g><g class="meteors" style="opacity:var(--lampo)"></g></g>
       <g class="lamps">{lamps.map((l, i) => (
         <g class={'lp' + (l.plan ? ' plan' : '') + (l.slug === on ? ' on' : '')} data-slug={l.slug} data-lens={l.lens} transform={`translate(${(l.x + v.dx).toFixed(1)} ${l.y}) scale(${v.lamp})`}>
           {!l.plan && <g style="opacity:var(--lampo)"><g class="lamp" style={`animation-delay:-${(i * 1.7) % 7}s`}><circle r="40" fill={`url(#lg-${v.k})`}/></g></g>}

@@ -9,7 +9,7 @@
 @property --ink{syntax:'<color>';inherits:true;initial-value:#eef4f3}
 @property --dim{syntax:'<color>';inherits:true;initial-value:#a3b6c0}
 @property --paper{syntax:'<color>';inherits:true;initial-value:#0c1824}
-@property --panel{syntax:'<color>';inherits:true;initial-value:rgba(9,18,29,.80)}
+@property --panel{syntax:'<color>';inherits:true;initial-value:rgba(9,18,29,.50)}
 @property --line{syntax:'<color>';inherits:true;initial-value:rgba(238,244,243,.17)}
 @property --lampo{syntax:'<number>';inherits:true;initial-value:1}
 
@@ -24,7 +24,8 @@
   /* outer edge of the page grid (contents 200 + text + notes 280); the header and footer share it */
   --edge:max(var(--m),calc((100% - var(--page)) / 2));
   --serif:"Cormorant Garamond Variable","Noto Serif SC Variable","Cormorant Garamond","Noto Serif SC",Georgia,"Songti SC","SimSun",serif;
-  transition:--s1 1.8s,--s2 1.8s,--r1 1.8s,--r2 1.8s,--r3 1.8s,--r4 1.8s,--under 1.8s,--ink 1.2s,--dim 1.2s,--paper 1.2s,--panel 1.2s,--line 1.2s,--lampo 1.8s;
+  /* day and night change in one movement: page and picture keep the same time, so neither shows as a pale band beside the other */
+  transition:--s1 1.5s,--s2 1.5s,--r1 1.5s,--r2 1.5s,--r3 1.5s,--r4 1.5s,--under 1.5s,--ink 1.5s,--dim 1.5s,--paper 1.5s,--panel 1.5s,--line 1.5s,--lampo 1.5s;
 }
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:linear-gradient(var(--paper),var(--paper)) var(--r2);color:var(--ink);font:500 20px/32px var(--serif);font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
@@ -62,10 +63,23 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
 :root{--tl:min(0px,100vw - 99px - 100vw / 928 * 740)}
 .scene.in-hero .tall{width:calc(var(--u) * 1080);left:var(--tl)}
 .rough{--far:#546d7c;--mid:#526875;--lit:#91a6b1;--right:#2e3f4c;--side:#475a67;--sky:#546f80;--hall:#38454d;--ground:#1f2b34}
-html[data-theme=day] .rough{--far:#c2c5c5;--mid:#bbbcba;--lit:#e5e2dc;--right:#a3acb1;--side:#b0b2af;--sky:#d3d9de;--hall:#8f959a;--ground:#687771}
+html[data-theme=day] .rough{--far:#d3d2c4;--mid:#d7d0bf;--lit:#f3f0e7;--right:#8b9599;--side:#c7c2b4;--sky:#cfd6dc;--hall:#757776;--ground:#55614c}
 .m-wall{fill:var(--r2)}.m-far{fill:var(--far)}.m-mid{fill:var(--mid)}.m-lit{fill:var(--lit)}.m-right{fill:var(--right)}.m-side{fill:var(--side)}.m-sky{fill:var(--sky)}.m-hall{fill:var(--hall)}.m-ground{fill:var(--ground)}
 .im.day{opacity:calc(1 - var(--lampo))}
-.im.night{opacity:min(1,calc(var(--lampo) * 4))}
+.im.night{opacity:min(1,calc(var(--lampo) * 60))} /* it stays whole beneath the day picture, which comes and goes over it */
+/* the grass thins out into the page, except where it runs on to the foot of the window: on the home page beside the
+   archive. When the camera goes from one to the other it changes on the way */
+.thin{transition:opacity .4s ease}.thinning stop{stop-color:var(--paper)}
+.hero.whole .thin{opacity:0}
+@media(min-width:901px){
+  .scene.in-home .thin{opacity:0}
+  html.move .scene.in-home .thin{opacity:1}
+  html.move .scene.in-hero .thin{opacity:0;transition:opacity .5s ease .6s}
+}
+/* stars in the strip of sky between the piers */
+.stars{opacity:var(--lampo)}.stars circle{fill:#eef4fa}
+.stars .tw{animation:tw 6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
 .scene .art{transform-origin:50% 100%}
 /* pulling a page down past its top shows more of the same wall, not a bare strip */
 .scene.in-home::before,.hero::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--r2)}

@@ -16,8 +16,8 @@ export const store = (k: string, v?: string): string | null => {
 };
 
 export const PALETTE: Record<Theme, Record<string, string>> = {
-  day: { s1: '#a6afb4', s2: '#a6afb4', r1: '#b4bec5', r2: '#a6afb4', r3: '#9aa6b8', r4: '#1d2634',under: '#6f7b92', ink: '#17212c', dim: '#47566a', paper: '#e9edee', panel: 'rgba(236,240,240,.93)', line: 'rgba(23,33,44,.16)', lampo: '0' },
-  night: { s1: '#2b3a47', s2: '#2b3a47', r1: '#2b3a47', r2: '#2b3a47', r3: '#172a3f', r4: '#060c15',under: '#0e1927', ink: '#eef4f3', dim: '#a3b6c0', paper: '#0c1824', panel: 'rgba(9,18,29,.80)', line: 'rgba(238,244,243,.17)', lampo: '1' },
+  day: { s1: '#9da6ab', s2: '#9da6ab', r1: '#b4bec5', r2: '#9da6ab', r3: '#9aa6b8', r4: '#1d2634',under: '#6f7b92', ink: '#17212c', dim: '#47566a', paper: '#e9edee', panel: 'rgba(246,249,249,.60)', line: 'rgba(23,33,44,.16)', lampo: '0' },
+  night: { s1: '#2b3a47', s2: '#2b3a47', r1: '#2b3a47', r2: '#2b3a47', r3: '#172a3f', r4: '#060c15',under: '#0e1927', ink: '#eef4f3', dim: '#a3b6c0', paper: '#0c1824', panel: 'rgba(9,18,29,.50)', line: 'rgba(238,244,243,.17)', lampo: '1' },
 };
 
 export const state = {
@@ -117,10 +117,10 @@ function sky(svg: SVGSVGElement) {
       if (state.theme === 'night' && !off()) {
         const x = mx + Math.random() * mw, y = my + Math.random() * mh, len = 150 + Math.random() * 100;
         const g = document.createElementNS(SVGNS, 'g');
-        g.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(155)');
+        g.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + (108 + Math.random() * 12) + ')');
         const m = document.createElementNS(SVGNS, 'rect');
         m.setAttribute('width', String(len));
-        m.setAttribute('height', '1.3');
+        m.setAttribute('height', kind === 'tall' ? '2.4' : '1.5');
         m.setAttribute('fill', 'url(#mtg-' + kind + ')');
         m.setAttribute('class', 'met');
         g.appendChild(m);

@@ -5,6 +5,7 @@ The place in the background, as code. Not part of the website build.
    renders each drawing by night and by day, about five minutes apiece, as PNG.
 3. Save them as WebP in `public/images/scene/`.
 
-scene.c is the place and its light; grade.py is the air, the glow and the colours, and lets the grass thin out into the page.
+scene.c is the place and its light, by day also the sunbeam in the air; grade.py is the air, the glow and the colours. The
+stars, the meteors and the thinning of the grass into the page are drawn by src/components/Scene.astro.
 shapes.py prints the outlines of the great masses that src/components/Scene.astro draws until the pictures have arrived.
 `wide` and `tall` are two compositions: see sceneB() in scene.c.
