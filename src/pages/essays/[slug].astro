@@ -180,10 +180,16 @@ html[data-lang=en] .body.both>.zh,html[data-lang=zh] .body.both>.en{display:none
 .ref+.ref::before{content:","}
 .na{background:linear-gradient(transparent 62%,var(--line) 62%)}
 .na.hot{background:linear-gradient(transparent 62%,rgba(150,160,170,.38) 62%)}
-.eq{margin:32px 0;overflow-x:auto;overflow-y:hidden;font-size:21px}
+.eq{margin:32px 0;padding:21px 0;overflow-x:auto;overflow-y:hidden;font-size:21px;display:flex;flex-wrap:wrap;align-items:baseline;gap:14px 2.6em}
+/* statements side by side while they fit, else one under another; a long one turns, and its further lines step in */
+#text .eq .katex-display{margin:0;min-width:0;max-width:100%}
+#text .eq .katex-display>.katex{white-space:normal}
+#text .eq .katex-html{padding-left:1.6em;text-indent:-1.6em}
+#text .eq .katex-base{text-indent:0;margin-block:3px}
 /* formulas start from the text's own left edge, one step in */
 #text .eq .katex-display,#text .eq .katex-display>.katex{text-align:left}
 @media(min-width:861px){#text .eq{padding-left:40px}}
+@media(max-width:560px){.eq{font-size:17px;margin:24px 0;padding:12px 0}}
 .im .katex{font-size:1em}
 #margin{position:relative;font-size:var(--t2);line-height:24px}
 .mn{position:absolute;left:0;right:0;color:var(--dim);transition:opacity .5s ease .18s,visibility 0s,top .4s,color .4s}
@@ -290,12 +296,12 @@ function labels() {
 }
 addEventListener('wim:lang', labels);
 
-/* a wide formula shrinks to fit the column instead of being cut off */
+/* the last resort for a formula with a piece wider than the column: it shrinks a little */
 function fitEq() {
   document.querySelectorAll<HTMLElement>('#text .eq').forEach((e) => {
     e.style.fontSize = '';
     const k = e.clientWidth / e.scrollWidth;
-    if (k < 1) e.style.fontSize = Math.max(0.55, k * 0.98) * parseFloat(getComputedStyle(e).fontSize) + 'px';
+    if (k < 1) e.style.fontSize = Math.max(0.7, k * 0.98) * parseFloat(getComputedStyle(e).fontSize) + 'px';
   });
 }
 fitEq();

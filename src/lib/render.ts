@@ -90,6 +90,32 @@ export function renderBody(doc: Node, lang: Lang, footnotes = false): Rendered {
   const tex = (s: string, display: boolean) =>
     rawTok(katex.renderToString(String(s || ''), { displayMode: display, throwOnError: false, output: 'html' }));
 
+  /* A formula on its own lines. Statements set side by side (\qquad) become separate pieces, which go under one another
+     where the column is narrow. Within a piece a line may turn after = or + and between words, never inside a bracket. */
+  const formula = (src: string) => {
+    const s = String(src || '');
+    const parts: string[] = [''];
+    const add = (t: string) => (parts[parts.length - 1] += t);
+    const CLOSE: Record<string, string> = { '(': ')', '[': ']' };
+    for (let i = 0, deep = 0; i < s.length; i++) {
+      const rest = s.slice(i);
+      if (!deep && rest.startsWith('\\qquad')) { parts.push(''); i += 5; continue; }
+      const words = !deep && rest.match(/^\\text\{([^{}$]*)\}/);
+      if (words) { add(words[1].split(/(?<= )(?=\S)/).map((w) => '\\text{' + w + '}').join('\\allowbreak ')); i += words[0].length - 1; continue; }
+      if (!deep && CLOSE[s[i]] && !/\\([bB]igg?|left|right)$/.test(s.slice(0, i))) {
+        let j = i, d = 0;
+        for (; j < s.length; j++) { if (CLOSE[s[j]]) d++; else if (/[)\]]/.test(s[j]) && !--d) break; }
+        const inner = s.slice(i, j + 1);
+        if (!d && inner.length < 60 && !inner.includes('\\text')) { add('\\mathopen{}{' + inner + '}'); i = j; continue; }
+      }
+      if (s[i] === '\\') { add(s.slice(i, i + 2)); i++; continue; }
+      if (s[i] === '{') deep++;
+      if (s[i] === '}') deep--;
+      add(s[i]);
+    }
+    return parts.map((t) => tex(t, true)).join('');
+  };
+
   const figure = (n: Node, src: string, alt: string, caption: string, size: string, tone = 'chart') => {
     const kids: RenderableTreeNode[] = [new Tag('img', { src, alt: alt || caption || '', loading: 'lazy', decoding: 'async', ...sizeOf(src) })];
     // a figure without a caption (e.g. a cover picture) is shown without a number
@@ -171,7 +197,7 @@ export function renderBody(doc: Node, lang: Lang, footnotes = false): Rendered {
         selfClosing: true,
         attributes: { tex: { type: String } },
         transform(n) {
-          return new Tag('div', { class: 'eq' }, [tex(n.attributes.tex, true)]);
+          return new Tag('div', { class: 'eq' }, [formula(n.attributes.tex)]);
         },
       },
       m: {
