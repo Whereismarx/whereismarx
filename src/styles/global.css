@@ -62,12 +62,12 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
    from the right. camera.ts repeats it. */
 :root{--tl:min(0px,100vw - 99px - 100vw / 928 * 740)}
 .scene.in-hero .tall{width:calc(var(--u) * 1080);left:var(--tl)}
-.rough{--far:#546d7c;--mid:#526875;--lit:#91a6b1;--right:#2e3f4c;--side:#475a67;--sky:#546f80;--hall:#38454d;--ground:#1f2b34}
-html[data-theme=day] .rough{--far:#d3d2c4;--mid:#d7d0bf;--lit:#f3f0e7;--right:#8b9599;--side:#c7c2b4;--sky:#cfd6dc;--hall:#757776;--ground:#55614c}
-.m-wall{fill:var(--r2)}.m-far{fill:var(--far)}.m-mid{fill:var(--mid)}.m-lit{fill:var(--lit)}.m-right{fill:var(--right)}.m-side{fill:var(--side)}.m-sky{fill:var(--sky)}.m-hall{fill:var(--hall)}.m-ground{fill:var(--ground)}
+.rough{--far:#546d7c;--mid:#526875;--lit:#91a6b1;--right:#2e3f4c;--side:#475a67;--sky:#546f80;--hall:#38454d;--ground:#1f2b34;--water:#1f2e3a}
+html[data-theme=day] .rough{--far:#d3d2c4;--mid:#d7d0bf;--lit:#f3f0e7;--right:#8b9599;--side:#c7c2b4;--sky:#cfd6dc;--hall:#757776;--ground:#55614c;--water:#b4bcc3}
+.m-wall{fill:var(--r2)}.m-far{fill:var(--far)}.m-mid{fill:var(--mid)}.m-lit{fill:var(--lit)}.m-right{fill:var(--right)}.m-side{fill:var(--side)}.m-sky{fill:var(--sky)}.m-hall{fill:var(--hall)}.m-ground{fill:var(--ground)}.m-water{fill:var(--water)}
 .im.day{opacity:calc(1 - var(--lampo))}
 .im.night{opacity:min(1,calc(var(--lampo) * 60))} /* it stays whole beneath the day picture, which comes and goes over it */
-/* the grass thins out into the page, except where it runs on to the foot of the window: on the home page beside the
+/* the water pales into the page, except where it runs on to the foot of the window: on the home page beside the
    archive. When the camera goes from one to the other it changes on the way */
 .thin{transition:opacity .4s ease}.thinning stop{stop-color:var(--paper)}
 .hero.whole .thin{opacity:0}

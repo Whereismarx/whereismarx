@@ -34,7 +34,9 @@ IN float pd(const P*p,V q){float e=expf(-q.y/p->hx),e2=expf(-q.y/(p->hx*3.2f));f
  if(p->nd>0){float n=fmaxf(fmaxf(fmaxf(p->nx0-q.x,q.x-p->nx1),fmaxf(p->ny0-q.y,q.y-p->ny1)),q.z-(p->z0+p->nd));d=fmaxf(d,-n);}return d;}
 /* ---- ground ---- */
 float gh(float x,float z){if(SC==0)return 0;float a=20*(fbm(x*.0085f+3,z*.0075f+9,60,3)-.5f)*ss(20,140,z)+22*(fbm(x*.004f,z*.004f+2,61,2)-.5f);a+=.6f*(fbm(x*.09f,z*.09f,62,3)-.5f);
- a*=1-.72f*ss(170,245,z);a=a<-1.2f?-1.2f+.12f*(a+1.2f):a;{float r=x-(14+17*sinf(z*.021f+1.2f)+.03f*z);a-=(a+4.2f)*expf(-r*r/(20+z*.10f))*ss(60,100,z);}return a;}
+ a*=1-.72f*ss(170,245,z);a=a<-1.2f?-1.2f+.12f*(a+1.2f):a;{float r=x-(14+17*sinf(z*.021f+1.2f)+.03f*z);a-=(a+4.2f)*expf(-r*r/(20+z*.10f))*ss(60,100,z);}{ // the stream opens into still water before the eye: the field ends at a shore
+  float zs=139+9*sinf(x*.027f+.6f)+5*sinf(x*.066f+2)+7*(fbm(x*.045f,3,63,2)-.5f);a-=(a+6)*(1-ss(zs-9,zs+10,z));}
+ return a;}
 const float WL=-2.6f;
 typedef struct{float t;V n;int mat,id;}H;
 int hit(V o,V d,float tm,H*h,int any){V iv=v(1/d.x,1/d.y,1/d.z);h->t=tm;int f=0;
@@ -70,12 +72,12 @@ V sky(V d){float h=cl(d.y,0,1);float k=powf(1-h,3.2f);V c=mixv(skyT,skyH,k);
  if(SC==1){float c1=fbm(d.x/(h+.25f)*2.6f+4,d.z/(h+.25f)*1.4f,200,5);float cc=ss(.50f,.74f,c1)*ss(0,.06f,h);c=mixv(c,NIGHT?v(.075f,.105f,.135f):v(1.15f,1.04f,.92f),cc*.75f);}if(!NIGHT){float g=fmaxf(0,dot(d,L));c=add(c,mul(v(1.05f,.76f,.40f),.45f*powf(g,18)+.10f*powf(g,5)));}return c;}
 IN V cosd(V n,unsigned*s){float a=6.2831853f*rf(s),r=rf(s),q=sqrtf(r);V t=fabsf(n.x)>.5f?v(0,1,0):v(1,0,0);V x=nrm(v(n.y*t.z-n.z*t.y,n.z*t.x-n.x*t.z,n.x*t.y-n.y*t.x));V y=v(n.y*x.z-n.z*x.y,n.z*x.x-n.x*x.z,n.x*x.y-n.y*x.x);return nrm(add(add(mul(x,q*cosf(a)),mul(y,q*sinf(a))),mul(n,sqrtf(1-r))));}
 V galb(V p){if(SC==0){float a=.17f*mix(.6f,1.35f,fbm(p.x*.05f,p.z*.03f,5,4));return v(a,a*1.02f,a*1.04f);}
- float g=fbm(p.x*.06f,p.z*.05f,70,4),f=fbm(p.x*2.6f,p.z*.62f,71,4),t=no(p.x*7.f,p.z*1.1f,74);V c=mixv(v(.055f,.095f,.035f),v(.135f,.165f,.060f),g);c=mul(c,.42f+.85f*ss(.25f,.8f,f)+.42f*t*t);if(NIGHT){float g0=(c.x+c.y+c.z)/3*.62f;c=mixv(mul(c,.62f),v(g0*.96f,g0*1.02f,g0*1.02f),.72f);}float dirt=ss(.62f,.78f,fbm(p.x*.03f+7,p.z*.022f,72,4));return mixv(c,v(.12f,.105f,.08f),dirt*.6f);}
+ float g=fbm(p.x*.06f,p.z*.05f,70,4),f=fbm(p.x*2.6f,p.z*.62f+p.y*1.5f,71,4),t=no(p.x*7.f,p.z*1.1f+p.y*2.8f,74);V c=mixv(v(.055f,.095f,.035f),v(.135f,.165f,.060f),g);c=mul(c,.42f+.85f*ss(.25f,.8f,f)+.42f*t*t);if(NIGHT){float g0=(c.x+c.y+c.z)/3*.62f;c=mixv(mul(c,.62f),v(g0*.96f,g0*1.02f,g0*1.02f),.72f);}float dirt=ss(.62f,.78f,fbm(p.x*.03f+7,p.z*.022f,72,4));return mixv(c,v(.12f,.105f,.08f),dirt*.6f);}
 V emis(V p){return DE;}
 V direct(V p,V n,unsigned*s){V out=v(0,0,0);V l=nrm(add(L,mul(v(rf(s)-.5f,rf(s)-.5f,rf(s)-.5f),sunR)));float nl=dot(n,l);H q;if(nl>0&&!hit(p,l,1e5,&q,1))out=mul(sunC,nl);
  if(door){V t=v(mix(dx0,dx1,rf(s)),mix(dy0,dy1,rf(s)),dz);V d=sub(t,p);float D2=dot(d,d),D=sqrtf(D2);d=mul(d,1/D);float c=dot(n,d);if(c>0&&d.z>0&&!hit(p,d,D-.05f,&q,1)){float w=c*d.z*(dx1-dx0)*(dy1-dy0)/(D2+30)/3.14159f;out=add(out,mul(DE,w>.5f?.5f:w));}}
  return out;}
-V albedo(V p,V*n,H*h,float*em){*em=0;if(h->mat==1)return galb(p);if(h->mat==4)return v(.02f,.025f,.028f);return conc(p,n,h->id,h->mat==3||h->id==11||h->id==15,em);}
+V albedo(V p,V*n,H*h,float*em){*em=0;if(h->mat==1)return galb(p);if(h->mat==4)return NIGHT?v(.02f,.025f,.028f):v(.20f,.215f,.22f);return conc(p,n,h->id,h->mat==3||h->id==11||h->id==15,em);}
 V EMC;
 V light(V p,V n,unsigned*s,int depth){ // irradiance/pi
  V thr=v(1,1,1),out=v(0,0,0);for(int k=0;;k++){out=add(out,had(thr,direct(p,n,s)));V d=cosd(n,s);H h;if(!hit(p,d,1e5,&h,0)){out=add(out,had(thr,sky(d)));break;}if(h.mat==2)break;if(k>=depth){break;}
@@ -112,7 +114,7 @@ int main(int c,char**a){ // scene night W H scale spp out
   if(h.mat==1)m=nrm(add(m,v(0,0,.12f)));
   V E=v(0,0,0);for(int k=0;k<spp;k++)E=add(E,light(po,m,&s,2));E=mul(E,1.f/spp);if(SC==1&&h.id>=600&&p.x<SX+2&&p.z<300&&p.y>2&&p.y<30){float k=(p.y-2)/27;k=.12f+.88f*k*k;E=add(E,mul(NIGHT?v(.47f,.40f,.31f):v(.55f,.46f,.36f),k*(NIGHT?.55f:.5f)));}q[0]=E.x;q[1]=E.y;q[2]=E.z;
   V sp=mul(EMC,em);
-  if(h.mat==4||(h.mat==1&&SC==0)){float wet=h.mat==4?1:ss(.34f,.60f,fbm(p.x*.030f,p.z*.016f,77,4));float fr=.025f+.975f*powf(1-fabsf(d.y),5);float rg=h.mat==4?.006f:mix(.05f,.010f,wet);V r3=v(0,0,0);int K=spp;
+  if(h.mat==4||(h.mat==1&&SC==0)){float wet=h.mat==4?1:ss(.34f,.60f,fbm(p.x*.030f,p.z*.016f,77,4));float fr=.025f+.975f*powf(1-fabsf(d.y),5);if(h.mat==4)fr=mix(fr,1,NIGHT?.35f:.55f);float rg=h.mat==4?.006f:mix(.05f,.010f,wet);V r3=v(0,0,0);int K=h.mat==4?spp*4:spp;
    for(int k=0;k<K;k++){V r=v(d.x+(rf(&s)-.5f)*rg*.7f,-d.y+(rf(&s)+rf(&s)-1)*rg*1.6f+(fbm(p.x*.6f,p.z*.35f,79,2)-.5f)*.010f,d.z);if(r.y<.002f)r.y=.002f;r=nrm(r);H g;V c2;if(!hit(po,r,1e5,&g,0))c2=sky(r);else if(g.mat==2)c2=mul(DE,.12f);else{V z=add(po,mul(r,g.t)),mm=g.n;float e2;V a2=albedo(z,&mm,&g,&e2);c2=add(had(a2,light(add(z,mul(g.n,.06f)),mm,&s,0)),mul(EMC,e2));}r3=add(r3,c2);}
    sp=add(sp,mul(r3,fr*mix(.35f,1,wet)/K));if(h.mat==1){q[3]*=mix(1,.55f,wet);q[4]*=mix(1,.55f,wet);q[5]*=mix(1,.55f,wet);}}
   q[6]=sp.x;q[7]=sp.y;q[8]=sp.z;}

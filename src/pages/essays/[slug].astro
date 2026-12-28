@@ -485,8 +485,8 @@ async function quoteCard(t: string) {
   c.width = W; c.height = H;
   const x = c.getContext('2d')!, p = PALETTE[state.theme], F = '"Cormorant Garamond Variable","Noto Serif SC Variable",serif';
   x.fillStyle = p.s1; x.fillRect(0, 0, W, H);
-  // the tall drawing starts at (60, -1400); the card shows it from 75 across, down to the grass at 930; its wall is 690 wide between margins
-  const k = W / 1050, X0 = 75, FOOT = 930, art = new Image(); art.src = '/images/scene/tall-' + state.theme + '.webp';
+  // the tall drawing starts at (60, -1400); the card shows it from 75 across, down to the water at 985; its wall is 690 wide between margins
+  const k = W / 1050, X0 = 75, FOOT = 985, art = new Image(); art.src = '/images/scene/tall-' + state.theme + '.webp';
   await art.decode().then(() => x.drawImage(art, (60 - X0) * k, H - (FOOT + 1400) * k, 1080 * k, 2430 * k)).catch(() => {});
   const own = document.querySelector<SVGGElement>('#scene .tall .lp.on'), at = own?.getAttribute('transform')?.match(/translate\(([\d.]+) ([\d.]+)\)/);
   if (at) {

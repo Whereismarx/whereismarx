@@ -30,7 +30,7 @@ const essays = (await getEssays()).filter((a) => a.status !== 'draft');
 
 /* Two framings of the same place; src/scripts/camera.ts moves from one to the other. The style sheet places the whole
    drawing (global.css for inner pages, index.astro for the home page), so that text always falls on plain wall. The
-   grass begins at about 780 and thins out into the page between 868 and 1030. The tall drawing, for phones, is its own
+   grass begins at about 780 and ends at a shore near 945; the still water before it pales into the page down to 1030. The tall drawing, for phones, is its own
    composition: the near mass takes most of the width, so that the text has a wall to stand on, and the opening is a slit
    at the right; there both framings have the same scale, so the camera only rises or sinks. */
 const VIEWS = { wide: '-760 -240 2760 1270', tall: '60 -1400 1080 2430' } as const;
@@ -48,7 +48,7 @@ const ROUGH: Record<string, [string, string][]> = {
     ['wall', 'M908 812L904 807L895 789L880 759L861 719L839 668L816 606L794 535L773 454L754 363L738 262L724 151L712 30L702 -101L694 -244L-760 -240V812z'],
     ['side', 'M1010 750L1011 746L1015 732L1020 709L1028 678L1036 637L1045 587L1054 527L1063 459L1071 382L1079 296L1085 200L1091 95L1095 -18L1099 -141L1128 -240L1128 -240L1124 -102L1119 27L1113 145L1106 252L1097 350L1088 437L1078 514L1068 580L1058 637L1048 683L1040 719L1033 744L1029 760L1028 765z'],
     ['right', 'M1028 765L1029 760L1033 744L1040 719L1048 683L1058 637L1068 580L1078 514L1088 437L1097 350L1106 252L1113 145L1119 27L1124 -102L1128 -240L2000 -240H2000V765z'],
-    ['hall', 'M-760 622H679V760H-760z'], ['ground', 'M-760 782H2000V868H-760z'],
+    ['hall', 'M-760 622H679V760H-760z'], ['ground', 'M-760 782H2000V952H-760z'], ['water', 'M-760 952H2000V1030H-760z'],
   ],
   tall: [
     ['sky', 'M60 -1400H1140V790H60z'],
@@ -58,7 +58,7 @@ const ROUGH: Record<string, [string, string][]> = {
     ['wall', 'M933 809L929 797L917 760L899 700L879 618L858 514L840 390L825 244L813 76L803 -114L797 -326L792 -560L788 -818L785 -1098L783 -1400L60 -1400V809z'],
     ['side', 'M1006 750L1008 741L1016 711L1027 662L1040 594L1053 505L1066 398L1077 270L1085 123L1092 -43L1097 -229L1101 -435L1103 -661L1105 -906L1107 -1170L1137 -1400L1137 -1400L1136 -1102L1133 -826L1130 -572L1126 -340L1121 -130L1113 58L1103 224L1091 367L1077 489L1062 588L1047 665L1035 721L1026 754L1023 765z'],
     ['right', 'M1023 765L1026 754L1035 721L1047 665L1062 588L1077 489L1091 367L1103 224L1113 58L1121 -130L1126 -340L1130 -572L1133 -826L1136 -1102L1137 -1400L1140 -1400H1140V765z'],
-    ['hall', 'M60 622H754V760H60z'], ['ground', 'M60 782H1140V868H60z'],
+    ['hall', 'M60 622H754V760H60z'], ['ground', 'M60 782H1140V952H60z'], ['water', 'M60 952H1140V1030H60z'],
   ],
 };
 const kinds = [
@@ -85,7 +85,7 @@ const STARS = Object.fromEntries(([['wide', 880, 260, -240, 860, 120, 1], ['tall
       <g class="rough">{ROUGH[v.k].map(([c, d]) => <path class={'m-' + c} d={d}/>)}</g>
       <image class="im night" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={src(v.k + '-night')}/>
       <image class="im day" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={src(v.k + '-day')}/>
-       <g class="thin"><rect x={v.art[0]} y="868" width={v.art[2]} height="163" fill={`url(#thin-${v.k})`}/></g>
+       <g class="thin"><rect x={v.art[0]} y="940" width={v.art[2]} height="91" fill={`url(#thin-${v.k})`}/></g>
       <g clip-path={`url(#sky-${v.k})`}><g class="stars"><rect x="860" y={v.art[1]} width="300" height={690 - v.art[1]} fill={`url(#dusk-${v.k})`}/>
         {STARS[v.k].map((s) => <g opacity={s.o}><circle cx={s.x} cy={s.y} r={s.r} class={s.tw && 'tw'} style={s.tw && `animation-delay:-${s.tw}s`}/></g>)}</g><g class="meteors" style="opacity:var(--lampo)"></g></g>
       <g class="lamps">{lamps.map((l, i) => (
