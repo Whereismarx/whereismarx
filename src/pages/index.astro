@@ -189,7 +189,7 @@ body.home .site-head>*{pointer-events:auto}
 </style>
 
 <script>
-import { initCommon, state, $, root, toast, tx } from '../scripts/common';
+import { initCommon, state, $, root, glide, toast, tx } from '../scripts/common';
 import { go } from '../scripts/camera';
 type Row = { s: string; t: string; zt: string; q: string; zq: string; m: string[]; a: string[]; ym: string; no: string; min: number; fic: boolean; plan: boolean; draft: boolean; rel: [number, string][] };
 const L = ['Desire', 'Norm', 'Value', 'Impermanence', 'Sign', 'Form'];
@@ -328,7 +328,7 @@ function next() {
 document.querySelectorAll<HTMLElement>('[data-archive]').forEach((a) => (a.onclick = (e) => {
   e.preventDefault();
   setLens(null);
-  if (innerWidth <= 900) $('panel').scrollIntoView({ behavior: root.classList.contains('still') ? 'auto' : 'smooth' });
+  if (innerWidth <= 900) glide(() => $('panel').getBoundingClientRect().top + scrollY);
 }));
 setLens(null);
 if (feat >= 0) card(feat, true);

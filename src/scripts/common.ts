@@ -58,6 +58,30 @@ function tint() {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', PALETTE[state.theme][past || foot ? 'paper' : 'r2']);
 }
 
+/* Travelling within a page. The browser's own smooth scrolling turns into a jump on computers whose system animations are
+   off, and the site answers only to its own Motion switch, so the page is moved here. Longer ways take a little longer;
+   the reader's wheel, finger or keys take over at once. */
+let trip = 0;
+const stop = () => { cancelAnimationFrame(trip); trip = 0; };
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((k) => addEventListener(k, stop, { passive: true }));
+export function glide(to: () => number, done?: () => void) {
+  stop();
+  const go = (y: number) => scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+  const goal = () => Math.max(0, Math.min(to(), document.documentElement.scrollHeight - innerHeight));
+  const from = scrollY, way = Math.abs(goal() - from);
+  if (root.classList.contains('still') || way < 2) { go(goal()); done?.(); return; }
+  const ms = Math.min(1500, 420 + 9 * Math.sqrt(way));
+  let t0 = 0;
+  const step = (t: number) => {
+    t0 ||= t;
+    const p = Math.min(1, (t - t0) / ms), e = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+    go(from + (goal() - from) * e);
+    if (p < 1) trip = requestAnimationFrame(step);
+    else { trip = 0; done?.(); }
+  };
+  trip = requestAnimationFrame(step);
+}
+
 export function setTheme(t: Theme) {
   state.theme = t;
   store('wim-theme', t);

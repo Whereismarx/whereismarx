@@ -121,7 +121,7 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 <script type="application/json" id="wim-essay" set:html={JSON.stringify({ url, t: a.title, zt: zhTitle, no: a.no }).replace(/</g, '\\u003c')} />
 
 <style is:global>
-html{scroll-behavior:smooth;scroll-padding-top:40px}
+html{scroll-padding-top:40px}
 body{overflow-x:clip}
 .hero .mt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px;margin-top:24px;color:var(--dim)}
 #page{display:grid;grid-template-columns:200px minmax(0,var(--text)) 280px;gap:0 56px;justify-content:center;padding:calc(20px + var(--u) * 64) var(--m) 100px}
@@ -176,7 +176,7 @@ html[data-lang=en] .body.both>.zh,html[data-lang=zh] .body.both>.en{display:none
 #rail button{position:absolute;left:0;width:56px;top:var(--from);transform:translateY(calc(var(--p) * var(--run) - 50%));background:var(--paper);color:var(--dim);display:grid;justify-items:center;padding:6px 0 7px;font-size:18px;line-height:20px;pointer-events:auto;transition:color .3s}
 #rail button .bi>*{justify-self:center}
 #rail button:hover{color:var(--ink)}
-.refs li:target,.ref:target{color:var(--ink)}
+.refs li:target,.refs li.at,.ref:target,.ref.at{color:var(--ink)}
 .ref+.ref::before{content:","}
 .na{background:linear-gradient(transparent 62%,var(--line) 62%)}
 .na.hot{background:linear-gradient(transparent 62%,rgba(150,160,170,.38) 62%)}
@@ -252,7 +252,7 @@ html[data-theme=night] #text figure.chart img,html[data-theme=night] #modal img.
 
 <script>
 import qrcode from 'qrcode-generator';
-import { initCommon, state, $, root, toast, tx, PALETTE } from '../../scripts/common';
+import { initCommon, state, $, glide, toast, tx, PALETTE } from '../../scripts/common';
 const E = JSON.parse($('wim-essay').textContent || '{}') as { url: string; t: string; zt: string; no: string };
 initCommon();
 const title = () => (state.lang === 'zh' ? E.zt : E.t);
@@ -360,7 +360,7 @@ function follow() {
 let fr = 0;
 addEventListener('scroll', () => { cancelAnimationFrame(fr); fr = requestAnimationFrame(follow); closeFn(); }, { passive: true });
 addEventListener('wim:lang', () => requestAnimationFrame(follow));
-document.querySelectorAll<HTMLElement>('[data-up]').forEach((b) => (b.onclick = () => scrollTo({ top: 0, behavior: root.classList.contains('still') ? 'instant' as ScrollBehavior : 'smooth' })));
+document.querySelectorAll<HTMLElement>('[data-up]').forEach((b) => (b.onclick = () => glide(() => 0)));
 $('whereB').onclick = () => {
   const L = $('whereList'), open = L.hidden;
   L.innerHTML = document.querySelector('#toc .tocl.' + state.lang)?.innerHTML || document.querySelector('#toc .tocl')?.innerHTML || '';
@@ -404,6 +404,22 @@ fn.onmouseenter = () => clearTimeout(fnT); fn.onmouseleave = later;
 document.addEventListener('pointerdown', (e) => { if (fnAt && !fn.contains(e.target as Node) && e.target !== fnAt) closeFn(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFn(); });
 follow();
+
+/* contents, notes and the way back from a note: the page travels there. The address changes as with any link */
+document.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]:not(.skip)');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const id = decodeURIComponent(a.hash.slice(1)), to = document.getElementById(id);
+  if (!to) return;
+  e.preventDefault();
+  if (a.hash !== location.hash) history.pushState(null, '', a.hash);
+  document.querySelectorAll('.at').forEach((x) => x.classList.remove('at'));
+  to.classList.add('at');
+  glide(() => to.getBoundingClientRect().top + scrollY - 40, () => {
+    if (!to.matches('a,button')) to.tabIndex = -1;
+    to.focus({ preventScroll: true });
+  });
+});
 
 /* sharing */
 function modal(node: Node, note?: string) {
