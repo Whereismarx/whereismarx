@@ -81,20 +81,20 @@ body.home #scene{position:fixed;inset:0;z-index:0;overflow-x:clip}
 /* upright windows: the tall drawing, 928 units across, standing at the foot of the first screen */
 @media(max-aspect-ratio:1/1){:root{--hs:calc((100vw - var(--pw)) / 928)}}
 @media(max-width:900px) and (max-aspect-ratio:1/1){:root{--hs:calc(100vw / 928)}}
-body.home #scene .tall{inset:auto;bottom:calc(var(--hs) * -20);width:calc(var(--hs) * 1080);height:auto;left:calc(var(--hs) * -70)}
-@media(max-aspect-ratio:1/1){body.home #scene{background:linear-gradient(var(--r2),var(--r2)) 0 0/100% calc(100% - var(--hs) * 111) no-repeat}}
+body.home #scene .tall{inset:auto;bottom:calc(var(--hs) * -20);width:calc(var(--hs) * 1080);height:auto;left:calc(var(--hs) * -56)}
+@media(max-aspect-ratio:1/1){body.home #scene{background:linear-gradient(var(--r2),var(--r2)) 0 0/100% calc(100% - var(--hs) * 151) no-repeat}}
 body.home #scene .wide{inset:auto;bottom:calc(var(--hs) * -10);width:calc(var(--hs) * 2760);height:auto;left:calc(100vw - var(--pw) - var(--hs) * 1840)}
-@media(min-width:901px) and (min-aspect-ratio:1/1){body.home #scene{background:linear-gradient(var(--r2),var(--r2)) 0 0/100% calc(100% - var(--hs) * 121) no-repeat}}
+@media(min-width:901px) and (min-aspect-ratio:1/1){body.home #scene{background:linear-gradient(var(--r2),var(--r2)) 0 0/100% calc(100% - var(--hs) * 161) no-repeat}}
 @media(max-width:900px){body.home #scene .wide{left:calc(var(--hs) * -810);bottom:calc(var(--hs) * -130)}}
 body.home .site-head{position:fixed;pointer-events:none}
 body.home .site-head>*{pointer-events:auto}
 :root{--pw:clamp(380px,38vw,540px)}
-/* the sentence is set on the blank wall: above the hall (260 units high), left of the blade beside the canyon (at 706) */
+/* the sentence is set on the blank wall: above the shelf (its top is at 622), left of the lit edge of the near mass (at 706) */
 #card{position:fixed;left:var(--m);bottom:calc(var(--hs) * 456);width:calc(100vw - var(--pw) - var(--hs) * 374 - var(--m) - 44px);z-index:3}
 #card .in{transition:opacity 1.1s ease,transform 1.4s cubic-bezier(.2,.7,.2,1),filter 1.1s ease}
 #card.swap .in{opacity:0;transform:translateY(6px);filter:blur(3px)}
 #cq>*{align-self:end}
-.cm{display:block;color:var(--ink);opacity:.7;margin-bottom:16px;line-height:1.62;letter-spacing:.03em}
+.cm{display:block;color:var(--ink);opacity:.86;margin-bottom:16px;line-height:1.62;letter-spacing:.03em}
 #clink{display:block;color:inherit;text-decoration:none}
 #cq{display:grid;font-weight:400;letter-spacing:-.012em;line-height:1.08;font-size:var(--fs,var(--display));max-width:15em;text-wrap:balance;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 #cq .zh{font-size:.9em;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;letter-spacing:.02em;font-weight:300}
@@ -159,10 +159,13 @@ body.home .site-head>*{pointer-events:auto}
   /* phones: the sentence on the blank wall, the portal under it; the first screen stops short of the window's foot, so
      that the head of the archive always shows below */
   body.home #scene{position:absolute;inset:0 0 auto;height:var(--fh)}
-  #card{position:relative;left:0;bottom:auto;width:auto;min-height:var(--fh);display:flex;flex-direction:column;justify-content:flex-end;padding:72px var(--m) calc(var(--hs) * 827 + 32px)}
+  body.home #scene .tall{left:var(--tl)}
+  #card{position:relative;left:0;bottom:auto;width:auto;min-height:var(--fh);display:flex;flex-direction:column;justify-content:flex-end;padding:72px var(--m) calc(var(--hs) * 430 + 8px)}
   #card{pointer-events:none}
   #card .in>*{pointer-events:auto}
-  .cm{white-space:nowrap;margin-bottom:10px}
+  /* as wide as the near mass, short of its edge */
+  #card .in{max-width:calc(var(--tl) + var(--hs) * 710 - var(--m))}
+  .cm{margin-bottom:10px;line-height:20px}
   #cq{max-width:none}
   #ct{font-size:19px;line-height:28px;margin-top:16px}
   #cr{display:none}
@@ -182,10 +185,11 @@ body.home .site-head>*{pointer-events:auto}
 }
 /* phones held sideways, and other low windows without the side panel: back to the wide drawing */
 @media(max-width:900px) and (min-aspect-ratio:1/1){
-  #card{padding:84px calc(100vw - var(--hs) * 656 + 16px) calc(var(--hs) * 260 + 10px) var(--m)}
+  #card{padding:84px calc(100vw - var(--hs) * 656 + 16px) calc(var(--hs) * 290 + 8px) var(--m)}
+  #card .in{max-width:none}
 }
 /* windows upright but wide enough for the archive beside them */
-@media(min-width:901px) and (max-aspect-ratio:1/1){#card{bottom:calc(var(--hs) * 827 + 56px);width:calc(100vw - var(--pw) - var(--m) * 2)}}
+@media(min-width:901px) and (max-aspect-ratio:1/1){#card{bottom:calc(var(--hs) * 430 + 8px);width:calc(var(--hs) * 654 - var(--m))}}
 </style>
 
 <script>

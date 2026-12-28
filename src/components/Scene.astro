@@ -1,7 +1,7 @@
 ---
 /* The building. Two drawings of the same place, in the same coordinates: a wide one for landscape
-   windows and a tall one for phones. Every published essay is one lit window in the hall below;
-   a forthcoming one is a window still dark. The six naves of the hall are the six lenses, in order.
+   windows and a tall one for phones. Every published essay is one lit window in the shelf at its foot;
+   a forthcoming one is a window still dark. The six bays of the shelf are the six lenses, in order.
    The pictures are in public/images/scene; which one loads is decided in the inline script. */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -9,58 +9,61 @@ import { getEssays, LENSES } from '../lib/content';
 interface Props { id?: string; frame?: 'home' | 'hero'; on?: string }
 const { id = 'scene', frame = 'hero', on = '' } = Astro.props;
 
-/* the panes of each nave that can be seen from here: [centre x, width], and the centre of every row */
-const BAYS = [
-  [[134, 2.1], [141.7, 2.1], [149.4, 2.1], [157.2, 2.3]],
-  [[240.4, 2.6], [248.2, 2.6], [255.9, 2.6], [263.6, 2.6], [271.4, 2.6], [279.1, 2.6]],
-  [[346.9, 2.9], [354.5, 3], [362.2, 3], [370, 3], [377.7, 3.2], [385.4, 3.2], [393.2, 3.2]],
-  [[453.3, 3.3], [461, 3.3], [468.7, 3.5], [476.5, 3.5], [484.2, 3.5], [491.9, 3.5], [499.7, 3.5], [507.4, 3.5]],
-  [[559.7, 3.8], [567.5, 3.8], [575.2, 3.8], [582.9, 3.8], [590.7, 3.8], [598.4, 3.8], [606.1, 4], [613.9, 4], [621.6, 4]],
-  [[666.1, 4.3], [673.8, 4.3], [681.5, 4.3], [689.3, 4.4], [697, 4.4], [704.7, 4.4], [712.5, 4.4], [720.2, 4.4], [727.9, 4.4], [735.7, 4.6]],
-];
-const ROWS = [698.9, 707.7, 716.5, 725.3, 734.1, 743, 751.8, 760.6, 769.4, 778.3, 787.1, 795.9, 804.7, 813.5, 822.4];
-const PH = 5.5;
+/* the shelf at the foot of the near mass: six bays, one for each lens, 99.4 wide, the last ending at 679. A window can
+   stand in any of these columns and rows. The tall drawing has the same shelf 74.6 further right. */
+const BAY = 99.4, COLS = [18, 31, 44, 57, 70, 83], ROWS = [690, 700, 710, 720, 730, 740], PW = 4, PH = 6.5;
 
 const hash = (t: string) => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 type Lamp = { slug: string; lens: string; x: number; y: number; w: number; plan: boolean };
 const lamps: Lamp[] = [];
 const essays = (await getEssays()).filter((a) => a.status !== 'draft');
 [...essays].sort((a, b) => (a.status === b.status ? (a.date < b.date ? -1 : 1) : a.status === 'published' ? -1 : 1)).forEach((a) => {
-  const plan = a.status === 'forthcoming', bay = BAYS[Math.max(0, (LENSES as readonly string[]).indexOf(a.main))], h = hash(a.slug), n = bay.length * ROWS.length;
+  const plan = a.status === 'forthcoming', bay = Math.max(0, (LENSES as readonly string[]).indexOf(a.main)), h = hash(a.slug), n = COLS.length * ROWS.length;
   // keep the windows apart while there is room, then let them come closer
   for (const gap of [34, 24, 15, 5]) for (let k = 0; k < n; k++) {
-    const c = (h + k * 37) % n, [x0, w] = bay[c % bay.length], x = x0 + w / 2, y = ROWS[Math.floor(c / bay.length)];
+    const c = (h + k * 23) % n, x = 679 - BAY * (6 - bay) + COLS[c % COLS.length], y = ROWS[Math.floor(c / COLS.length)];
     if (lamps.some((l) => Math.hypot(l.x - x, l.y - y) < gap)) continue;
-    lamps.push({ slug: a.slug, lens: a.main, x, y, w, plan });
+    lamps.push({ slug: a.slug, lens: a.main, x, y, w: PW, plan });
     return;
   }
 });
 
 /* Two framings of the same place; src/scripts/camera.ts moves from one to the other. The style sheet places the whole
    drawing (global.css for inner pages, index.astro for the home page), so that text always falls on plain wall. The
-   building's foot is at 900: below it the wet ground runs on for another 130 units and thins out into the page. The tall
-   drawing, for phones, is the same portal under a much higher stretch of wall; there both framings have the same scale,
-   so the camera only rises or sinks. */
+   grass begins at about 780 and thins out into the page between 868 and 1030. The tall drawing, for phones, is its own
+   composition: the near mass takes most of the width, so that the text has a wall to stand on, and the opening is a slit
+   at the right; there both framings have the same scale, so the camera only rises or sinks. */
 const VIEWS = { wide: '-760 -240 2760 1270', tall: '60 -1400 1080 2430' } as const;
 /* browsers keep the pictures for a day; a changed picture gets a new address */
 const src = (n: string) => `/images/scene/${n}.webp?v=` + createHash('md5').update(readFileSync(`public/images/scene/${n}.webp`)).digest('hex').slice(0, 8);
 /* The large masses, written into the page itself: they are there from the first frame, before any picture has arrived,
-   so the building never blinks out when one page gives way to the next. The picture then covers them exactly.
-   [class, night path, day path if the shadow falls elsewhere] */
-const col = (n: number) => Array.from({ length: n }, (_, i) => `M${(870 - 8.205 * (14.8 + 14 * i)).toFixed(1)} 648h14.8v222h-14.8z`).join('');
-const ROUGH: Record<string, [string, string, string?][]> = {
+   so the building never blinks out when one page gives way to the next. The picture then covers them exactly. The
+   outlines come from art/shapes.py. */
+const ROUGH: Record<string, [string, string][]> = {
   wide: [
-    ['f', 'M192 -240H568V-61H330z', 'M187 -240H525V-97H288z'],
-    ['hall', 'M-760 640H751V900H-760z'], ['wall', col(14)],
-    ['left', 'M751 183H826V900H751z'], ['mid', 'M824 237H910V872H824z'], ['sky', 'M827 237H908V322H827z'], ['moon', 'M833 428Q870 382 907 428Q870 476 833 428z'],
-    ['right', 'M908 237H987V872H908z'], ['louv', 'M985 237H2000V640H985z'], ['wall', 'M985 640H2000V718H985z'], ['arc', 'M985 718H2000V872H985z'],
-    ['under', 'M751 183H2000V240H760z'], ['hall', 'M-760 872H2000V900H-760z'],
+    ['sky', 'M-760 -240H2000V790H-760z'],
+    ['far', 'M998 687L996 682L992 668L986 644L977 611L967 568L957 516L947 455L937 384L928 304L920 214L914 115L908 6L904 -112L900 -240L-760 -240V690H998z'],
+    ['mid', 'M956 718L953 713L947 698L936 674L923 640L908 596L892 542L875 478L860 405L846 322L834 229L823 127L814 14L807 -108L801 -240L-760 -240V715H956z'],
+    ['lit', 'M893 750L891 747L885 735L875 717L863 691L848 657L833 616L818 568L803 512L789 448L778 377L767 299L759 213L752 120L746 19L694 -240L694 -244L702 -101L712 30L724 151L738 262L754 363L773 454L794 535L816 606L839 668L861 719L880 759L895 789L904 807L908 812z'],
+    ['wall', 'M908 812L904 807L895 789L880 759L861 719L839 668L816 606L794 535L773 454L754 363L738 262L724 151L712 30L702 -101L694 -244L-760 -240V812z'],
+    ['side', 'M1010 750L1011 746L1015 732L1020 709L1028 678L1036 637L1045 587L1054 527L1063 459L1071 382L1079 296L1085 200L1091 95L1095 -18L1099 -141L1128 -240L1128 -240L1124 -102L1119 27L1113 145L1106 252L1097 350L1088 437L1078 514L1068 580L1058 637L1048 683L1040 719L1033 744L1029 760L1028 765z'],
+    ['right', 'M1028 765L1029 760L1033 744L1040 719L1048 683L1058 637L1068 580L1078 514L1088 437L1097 350L1106 252L1113 145L1119 27L1124 -102L1128 -240L2000 -240H2000V765z'],
+    ['hall', 'M-760 622H679V760H-760z'], ['ground', 'M-760 782H2000V868H-760z'],
+  ],
+  tall: [
+    ['sky', 'M60 -1400H1140V790H60z'],
+    ['far', 'M990 687L988 676L984 644L976 591L968 516L960 420L953 303L947 165L942 5L939 -176L937 -378L935 -602L933 -846L932 -1113L932 -1400L60 -1400V690H990z'],
+    ['mid', 'M954 718L951 707L944 675L934 621L923 545L911 448L901 329L892 188L886 26L881 -157L877 -363L874 -590L872 -838L871 -1108L870 -1400L60 -1400V715H954z'],
+    ['lit', 'M901 726L899 720L893 701L884 670L873 626L862 570L852 501L844 420L837 326L832 220L828 101L825 -30L823 -174L822 -330L820 -499L783 -1400L783 -1400L785 -1098L788 -818L792 -560L797 -326L803 -114L813 76L825 244L840 390L858 514L879 618L899 700L917 760L929 797L933 809z'],
+    ['wall', 'M933 809L929 797L917 760L899 700L879 618L858 514L840 390L825 244L813 76L803 -114L797 -326L792 -560L788 -818L785 -1098L783 -1400L60 -1400V809z'],
+    ['side', 'M1006 750L1008 741L1016 711L1027 662L1040 594L1053 505L1066 398L1077 270L1085 123L1092 -43L1097 -229L1101 -435L1103 -661L1105 -906L1107 -1170L1137 -1400L1137 -1400L1136 -1102L1133 -826L1130 -572L1126 -340L1121 -130L1113 58L1103 224L1091 367L1077 489L1062 588L1047 665L1035 721L1026 754L1023 765z'],
+    ['right', 'M1023 765L1026 754L1035 721L1047 665L1062 588L1077 489L1091 367L1103 224L1113 58L1121 -130L1126 -340L1130 -572L1133 -826L1136 -1102L1137 -1400L1140 -1400H1140V765z'],
+    ['hall', 'M60 622H754V760H60z'], ['ground', 'M60 782H1140V868H60z'],
   ],
 };
-ROUGH.tall = ROUGH.wide.slice(1); // no block above the wall, so no shadow
 const kinds = [
-  { k: 'wide', art: [-760, -240, 2760, 1270], lamp: 1, hit: 15, met: '890,200,110,110', sky: [846, 236, 60, 86], walker: [872, 868, 1.15] },
-  { k: 'tall', art: [60, -1400, 1080, 2430], lamp: 1.6, hit: 30, met: '890,200,110,110', sky: [846, 236, 60, 86], walker: [872, 870, 2.1] },
+  { k: 'wide', art: [-760, -240, 2760, 1270], dx: 0, lamp: 1, hit: 15, met: '930,-120,150,420', sky: 'M998 687L996 682L992 668L986 644L977 611L967 568L957 516L947 455L937 384L928 304L920 214L914 115L908 6L904 -112L900 -240L1099 -141L1095 -18L1091 95L1085 200L1079 296L1071 382L1063 459L1054 527L1045 587L1036 637L1028 678L1020 709L1015 732L1011 746L1010 750z', walker: [627, 889, 1.22] },
+  { k: 'tall', art: [60, -1400, 1080, 2430], dx: 74.6, lamp: 1.6, hit: 30, met: '960,-500,120,800', sky: 'M990 687L988 676L984 644L976 591L968 516L960 420L953 303L947 165L942 5L939 -176L937 -378L935 -602L933 -846L932 -1113L932 -1400L1107 -1170L1105 -906L1103 -661L1101 -435L1097 -229L1092 -43L1085 123L1077 270L1066 398L1053 505L1040 594L1027 662L1016 711L1008 741L1006 750z', walker: [600, 876, 1.75] },
 ] as const;
 ---
 <div id={id} class={'scene in-' + frame} aria-hidden="true">
@@ -69,14 +72,14 @@ const kinds = [
       <defs>
         <linearGradient id={'mtg-' + v.k} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eaf1f7" stop-opacity="0"/><stop offset="1" stop-color="#eaf1f7" stop-opacity=".9"/></linearGradient>
         <radialGradient id={'lg-' + v.k}><stop offset="0" stop-color="#f2b86c" stop-opacity=".55"/><stop offset="1" stop-color="#f2b86c" stop-opacity="0"/></radialGradient>
-        <clipPath id={'sky-' + v.k}><rect x={v.sky[0]} y={v.sky[1]} width={v.sky[2]} height={v.sky[3]}/></clipPath>
+        <clipPath id={'sky-' + v.k}><path d={v.sky}/></clipPath>
       </defs>
-      <g class="rough">{ROUGH[v.k].map(([c, n, d]) => d ? [<path class={'m-' + c + ' n'} d={n}/>, <path class={'m-' + c + ' d'} d={d}/>] : <path class={'m-' + c} d={n}/>)}</g>
+      <g class="rough">{ROUGH[v.k].map(([c, d]) => <path class={'m-' + c} d={d}/>)}</g>
       <image class="im night" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={src(v.k + '-night')}/>
       <image class="im day" x={v.art[0]} y={v.art[1]} width={v.art[2]} height={v.art[3]} preserveAspectRatio="none" data-src={src(v.k + '-day')}/>
       <g clip-path={`url(#sky-${v.k})`}><g class="meteors" style="opacity:var(--lampo)"></g></g>
       <g class="lamps">{lamps.map((l, i) => (
-        <g class={'lp' + (l.plan ? ' plan' : '') + (l.slug === on ? ' on' : '')} data-slug={l.slug} data-lens={l.lens} transform={`translate(${l.x.toFixed(1)} ${l.y}) scale(${v.lamp})`}>
+        <g class={'lp' + (l.plan ? ' plan' : '') + (l.slug === on ? ' on' : '')} data-slug={l.slug} data-lens={l.lens} transform={`translate(${(l.x + v.dx).toFixed(1)} ${l.y}) scale(${v.lamp})`}>
           {!l.plan && <g style="opacity:var(--lampo)"><g class="lamp" style={`animation-delay:-${(i * 1.7) % 7}s`}><circle r="40" fill={`url(#lg-${v.k})`}/></g></g>}
           <rect class="pane" x={-l.w / 2} y={-PH / 2} width={l.w} height={PH}/>
           <circle class="hit" r={v.hit} fill="transparent"/>

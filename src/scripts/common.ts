@@ -16,8 +16,8 @@ export const store = (k: string, v?: string): string | null => {
 };
 
 export const PALETTE: Record<Theme, Record<string, string>> = {
-  day: { s1: '#dce1e2', s2: '#dce1e2', r1: '#b4bec5', r2: '#dce1e2', r3: '#9aa6b8', r4: '#1d2634',under: '#6f7b92', ink: '#17212c', dim: '#47566a', paper: '#e9edee', panel: 'rgba(236,240,240,.93)', line: 'rgba(23,33,44,.16)', lampo: '0' },
-  night: { s1: '#2b4558', s2: '#2b4558', r1: '#2b4558', r2: '#2b4558', r3: '#172a3f', r4: '#060c15',under: '#0e1927', ink: '#eef4f3', dim: '#a3b6c0', paper: '#0c1824', panel: 'rgba(9,18,29,.80)', line: 'rgba(238,244,243,.17)', lampo: '1' },
+  day: { s1: '#a6afb4', s2: '#a6afb4', r1: '#b4bec5', r2: '#a6afb4', r3: '#9aa6b8', r4: '#1d2634',under: '#6f7b92', ink: '#17212c', dim: '#47566a', paper: '#e9edee', panel: 'rgba(236,240,240,.93)', line: 'rgba(23,33,44,.16)', lampo: '0' },
+  night: { s1: '#2b3a47', s2: '#2b3a47', r1: '#2b3a47', r2: '#2b3a47', r3: '#172a3f', r4: '#060c15',under: '#0e1927', ink: '#eef4f3', dim: '#a3b6c0', paper: '#0c1824', panel: 'rgba(9,18,29,.80)', line: 'rgba(238,244,243,.17)', lampo: '1' },
 };
 
 export const state = {
@@ -46,9 +46,9 @@ export function setLang(l: Lang) {
 }
 
 /* What the browser fills in around the page: the strip behind the clock on phones, and what shows when the page is
-   pulled past its end. Wall while wall is at the top of the screen, paper once the hall's roof has gone by.
+   pulled past its end. Wall while wall is at the top of the screen, paper once the grass has come up.
    Older browsers read theme-color, iOS 26 the body's background colour (global.css, html.low). */
-const HALL: Record<string, number> = { tall: 2040 / 2430, wide: 880 / 1270 };
+const HALL: Record<string, number> = { tall: 2170 / 2430, wide: 1010 / 1270 };
 function tint() {
   const art = [...document.querySelectorAll<SVGSVGElement>('.scene svg.art')].find((a) => a.clientWidth || a.getBoundingClientRect().width);
   const r = art?.getBoundingClientRect();

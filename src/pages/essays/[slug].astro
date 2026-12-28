@@ -485,7 +485,7 @@ async function quoteCard(t: string) {
   c.width = W; c.height = H;
   const x = c.getContext('2d')!, p = PALETTE[state.theme], F = '"Cormorant Garamond Variable","Noto Serif SC Variable",serif';
   x.fillStyle = p.s1; x.fillRect(0, 0, W, H);
-  // the tall drawing starts at (60, -1400); the card shows it from 75 across, down to the wet ground at 930
+  // the tall drawing starts at (60, -1400); the card shows it from 75 across, down to the grass at 930; its wall is 690 wide between margins
   const k = W / 1050, X0 = 75, FOOT = 930, art = new Image(); art.src = '/images/scene/tall-' + state.theme + '.webp';
   await art.decode().then(() => x.drawImage(art, (60 - X0) * k, H - (FOOT + 1400) * k, 1080 * k, 2430 * k)).catch(() => {});
   const own = document.querySelector<SVGGElement>('#scene .tall .lp.on'), at = own?.getAttribute('transform')?.match(/translate\(([\d.]+) ([\d.]+)\)/);
@@ -498,9 +498,9 @@ async function quoteCard(t: string) {
   const zh = /[\u3000-\u9fff]/.test(t), fs = t.length < (zh ? 40 : 90) ? (zh ? 62 : 74) : t.length < (zh ? 80 : 170) ? (zh ? 50 : 60) : (zh ? 40 : 48);
   x.font = (zh ? '300 ' : '400 ') + fs + 'px ' + F;
   let y = 230 + fs;
-  wrapLines(x, '“' + t + '”', W - 180).forEach((l) => { x.fillText(l, 90, y); y += fs * (zh ? 1.5 : 1.12); });
+  wrapLines(x, '“' + t + '”', 690).forEach((l) => { x.fillText(l, 90, y); y += fs * (zh ? 1.5 : 1.12); });
   x.globalAlpha = 0.8; x.font = '500 34px ' + F; x.fillText('— ' + (state.lang === 'zh' ? '《' + E.zt + '》' : E.t), 90, y + 40); x.globalAlpha = 1;
-  x.globalAlpha = 0.8; x.font = '500 26px ' + F; x.fillText('whereismarx.com', 90, H - (FOOT - 640) * k - 40); x.globalAlpha = 1;
+  x.globalAlpha = 0.8; x.font = '500 26px ' + F; x.fillText('whereismarx.com', 90, H - (FOOT - 622) * k - 40); x.globalAlpha = 1;
   c.toBlob((b) => {
     const img = new Image(); img.src = URL.createObjectURL(b!); img.alt = 'Quote card'; img.style.width = 'min(420px,80vw)';
     const wrap = document.createElement('div'); wrap.appendChild(img);

@@ -1,8 +1,8 @@
 /* Whereismarx — shared styles. Default look: night. */
-@property --s1{syntax:'<color>';inherits:true;initial-value:#2b4558}
-@property --s2{syntax:'<color>';inherits:true;initial-value:#2b4558}
-@property --r1{syntax:'<color>';inherits:true;initial-value:#2b4558}
-@property --r2{syntax:'<color>';inherits:true;initial-value:#2b4558}
+@property --s1{syntax:'<color>';inherits:true;initial-value:#2b3a47}
+@property --s2{syntax:'<color>';inherits:true;initial-value:#2b3a47}
+@property --r1{syntax:'<color>';inherits:true;initial-value:#2b3a47}
+@property --r2{syntax:'<color>';inherits:true;initial-value:#2b3a47}
 @property --r3{syntax:'<color>';inherits:true;initial-value:#172a3f}
 @property --r4{syntax:'<color>';inherits:true;initial-value:#060c15}
 @property --under{syntax:'<color>';inherits:true;initial-value:#0e1927}
@@ -54,14 +54,16 @@ html[data-lang=en] .mn.zh,html[data-lang=zh] .mn.en{opacity:0;visibility:hidden;
 @media(max-width:500px){.scene.in-hero .wide{display:none}.scene.in-hero .tall{display:block}}
 /* inner pages. --u: size of one unit of the drawing. The portal opens 717 units above the drawing's foot and the hall
    ends at 260, so the band is as high as the header plus 717 units; the text stands on the wall between the two. */
-.scene.in-hero{overflow:hidden;background:linear-gradient(var(--r2),var(--r2)) 0 0/100% calc(100% - var(--u) * 131) no-repeat}
+.scene.in-hero{overflow:hidden;background:linear-gradient(var(--r2),var(--r2)) 0 0/100% calc(100% - var(--u) * 171) no-repeat}
 .scene.in-hero .art{inset:auto;bottom:0;height:auto}
-.scene.in-hero .wide{width:calc(var(--u) * 2760);left:min(0px,max(100% - var(--u) * 2360,50% - var(--u) * 1000))}
-.scene.in-hero .tall{width:calc(var(--u) * 1080);left:calc(var(--u) * -70)}
-.rough{--hall:#12202f;--mid:#4a6c7a;--right:#1b3046;--louv:#162a3f;--arc:#1a2f44;--sky:#abcbc9;--moon:#c4e0dc;--side:#12202f}
-html[data-theme=day] .rough{--hall:#8491a7;--mid:#b7c5d3;--right:#a5b0c1;--louv:#9ba6b6;--arc:#a4afbf;--sky:#bedae5;--moon:#d6e9ee;--side:#8390a6}
-.m-f{fill:var(--r3)}.m-wall{fill:var(--r2)}.m-under{fill:var(--under)}.m-hall,.m-left{fill:var(--hall)}.m-mid{fill:var(--mid)}.m-right{fill:var(--right)}.m-louv{fill:var(--louv)}.m-arc{fill:var(--arc)}.m-sky{fill:var(--sky)}.m-moon{fill:var(--moon)}.m-side{fill:var(--side)}
-html[data-theme=night] .rough .d,html[data-theme=day] .rough .n{display:none}
+.scene.in-hero .wide{width:calc(var(--u) * 2760);left:var(--ax)}
+/* --tl: the tall drawing's left edge on phones: its lit edge stands in the space between the header's two switches, 99px
+   from the right. camera.ts repeats it. */
+:root{--tl:min(0px,100vw - 99px - 100vw / 928 * 740)}
+.scene.in-hero .tall{width:calc(var(--u) * 1080);left:var(--tl)}
+.rough{--far:#546d7c;--mid:#526875;--lit:#91a6b1;--right:#2e3f4c;--side:#475a67;--sky:#546f80;--hall:#38454d;--ground:#1f2b34}
+html[data-theme=day] .rough{--far:#c2c5c5;--mid:#bbbcba;--lit:#e5e2dc;--right:#a3acb1;--side:#b0b2af;--sky:#d3d9de;--hall:#8f959a;--ground:#687771}
+.m-wall{fill:var(--r2)}.m-far{fill:var(--far)}.m-mid{fill:var(--mid)}.m-lit{fill:var(--lit)}.m-right{fill:var(--right)}.m-side{fill:var(--side)}.m-sky{fill:var(--sky)}.m-hall{fill:var(--hall)}.m-ground{fill:var(--ground)}
 .im.day{opacity:calc(1 - var(--lampo))}
 .im.night{opacity:min(1,calc(var(--lampo) * 4))}
 .scene .art{transform-origin:50% 100%}
@@ -160,7 +162,7 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
   .hero:not(.whole) .head{position:relative!important;top:auto!important;padding-top:calc(var(--hh) + var(--u) * 96);pointer-events:none}
   .hero .head .wrap{pointer-events:auto}
 }
-:root{--fh:max(100svh - 84px,276px + 89.1vw)}
+:root{--fh:max(100svh - 84px,380px + 46.3vw)}
 @media(max-width:900px) and (min-aspect-ratio:1/1){:root{--fh:max(100svh,560px)}}
 .hero{position:relative;height:var(--hh)}
 .hero>.scene{position:absolute;inset:0 0 calc(var(--u) * -130)}
@@ -173,9 +175,17 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 .hero .site-head{position:absolute;padding-left:var(--edge);padding-right:var(--edge)}
 .hero .head{position:absolute;left:0;right:0;bottom:calc(var(--u) * 336);z-index:2;padding:0 var(--m)}
 .hero .head .wrap{max-width:var(--page);margin:0 auto;padding-left:256px}
-.hero .kicker{color:var(--ink);opacity:.72;display:flex;flex-wrap:wrap;gap:6px 18px}
-/* --room: from where the text begins to 56 short of the blade beside the canyon (706 in the drawing) */
-.hero{container-type:inline-size;--start:calc(max(var(--m),(100cqw - var(--page)) / 2) + 256px);--room:calc(min(0px,max(100cqw - var(--u) * 2360,50cqw - var(--u) * 1000)) + var(--u) * 1466 - 56px - var(--start))}
+.hero .kicker{color:var(--ink);opacity:.86;display:flex;flex-wrap:wrap;gap:6px 18px}
+/* --ax: the drawing's left edge. Beside the header it stands so that the near mass's lit edge (up to 757 across at that
+   height) falls short of the navigation, which then has only sky and far stone behind it. camera.ts repeats this.
+   --room: from where the text begins to 56 short of that edge (706 in the drawing) */
+.hero{--eq:max(var(--m),(100cqw - var(--page)) / 2)}
+@media(max-width:1180px){.hero{--eq:max(var(--m),(100cqw - 1040px) / 2)}}
+@media(max-width:860px){.hero{--eq:max(var(--m),(100cqw - 720px + 2 * var(--m)) / 2)}}
+@media(min-width:861px){.hero{--ax:min(0px,max(100cqw - var(--u) * 2360,50cqw - var(--u) * 1000),100cqw - var(--eq) - 368px - var(--u) * 1517)}}
+/* upright tablets: the edge stands in the space between the two switches */
+@media(min-width:501px) and (max-width:860px){.hero{--ax:min(0px,100cqw - var(--eq) - 79px - var(--u) * 1502)}}
+.hero{container-type:inline-size;--start:calc(max(var(--m),(100cqw - var(--page)) / 2) + 256px);--room:calc(var(--ax) + var(--u) * 1466 - 56px - var(--start))}
 @media(max-width:1180px){.hero{--start:max(var(--m),(100cqw - 1040px) / 2)}}
 @media(max-width:860px){.hero{--start:max(var(--m),(100cqw - 720px) / 2)}}
 @media(max-width:500px){.hero{--room:100cqw}.hero .head{top:102px;bottom:auto}.hero .readout{display:none}}
@@ -197,3 +207,8 @@ html.move .scene .art{overflow:visible;transform-origin:0 0}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);font-size:16px;background:var(--ink);color:var(--paper);padding:8px 14px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:10;white-space:nowrap}
 #toast.show{opacity:1}
 .draftmark{color:#c9905a}
+/* small print on daylit stone needs more ink than on paper */
+html[data-theme=day] :is(.brand small,#card .readout em,.hero .readout em){color:var(--ink);opacity:.86}
+/* navigation over the building: the page one is not on is lighter by opacity, not by a grey of its own */
+.site-head nav a:not([aria-current]),.navrow>a:not([aria-current]){color:var(--ink);opacity:.8}
+.site-head nav a:hover{opacity:1}

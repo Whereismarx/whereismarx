@@ -19,17 +19,19 @@ function measure(width: number) {
   p.remove();
   return out;
 }
-function framing(tall: boolean, to: Kind, W: number, H: number): View {
+function framing(tall: boolean, to: Kind, W: number, H: number, edge: number): View {
+  const tl = Math.min(0, innerWidth - 99 - (innerWidth / 928) * 740) - 60 * (innerWidth / 928); // --tl in global.css
   if (to === 'home') {
     // as in index.astro: --hs and the place of the drawing
     const pw = Math.min(540, Math.max(380, W * 0.38));
     const side = W > 900, foot = tall ? 1010 : side ? 1020 : 900; // what the bottom of the first screen falls on
     const s = tall ? (side ? W - pw : W) / 928 : side ? Math.max(H / 1200, (W - pw) / 1840) : Math.max(W / 1550, H / 900);
-    return { s, x: tall ? -130 * s : side ? W - pw - 1080 * s : -50 * s, y: H - foot * s };
+    return { s, x: tall ? (side ? -116 * s : tl) : side ? W - pw - 1080 * s : -50 * s, y: H - foot * s };
   }
   // as in global.css: --u and the place of the drawing on inner pages
   const V = innerWidth, s = tall ? V / 928 : Math.max(0.6, V / 2360, Math.min(V / 2000, 0.95));
-  return { s, x: tall ? -130 * s : Math.min(0, Math.max(W - 2360 * s, W / 2 - 1000 * s)) + 760 * s, y: H - 900 * s };
+  const left = Math.min(0, V > 860 ? Math.max(W - 2360 * s, W / 2 - 1000 * s) : 0, V > 860 ? W - edge - 368 - 1517 * s : W - edge - 79 - 1502 * s);
+  return { s, x: tall ? tl : left + 760 * s, y: H - 900 * s };
 }
 
 function play(url: string, to: Kind): boolean {
@@ -43,7 +45,7 @@ function play(url: string, to: Kind): boolean {
   if (tall !== (to === 'home' ? innerWidth <= innerHeight : innerWidth <= 500)) return false;
   const m0 = measure(innerWidth), W = to === 'hero' ? innerWidth - m0.bar : innerWidth, m = measure(W);
   const H = to === 'hero' ? m.hh : innerWidth > 900 ? innerHeight : m.fh;
-  const b = framing(tall, to, W, H), ctm = svg.getScreenCTM()!, r = svg.getBoundingClientRect();
+  const b = framing(tall, to, W, H, m.edge), ctm = svg.getScreenCTM()!, r = svg.getBoundingClientRect();
   const k = b.s / ctm.a, tx = b.x - r.left - k * (ctm.e - r.left), ty = b.y - r.top - k * (ctm.f - r.top);
   const opt = { duration: T, easing: EASE, fill: 'forwards' as const };
   const run = (el: Element, frames: Keyframe[], o = {}) => played.push(el.animate(frames, { ...opt, ...o }));
