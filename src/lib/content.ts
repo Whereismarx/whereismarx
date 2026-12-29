@@ -80,9 +80,9 @@ async function load(): Promise<Essay[]> {
     if (a.status === 'forthcoming') a.no = '···';
     if (a.status === 'draft') a.no = 'd';
   });
-  // newest first, forthcoming at the end
+  // what is still to be written first, then the newest
   out.sort((a, b) => {
-    const fa = a.status === 'forthcoming' ? 1 : 0, fb = b.status === 'forthcoming' ? 1 : 0;
+    const fa = a.status === 'forthcoming' ? 0 : 1, fb = b.status === 'forthcoming' ? 0 : 1;
     if (fa !== fb) return fa - fb;
     return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
   });

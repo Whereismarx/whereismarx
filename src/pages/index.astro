@@ -41,7 +41,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 <h1 class="sr">Whereismarx</h1>
 <section id="card" aria-live="polite"><div class="in">
-  <a href={inLang(first ? first.path : '/about', lang)} id="clink"><span id="cq" class="bi b"><span class="en"><span class="cm lab" id="cmE"></span><span id="cqE">{first ? first.question || first.title : about.question}</span></span><span class="zh"><span class="cm lab" id="cmZ"></span><span id="cqZ">{first ? first.zhQuestion || first.question : about.questionZh}</span></span></span><span id="ct"><span class="bi"><span class="en"><span id="ctE">{first ? first.title : 'About'}</span><span class="ar" aria-hidden="true">→</span></span><span class="zh"><span id="ctZ">{first ? first.zhTitle || first.title : '关于'}</span><span class="ar" aria-hidden="true">→</span></span></span></span></a>
+  <a href={inLang(first ? first.path : '/about', lang)} id="clink"><span id="cq" class="bi b"><span class="en"><span class="cm lab" id="cmE"></span><span id="cqE">{first ? first.question || first.title : about.question}</span></span><span class="zh"><span class="cm lab" id="cmZ"></span><span id="cqZ">{first ? first.zhQuestion || first.question : about.questionZh}</span></span></span><span id="ct"><span class="bi"><span class="en"><span id="ctE">{first ? first.title : 'About'}</span><span class="ar" aria-hidden="true">{'\u2060\u00a0'}→</span></span><span class="zh"><span id="ctZ" style="word-break:keep-all">{first ? first.zhTitle || first.title : '关于'}</span><span class="ar" aria-hidden="true">{'\u2060\u00a0'}→</span></span></span></span></a>
   <div id="cr" class="readout" aria-label="Lenses used"></div>
 </div></section>
 
@@ -103,10 +103,10 @@ body.home .site-head>*{pointer-events:auto}
 #cq{display:grid;font-weight:400;letter-spacing:-.012em;line-height:1.08;font-size:var(--fs,var(--display));max-width:15em;text-wrap:balance;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 #cq .zh{font-size:.9em;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;letter-spacing:.02em;font-weight:300}
 #ct{display:flex;align-items:baseline;margin-top:24px;font-size:var(--t4);line-height:32px;color:var(--ink);transition:color .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
-#ct .ar{display:inline-block;opacity:.45;transform:none;margin-left:.5em;transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
+#ct .ar{position:relative;left:0;opacity:.45;margin-left:.25em;transition:opacity .5s,left .7s cubic-bezier(.2,.7,.2,1)}
 #clink:hover #cq,#clink:focus-visible #cq{transform:translateX(10px)}
 #clink:hover #ct,#clink:focus-visible #ct{color:var(--ink);transform:translateX(10px)}
-#clink:hover .ar,#clink:focus-visible .ar{opacity:1;transform:translateX(6px)}
+#clink:hover .ar,#clink:focus-visible .ar{opacity:1;left:6px}
 #cr{margin-top:16px}
 #panel{position:fixed;top:0;right:0;bottom:0;width:var(--pw);padding:98px var(--m) 46px 30px;background:var(--panel);-webkit-backdrop-filter:blur(5.5px);backdrop-filter:blur(5.5px);border-left:1px solid var(--line);z-index:4;display:flex;flex-direction:column;font-size:17px;line-height:1.5}
 #tabs{font-size:var(--t2);line-height:24px;margin-bottom:16px;white-space:nowrap}
@@ -266,7 +266,7 @@ function fill(i: number) {
   $('cqE').textContent = a.q;
   setZh($('cqZ'), a.zq);
   $('ctE').textContent = a.t + (a.plan ? ' (forthcoming)' : '');
-  $('ctZ').textContent = a.zt + (a.plan ? '（待写）' : '');
+  setZh($('ctZ'), a.zt + (a.plan ? '（待写）' : ''));
   ($('clink') as HTMLAnchorElement).href = a.plan ? '#' : inLang(a.p, state.lang);
   $('cr').innerHTML = L.map((l) => { const w = wt(a, l); return '<div><u class="' + (w === 2 ? 'm' : w === 1 ? 'a' : '') + '"></u><em class="lab bi"><span class="en">' + l.slice(0, 3).toLowerCase() + '</span><span class="zh">' + LZ[l][0] + '</span></em></div>'; }).join('');
   fit();
