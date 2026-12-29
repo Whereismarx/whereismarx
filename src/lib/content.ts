@@ -17,6 +17,7 @@ export type Essay = {
   revised: string;
   main: string;
   secondary: string[];
+  original: 'en' | 'zh'; // the language it was written in
   fiction: boolean;
   footnotes: boolean;
   links: { slug: string; type: string }[];
@@ -58,6 +59,7 @@ async function load(): Promise<Essay[]> {
       revised: e.revised || '',
       main: e.mainLens || 'Desire',
       secondary: ((e.secondaryLenses || []) as string[]).filter((l) => l !== e.mainLens),
+      original: (e as any).original === 'zh' ? 'zh' : 'en',
       fiction: !!e.fiction,
       footnotes: (e as any).citeStyle === 'footnotes',
       links: (e.related || []).filter((r: any) => r.essay).map((r: any) => ({ slug: r.essay as string, type: r.type as string })),

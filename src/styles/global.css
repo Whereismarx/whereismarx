@@ -39,6 +39,7 @@ html.still *,html.still *::before,html.still *::after{animation:none!important}
 @media(max-width:860px){:root{--edge:max(var(--m),calc((100% - 720px + 2 * var(--m)) / 2))}}
 
 /* Both languages sit in the same place and cross-fade, so nothing moves when switching. */
+.ka{word-break:keep-all;overflow-wrap:anywhere}
 .bi{display:inline-grid;vertical-align:top}.bi.b{display:grid}
 .bi>*{grid-area:1/1;transition:opacity .5s ease .18s,visibility 0s}
 html[data-lang=en] .bi>.zh,html[data-lang=zh] .bi>.en,

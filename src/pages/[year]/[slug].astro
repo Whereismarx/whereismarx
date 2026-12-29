@@ -5,8 +5,9 @@ import Scene from '../../components/Scene.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { langOf, inLang } from '../../lib/lang';
+import { pieces } from '../../lib/zh';
 import { getEssays, essayPaths, relatedFor, LENSES, LZ, REL_ZH, weight, ym, ymd, type Essay } from '../../lib/content';
-import type { Rendered } from '../../lib/render';
+import { small, type Rendered } from '../../lib/render';
 
 export const getStaticPaths = essayPaths;
 const lang = langOf(Astro.url.pathname);
@@ -23,12 +24,13 @@ const lensEn = [a.main, ...a.secondary].map((l) => l.toLowerCase()).join(' · ')
 const lensZh = [a.main, ...a.secondary].map((l) => LZ[l]).join(' · ');
 const rel = relatedFor(a, list);
 const notes = both ? [...a.en!.notes.map((n) => ({ ...n, c: 'en' })), ...a.zh!.notes.map((n) => ({ ...n, c: 'zh' }))] : (only?.notes || []).map((n) => ({ ...n, c: '' }));
-const zhNote = a.zh ? '中文版由 AI 翻译，以英文原文为准' : '本文暂无中文版，以下为英文原文';
-const enNote = a.en ? '' : 'This entry is currently available in Chinese only.';
+const fromZh = a.original === 'zh';
+const zhNote = !a.zh ? '本文暂无中文版，以下为英文原文' : fromZh ? '' : '中文版由 AI 翻译，以英文原文为准';
+const enNote = a.en ? (fromZh ? 'Translated from the Chinese by AI; the original prevails' : '') : 'This entry is currently available in Chinese only.';
 const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}</span><span class="zh">${zh}</span></span>`;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// *italic* in a reference becomes italic; web addresses become links
-const fmtRef = (s: string, p = '') => esc(s).replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/(https?:\/\/[^\s<]+[^\s<.,;)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(note |见注 )(\d+)/g, (_, w, n) => `${w}<a href="#${p}r${n}">${n}</a>`);
+// a reference may point at an earlier one ("note 10")
+const fmtRef = (s: string, p = '') => small(s).replace(/(note |见注 )(\d+)/g, (_, w, n) => `${w}<a href="#${p}r${n}">${n}</a>`);
 const refs = (r: Rendered, p: string, zh: boolean) =>
   r.refs.length
     ? `<section class="refs"><span class="lab">${a.footnotes ? (zh ? '注释' : 'Notes') : zh ? '参考文献' : 'References'}</span><ol>${r.refs.map((s, i) => `<li id="${p}r${i + 1}">${fmtRef(s, p)} <a class="back" href="#${p}c${i + 1}" aria-label="${zh ? '回到正文' : 'Back to the text'}">↩\uFE0E</a></li>`).join('')}</ol></section>`
@@ -49,13 +51,13 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
       <span set:html={bi(lensEn, lensZh)} />
       {a.fiction && <span set:html={bi('† fiction', '† 虚构')} />}
     </div>
-    <h1 class={a.title.length <= 20 ? 'short' : a.title.length > 34 ? 'long' : ''}><span class="bi"><span class="en">{a.title}</span><span class="zh">{zhTitle}</span></span></h1>
+    <h1 class={a.title.length <= 20 ? 'short' : a.title.length > 34 ? 'long' : ''}><span class="bi"><span class="en">{a.title}</span><span class="zh ka">{pieces(zhTitle).map((w, k) => <>{k > 0 && <wbr />}{w}</>)}</span></span></h1>
     {(a.question || zhQ) && <p class="q"><span class="bi"><span class="en">{a.question}</span><span class="zh">{zhQ}</span></span></p>}
     <div class="mt lab">
       <div class="readout" aria-label="Lenses used">
         {LENSES.map((l) => { const w = weight(a, l); return <div><u class={w === 2 ? 'm' : w === 1 ? 'a' : ''}></u><em class="bi"><span class="en">{l.slice(0, 3).toLowerCase()}</span><span class="zh">{LZ[l][0]}</span></em></div>; })}
       </div>
-      <span set:html={bi((a.revised ? 'Revised ' + ymd(a.revised) : '') + (enNote ? (a.revised ? ' · ' : '') + enNote : ''), (a.revised ? '修订于 ' + ymd(a.revised) + ' · ' : '') + zhNote)} />
+      <span set:html={bi((a.revised ? 'Revised ' + ymd(a.revised) : '') + (enNote ? (a.revised ? ' · ' : '') + enNote : ''), (a.revised ? '修订于 ' + ymd(a.revised) : '') + (a.revised && zhNote ? ' · ' : '') + zhNote)} />
     </div>
   </div></div>
 </section>
@@ -107,7 +109,7 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 
   <aside id="margin" aria-label="Notes">
     {notes.map((n) => (
-      <div class={'mn ' + n.c} data-for={n.id}><span class="lab">{n.c === 'zh' || (!n.c && onlyLang === 'zh') ? '批注' : 'Note'}</span>{n.text}</div>
+      <div class={'mn ' + n.c} data-for={n.id}><span class="lab">{n.c === 'zh' || (!n.c && onlyLang === 'zh') ? '批注' : 'Note'}</span><Fragment set:html={small(n.text)} /></div>
     ))}
   </aside>
 </main>
@@ -122,6 +124,8 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 <style is:global>
 html{scroll-padding-top:40px}
 body{overflow-x:clip}
+/* where one language's title needs fewer lines, it stands next to the sentence under it */
+.hero h1 .bi>*{align-self:end}
 .hero .mt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px;margin-top:24px;color:var(--dim)}
 #page{display:grid;grid-template-columns:200px minmax(0,var(--text)) 280px;gap:0 56px;justify-content:center;padding:calc(20px + var(--u) * 64) var(--m) 100px}
 #toc{position:sticky;top:40px;align-self:start;font-size:var(--t2);line-height:22px;padding-top:6px}
@@ -146,6 +150,7 @@ html[data-lang=en] .body.both>.zh,html[data-lang=zh] .body.both>.en{display:none
 @media(max-width:560px){#text h2{font-size:28px;line-height:34px;margin-top:64px;gap:12px}#text .zh h2{font-size:25px}}
 #text h2 .n{color:var(--dim);font-weight:400;flex:none}
 #text h3{font-weight:500;font-size:var(--t4);line-height:32px;margin:40px 0 8px}
+#text h4{font-weight:600;font-size:1em;line-height:32px;margin:32px 0 4px}
 #text blockquote{margin:28px 0;padding-left:22px;border-left:2px solid var(--line);color:var(--dim)}
 #text ul,#text ol{padding-left:0;margin:0 0 24px}
 #text .body li{margin-bottom:8px}
@@ -176,7 +181,7 @@ html[data-lang=en] .body.both>.zh,html[data-lang=zh] .body.both>.en{display:none
 #rail button .bi>*{justify-self:center}
 #rail button:hover{color:var(--ink)}
 .refs li:target,.refs li.at,.ref:target,.ref.at{color:var(--ink)}
-.ref+.ref::before{content:","}
+.ref.also::before{content:","}
 .na{background:linear-gradient(transparent 62%,var(--line) 62%)}
 .na.hot{background:linear-gradient(transparent 62%,rgba(150,160,170,.38) 62%)}
 .eq{margin:32px 0;padding:21px 0;overflow-x:auto;overflow-y:hidden;font-size:21px;display:flex;flex-wrap:wrap;align-items:baseline;gap:14px 2.6em}
@@ -205,6 +210,11 @@ html[data-lang=en] .body.both>.zh,html[data-lang=zh] .body.both>.en{display:none
 #text figure.chart{isolation:isolate;background:var(--paper)}
 #text figure.chart img,#modal img.chart{mix-blend-mode:multiply;transition:filter .8s}
 html[data-theme=night] #text figure.chart img,html[data-theme=night] #modal img.chart{filter:invert(1) hue-rotate(180deg) brightness(.92);mix-blend-mode:lighten}
+/* charts drawn once for day and once for night */
+.duo img{animation:figin 1.2s}
+.still .duo img{animation:none}
+@keyframes figin{from{opacity:0}}
+html:not([data-theme=night]) .duo img.n,html[data-theme=night] .duo img.d{display:none!important}
 #text figure.side{float:right;width:44%;margin:8px 0 14px 30px}
 .refs{clear:both;margin-top:80px;padding-top:24px;border-top:1px solid var(--line);font-size:var(--t2);line-height:24px}
 #text .refs ol{padding-left:28px;margin:16px 0 0}
@@ -519,7 +529,7 @@ async function quoteCard(t: string) {
 
 /* figures open larger */
 document.querySelectorAll<HTMLElement>('#text figure.zoom').forEach((f) => {
-  const go = () => { const im = f.querySelector('img')!.cloneNode() as HTMLImageElement; im.removeAttribute('loading'); if (f.classList.contains('chart')) im.classList.add('chart'); im.style.width = 'min(900px,88vw)'; modal(im, f.querySelector('figcaption')?.textContent || ''); };
+  const go = () => { const im = document.createElement('div'); im.className = f.classList.contains('duo') ? 'duo' : ''; f.querySelectorAll('img').forEach((i) => { const c = i.cloneNode() as HTMLImageElement; if (f.classList.contains('chart')) c.classList.add('chart'); c.style.width = innerWidth < 700 ? '720px' : 'min(900px,88vw)'; if (innerWidth < 700) c.style.maxWidth = 'none'; /* on phones the figure is larger than the screen and slides */ im.append(c); }); modal(im, [...(f.querySelector('figcaption')?.childNodes || [])].map((n) => n.textContent).join('\u2002')); };
   f.onclick = go; f.onkeydown = (e) => { if (e.key === 'Enter') go(); };
 });
 $('mclose').onclick = () => $('modal').classList.remove('show');

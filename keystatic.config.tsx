@@ -102,7 +102,7 @@ const body = (label: string) =>
     label,
     components,
     options: {
-      heading: [2, 3],
+      heading: [2, 3, 4],
       image: IMAGE_DIR,
       table: true,
       codeBlock: false,
@@ -155,6 +155,15 @@ export default config({
         revised: fields.date({ label: 'Revised (optional)' }),
         mainLens: fields.select({ label: 'Main lens 主视角', options: LENSES, defaultValue: 'Desire' }),
         secondaryLenses: fields.multiselect({ label: 'Secondary lenses 辅视角', options: LENSES }),
+        original: fields.select({
+          label: 'Written in 原文语言',
+          description: 'The other language is marked as a translation. 另一种语言会标明是译文。',
+          options: [
+            { label: 'English 英文', value: 'en' },
+            { label: 'Chinese 中文', value: 'zh' },
+          ],
+          defaultValue: 'en',
+        }),
         fiction: fields.checkbox({ label: 'Fiction † 虚构', defaultValue: false }),
         citeStyle: fields.select({
           label: 'Citation style 引用方式',

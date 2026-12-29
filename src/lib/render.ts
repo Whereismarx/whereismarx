@@ -2,7 +2,7 @@ import Markdoc from '@markdoc/markdoc';
 const { Tag } = Markdoc;
 import type { Config, Node, RenderableTreeNode } from '@markdoc/markdoc';
 import katex from 'katex';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 /** Pixel size of a PNG/JPEG in /public, so the page does not jump while pictures load. */
 function sizeOf(src: string): { width: number; height: number } | {} {
@@ -37,6 +37,12 @@ const textOf = (n: Node): string => {
   for (const c of n.walk()) if (c.type === 'text' && typeof c.attributes.content === 'string') s += c.attributes.content;
   return s;
 };
+
+/** Notes and references are plain text with [links](https://…) and *italics*. */
+export const small = (t: string) =>
+  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    .replace(/\[([^[\]]+)\]\((https?:[^\s)]+)\)|(https?:\/\/[^\s<]+[^\s<.,;)])/g, (_, w, u, bare) => `<a href="${u || bare}" target="_blank" rel="noopener">${w || bare}</a>`)
+    .replace(/\*([^*]+)\*/g, '<i>$1</i>');
 
 /** Is there anything written in this body? */
 export const hasBody = (doc: Node | undefined | null) =>
@@ -117,13 +123,17 @@ export function renderBody(doc: Node, lang: Lang, footnotes = false): Rendered {
   };
 
   const figure = (n: Node, src: string, alt: string, caption: string, size: string, tone = 'chart') => {
-    const kids: RenderableTreeNode[] = [new Tag('img', { src, alt: alt || caption || '', loading: 'lazy', decoding: 'async', ...sizeOf(src) })];
+    const img = (s: string, more = {}) => new Tag('img', { src: s, alt: alt || caption || '', loading: 'lazy', decoding: 'async', ...sizeOf(s), ...more });
+    // a chart drawn twice, name.png for day and name-night.png for night, shows the one that fits; others are recoloured by the page
+    const dark = src.replace(/(\.\w+)$/, '-night$1');
+    const duo = tone !== 'photo' && dark !== src && existsSync('public' + decodeURI(dark));
+    const kids: RenderableTreeNode[] = duo ? [img(src, { class: 'd' }), img(dark, { class: 'n' })] : [img(src)];
     // a figure without a caption (e.g. a cover picture) is shown without a number
     if (caption) {
       const no = ++fN;
       kids.push(new Tag('figcaption', {}, [new Tag('span', { class: 'lab' }, [lang === 'zh' ? '图 ' + no : 'Fig. ' + no]), caption]));
     }
-    return new Tag('figure', { class: 'zoom ' + (size === 'small' ? 'side' : 'full') + (tone === 'photo' ? ' photo' : ' chart'), tabindex: '0' }, kids);
+    return new Tag('figure', { class: 'zoom ' + (size === 'small' ? 'side' : 'full') + (tone === 'photo' ? ' photo' : duo ? ' duo' : ' chart'), tabindex: '0' }, kids);
   };
 
   const config: Config = {
@@ -150,7 +160,7 @@ export function renderBody(doc: Node, lang: Lang, footnotes = false): Rendered {
               out.push(
                 new Tag('aside', { class: 'mobnote' }, [
                   new Tag('span', { class: 'lab' }, [lang === 'zh' ? '批注' : 'Note']),
-                  String(x.attributes.text || ''),
+                  rawTok(small(String(x.attributes.text || ''))),
                 ])
               );
           return out as any;
@@ -223,6 +233,7 @@ export function renderBody(doc: Node, lang: Lang, footnotes = false): Rendered {
 
   const tree = Markdoc.transform(doc as any, config);
   let html = Markdoc.renderers.html(tree);
+  html = html.replace(/(<\/a>)<a class="ref"/g, '$1<a class="ref also"'); // two references side by side
   html = html.replace(/\u0000(\d+)\u0000/g, (_, i) => raw[Number(i)]);
 
   const plain = textOf(doc);

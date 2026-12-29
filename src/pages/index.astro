@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Scene from '../components/Scene.astro';
 import Header from '../components/Header.astro';
 import { langOf, inLang } from '../lib/lang';
+import { pieces } from '../lib/zh';
 import { getEssays, getAbout, strongLinks, LENSES, LZ, weight, ym } from '../lib/content';
 
 const lang = langOf(Astro.url.pathname);
@@ -60,7 +61,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
     {list.map((a, i) => (
       <a class={'row' + (a.status === 'forthcoming' ? ' plan' : '')} href={a.status === 'forthcoming' ? undefined : inLang(a.path, lang)} data-i={i} role="link" tabindex="0">
         <span class={'no lab' + (a.status === 'draft' ? ' draftmark' : '')}>{a.status === 'draft' ? 'draft' : a.no}</span>
-        <span class="ti"><span class="tt bi"><span class="en">{a.title + (a.fiction ? ' †' : '')}{a.status !== 'forthcoming' && <span class="go" aria-hidden="true">{'\u00a0'}→</span>}</span><span class="zh">{(a.zhTitle || a.title) + (a.fiction ? ' †' : '')}{a.status !== 'forthcoming' && <span class="go" aria-hidden="true">{'\u00a0'}→</span>}</span></span></span>
+        <span class="ti"><span class="tt bi"><span class="en">{a.title + (a.fiction ? ' †' : '')}{a.status !== 'forthcoming' && <span class="go" aria-hidden="true">{'\u00a0'}→</span>}</span><span class="zh ka">{pieces(a.zhTitle || a.title).map((w, k) => <>{k > 0 && <wbr />}{w}</>)}{(a.fiction ? ' †' : '')}{a.status !== 'forthcoming' && <span class="go" aria-hidden="true">{'\u00a0'}→</span>}</span></span></span>
         <span class="ln lab"><span class="lm bi"><span class="en">{a.main.slice(0, 3).toLowerCase()}</span><span class="zh">{LZ[a.main][0]}</span></span><span class="rt bi"><span class="en"></span><span class="zh"></span></span></span>
         <span class="yr lab">{a.status === 'forthcoming' ? <span class="bi"><span class="en">soon</span><span class="zh">待写</span></span> : a.date ? a.date.slice(0, 4) : '—'}</span>
         <span class="mt lab"><span class="bi"><span class="en">{(a.status === 'forthcoming' ? 'Forthcoming' : 'No.' + a.no + '\u2003' + (a.date ? a.date.slice(0, 4) : '')) + '\u2003' + a.main.toLowerCase()}</span><span class="zh">{(a.status === 'forthcoming' ? '待写' : 'No.' + a.no + '\u2003' + (a.date ? a.date.slice(0, 4) : '')) + '\u2003' + LZ[a.main]}</span></span></span>
@@ -197,6 +198,7 @@ body.home .site-head>*{pointer-events:auto}
 
 <script>
 import { initCommon, state, $, root, glide, toast, tx, inLang } from '../scripts/common';
+import { pieces } from '../lib/zh';
 import { go } from '../scripts/camera';
 type Row = { s: string; t: string; zt: string; q: string; zq: string; m: string[]; a: string[]; ym: string; no: string; min: number; fic: boolean; plan: boolean; draft: boolean; rel: [number, string][] };
 const L = ['Desire', 'Norm', 'Value', 'Impermanence', 'Sign', 'Form'];
@@ -216,7 +218,7 @@ let lens: string | null = null;
 function status() {
   const [r, f] = counts;
   $('stE').textContent = r + (r === 1 ? ' essay' : ' essays') + (f ? ', ' + f + ' forthcoming' : '') + (A.some((a) => a.fic) ? '. † marks fiction' : '');
-  $('stZ').textContent = r + ' 篇' + (f ? '，' + f + ' 篇待写' : '') + '。中文版由 AI 翻译' + (A.some((a) => a.fic) ? '，† 为虚构' : '');
+  $('stZ').textContent = r + ' 篇' + (f ? '，' + f + ' 篇待写' : '') + '。译文由 AI 完成' + (A.some((a) => a.fic) ? '，† 为虚构' : '');
 }
 function setLens(n: string | null) {
   lens = n;
@@ -254,15 +256,8 @@ function lit() {
 }
 /* Chinese lines break between words, never inside one */
 function setZh(el: HTMLElement, t: string) {
-  const Seg = (Intl as any).Segmenter;
   el.textContent = '';
-  if (!Seg) { el.textContent = t; return; }
-  let prev = false;
-  for (const { segment, isWordLike } of new Seg('zh', { granularity: 'word' }).segment(t)) {
-    if (prev && isWordLike) el.append(document.createElement('wbr'));
-    el.append(segment);
-    prev = isWordLike;
-  }
+  pieces(t).forEach((w, k) => { if (k) el.append(document.createElement('wbr')); el.append(w); });
 }
 function fill(i: number) {
   const a = A[i], ls = a.m.concat(a.a);
