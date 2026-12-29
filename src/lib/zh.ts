@@ -11,5 +11,9 @@ export function pieces(t: string): string[] {
     else out[out.length - 1] += segment;
     word = isWordLike; open = opens;
   }
+  // terms the dictionary cuts in two
+  for (const term of ['精神分析'])
+    for (let i = 1; i < out.length; i++)
+      if ((out[i - 1] + out[i]).includes(term) && !out[i - 1].includes(term) && !out[i].includes(term)) out.splice(i - 1, 2, out[i - 1] + out[i]);
   return out;
 }
