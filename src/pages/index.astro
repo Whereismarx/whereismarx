@@ -264,8 +264,8 @@ function setZh(el: HTMLElement, t: string) {
 }
 function fill(i: number) {
   const a = A[i], ls = a.m.concat(a.a);
-  $('cmE').textContent = (a.draft ? 'Draft' : a.plan ? 'Forthcoming' : 'No.' + a.no) + (a.plan ? '' : '\u2003' + a.ym + (a.min ? '\u2003' + a.min + ' min' : '')) + '\u2003' + ls.map((l) => l.toLowerCase()).join(' · ');
-  $('cmZ').textContent = (a.draft ? '草稿' : a.plan ? '待写' : 'No.' + a.no) + (a.plan ? '' : '\u2003' + a.ym + (a.min ? '\u2003约 ' + a.min + ' 分钟' : '')) + '\u2003' + ls.map((l) => LZ[l]).join(' · ');
+  $('cmE').textContent = (a.draft ? 'Draft' : a.plan ? 'Forthcoming' : 'No.' + a.no) + (a.plan ? '' : '\u2003' + a.ym + (a.min ? '\u2003' + a.min + '\u00a0min' : '')) + '\u2003' + ls.map((l) => l.toLowerCase()).join('\u00a0·\u00a0');
+  $('cmZ').textContent = (a.draft ? '草稿' : a.plan ? '待写' : 'No.' + a.no) + (a.plan ? '' : '\u2003' + a.ym + (a.min ? '\u2003约\u00a0' + a.min + '\u00a0分钟' : '')) + '\u2003' + ls.map((l) => LZ[l]).join('\u00a0·\u00a0');
   $('cqE').textContent = a.q;
   setZh($('cqZ'), a.zq);
   $('ctE').textContent = a.t + (a.plan ? ' (forthcoming)' : '');
