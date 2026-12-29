@@ -4,11 +4,12 @@ export function pieces(t: string): string[] {
   const Seg = (Intl as any).Segmenter;
   if (!Seg) return [t];
   const out: string[] = [];
-  let word = false;
+  let word = false, open = false;
   for (const { segment, isWordLike } of new Seg('zh', { granularity: 'word' }).segment(t)) {
-    if (out.length && !(word && isWordLike && !/^[的了着过们吗呢吧地得]$/.test(segment))) out[out.length - 1] += segment;
-    else out.push(segment);
-    word = isWordLike;
+    const opens = /^[“‘《〈（「『]$/.test(segment); // goes with what follows it
+    if (!out.length || (!open && (opens || (word && isWordLike && !/^[的了着过们吗呢吧地得]$/.test(segment))))) out.push(segment);
+    else out[out.length - 1] += segment;
+    word = isWordLike; open = opens;
   }
   return out;
 }
