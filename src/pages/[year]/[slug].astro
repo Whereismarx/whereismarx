@@ -68,6 +68,7 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
     {both ? <div class="bi b"><div class="en tocl" set:html={toc(a.en!)} /><div class="zh tocl" set:html={toc(a.zh!)} /></div> : only && <div class="tocl" set:html={toc(only)} />}
     <p id="left" class="lab"></p>
     <div class="share"><span class="lab" set:html={bi('Share', '分享')} />
+      <button type="button" data-sh="card" set:html={bi('Card', '卡片')} />
       <button type="button" data-sh="x">X</button>
       <button type="button" data-sh="in">LinkedIn</button>
       <button type="button" data-sh="wx" set:html={bi('WeChat', '微信')} />
@@ -90,7 +91,7 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
       <p class="langnote" set:html={bi('This entry has no text yet.', '这篇文章还没有正文。')} />
     )}
 
-    <div id="share2" class="lab"><span set:html={bi('Share', '分享')} /><button type="button" data-sh="x">X</button><button type="button" data-sh="in">LinkedIn</button><button type="button" data-sh="wx" set:html={bi('WeChat', '微信')} /><button type="button" data-sh="copy" set:html={bi('Copy link', '复制链接')} /></div>
+    <div id="share2" class="lab"><span set:html={bi('Share', '分享')} /><button type="button" data-sh="card" set:html={bi('Card', '卡片')} /><button type="button" data-sh="x">X</button><button type="button" data-sh="in">LinkedIn</button><button type="button" data-sh="wx" set:html={bi('WeChat', '微信')} /><button type="button" data-sh="copy" set:html={bi('Copy link', '复制链接')} /></div>
 
     {rel.length > 0 && (
       <section id="related"><span class="lab" set:html={bi('Continue through the archive', '沿着档案继续读')} />
@@ -119,7 +120,7 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 <div id="where" class="lab"><div id="whereR"><button type="button" id="whereB" aria-expanded="false"><span id="whereT"></span><span id="whereL"></span></button><button type="button" id="whereU" data-up set:html={bi('Top ↑', '顶部 ↑')} /></div><div id="whereList" hidden></div></div>
 <div id="qbar" role="toolbar" aria-label="Selection"><button type="button" id="qCard"></button><button type="button" id="qX"></button></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box"><div id="mbody"></div><div class="row lab"><span id="mnote"></span><button type="button" id="mclose"></button></div></div></div>
-<script type="application/json" id="wim-essay" set:html={JSON.stringify({ url, urlZh, t: a.title, zt: zhTitle, no: a.no }).replace(/</g, '\\u003c')} />
+<script type="application/json" id="wim-essay" set:html={JSON.stringify({ url, urlZh, t: a.title, zt: zhTitle, no: a.no, slug: a.slug, q: a.question, zq: zhQ, l: lensEn, zl: lensZh }).replace(/</g, '\\u003c')} />
 
 <style is:global>
 html{scroll-padding-top:40px}
@@ -233,7 +234,7 @@ html:not([data-theme=night]) .duo img.n,html[data-theme=night] .duo img.d{displa
 #related a:hover{transform:translateX(8px)}
 #related a>span:first-child{color:var(--dim)}
 #related a.plan{color:var(--dim);cursor:default}
-#share2{display:none;gap:22px;margin-top:40px;color:var(--dim);clear:both}
+#share2{display:none;flex-wrap:wrap;gap:4px 22px;margin-top:40px;color:var(--dim);clear:both}
 #share2 button{color:var(--ink)}
 .mobnote{display:none}
 @media(max-width:1180px){
@@ -261,14 +262,27 @@ html:not([data-theme=night]) .duo img.n,html[data-theme=night] .duo img.d{displa
 #modal.show{display:flex}
 #modal .box{max-width:min(1000px,96vw);max-height:92vh;overflow:auto;background:var(--paper);padding:22px}
 #modal .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;gap:16px;color:var(--dim)}
-#modal .row button{color:var(--ink)}
+#modal .row button{color:var(--ink);flex:none}
+#modal .box:has(.cardbox){width:min(640px,96vw)}
+/* the card and the words that change it: the picture keeps one height, so nothing below it moves */
+.cardbox{width:min(560px,100%);margin:0 auto}
+.cardbox .stage{height:min(62vh,640px);display:grid;place-items:center}
+.cardbox .stage img{height:auto;width:min(100%,min(62vh,640px) * var(--ar));aspect-ratio:var(--ar);opacity:0;transition:opacity .4s;box-shadow:0 0 0 1px var(--line)}
+.cardbox .stage.ready img{opacity:1}
+.cbar,.cact{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:16px;font-size:17px;line-height:24px}
+.cbar .pair:first-child{padding-left:0}.cbar .pair:first-child::before{display:none}
+.cact{gap:6px 28px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.cact button{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.cact button:disabled{opacity:.4}
+@media(max-width:700px){#modal{padding:12px}#modal .box{padding:16px}.cardbox{width:min(560px,calc(100vw - 56px))}.cardbox .stage{height:54vh}.cardbox .stage img{width:min(100%,54vh * var(--ar))}.cbar{gap:0 26px;margin-top:8px}.cact{margin-top:10px}.cact button{padding:6px 0}}
 #modal img,#modal svg{display:block;max-width:100%;height:auto;margin:0 auto}
 </style>
 
 <script>
 import qrcode from 'qrcode-generator';
-import { initCommon, state, $, glide, toast, tx, PALETTE } from '../../scripts/common';
-const E = JSON.parse($('wim-essay').textContent || '{}') as { url: string; urlZh: string; t: string; zt: string; no: string };
+import { initCommon, state, $, glide, toast, tx } from '../../scripts/common';
+import { cardPanel } from '../../scripts/card';
+const E = JSON.parse($('wim-essay').textContent || '{}') as { url: string; urlZh: string; t: string; zt: string; no: string; slug: string; q: string; zq: string; l: string; zl: string };
 initCommon();
 const link = () => (state.lang === 'zh' ? E.urlZh : E.url);
 const title = () => (state.lang === 'zh' ? E.zt : E.t);
@@ -299,7 +313,7 @@ addEventListener('wim:lang', () => {
 });
 
 function labels() {
-  $('qCard').textContent = tx('Quote card', '生成引用卡片');
+  $('qCard').textContent = tx('Make a card', '生成卡片');
   $('qX').textContent = tx('Share on X', '分享到 X');
   $('mclose').textContent = tx('Close', '关闭');
   requestAnimationFrame(placeNotes);
@@ -445,7 +459,8 @@ function modal(node: Node, note?: string) {
   $('modal').classList.add('show');
 }
 function share(k: string, quote?: string) {
-  if (k === 'x') window.open('https://x.com/intent/post?text=' + encodeURIComponent(quote ? '“' + quote + '” — ' + title() : title() + ' — Whereismarx') + '&url=' + encodeURIComponent(link()), '_blank', 'noopener');
+  if (k === 'card') card();
+  else if (k === 'x') window.open('https://x.com/intent/post?text=' + encodeURIComponent(quote ? '“' + quote + '” — ' + title() : title() + ' — Whereismarx') + '&url=' + encodeURIComponent(link()), '_blank', 'noopener');
   else if (k === 'in') window.open('https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link()), '_blank', 'noopener');
   else if (k === 'copy') navigator.clipboard.writeText(link()).then(() => toast(tx('Link copied', '链接已复制')), () => toast(link()));
   else if (k === 'wx') {
@@ -471,7 +486,12 @@ document.addEventListener('copy', (e) => {
 const qbar = $('qbar');
 let qtext = '';
 document.addEventListener('mouseup', () => setTimeout(() => {
-  const s = getSelection(), t = String(s).trim();
+  const s = getSelection();
+  let t = String(s).trim();
+  if (s?.rangeCount) { // without the numbers of the references
+    const d = document.createElement('div'); d.append(s.getRangeAt(0).cloneContents());
+    if (d.querySelector('.ref')) { d.querySelectorAll('.ref').forEach((r) => r.remove()); t = d.textContent!.trim(); }
+  }
   if (!s || t.length < 8 || t.length > 320 || !$('text').contains(s.anchorNode)) { qbar.style.display = 'none'; return; }
   const r = s.getRangeAt(0).getBoundingClientRect();
   qtext = t;
@@ -481,50 +501,12 @@ document.addEventListener('mouseup', () => setTimeout(() => {
 }, 10));
 document.addEventListener('mousedown', (e) => { if (!qbar.contains(e.target as Node)) qbar.style.display = 'none'; });
 $('qX').onclick = () => { share('x', qtext); qbar.style.display = 'none'; };
-$('qCard').onclick = () => { qbar.style.display = 'none'; quoteCard(qtext); };
+$('qCard').onclick = () => { qbar.style.display = 'none'; card(qtext); };
 
-function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
-  const cjk = /[\u3000-\u9fff]/.test(text), parts = cjk ? [...text] : text.split(' '), lines: string[] = [];
-  let cur = '';
-  parts.forEach((w) => { const t = cur ? (cjk ? cur + w : cur + ' ' + w) : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
-  if (cur) lines.push(cur);
-  return lines;
-}
-async function quoteCard(t: string) {
-  const c = document.createElement('canvas'), W = 1200, H = 1500;
-  c.width = W; c.height = H;
-  const x = c.getContext('2d')!, p = PALETTE[state.theme], F = '"Cormorant Garamond Variable","Noto Serif SC Variable",serif';
-  x.fillStyle = p.s1; x.fillRect(0, 0, W, H);
-  // the tall drawing starts at (60, -1400); the card shows it from 75 across, down to the grass at 930; its wall is 690 wide between margins
-  const k = W / 1050, X0 = 75, FOOT = 930, art = new Image(); art.src = document.querySelector<SVGElement>('#scene .tall image.' + state.theme)!.dataset.src!;
-  await art.decode().then(() => x.drawImage(art, (60 - X0) * k, H - (FOOT + 1400) * k, 1080 * k, 2430 * k)).catch(() => {});
-  const own = document.querySelector<SVGGElement>('#scene .tall .lp.on'), at = own?.getAttribute('transform')?.match(/translate\(([\d.]+) ([\d.]+)\)/);
-  if (at) {
-    const lx = (+at[1] - X0) * k, ly = H - (FOOT - +at[2]) * k;
-    if (state.theme === 'night') { const g = x.createRadialGradient(lx, ly, 0, lx, ly, 62 * k); g.addColorStop(0, 'rgba(242,184,108,.55)'); g.addColorStop(1, 'rgba(242,184,108,0)'); x.fillStyle = g; x.fillRect(lx - 62 * k, ly - 62 * k, 124 * k, 124 * k); }
-    x.fillStyle = '#f6c27a'; x.fillRect(lx - 3 * k, ly - 4.3 * k, 6 * k, 8.6 * k);
-  }
-  x.fillStyle = p.ink; x.globalAlpha = 0.75; x.font = '500 30px ' + F; x.fillText((E.no && /\d/.test(E.no) ? 'No.' + E.no + ' — ' : '') + 'Whereismarx', 90, 130); x.globalAlpha = 1;
-  const zh = /[\u3000-\u9fff]/.test(t), fs = t.length < (zh ? 40 : 90) ? (zh ? 62 : 74) : t.length < (zh ? 80 : 170) ? (zh ? 50 : 60) : (zh ? 40 : 48);
-  x.font = (zh ? '300 ' : '400 ') + fs + 'px ' + F;
-  let y = 230 + fs;
-  wrapLines(x, '“' + t + '”', 690).forEach((l) => { x.fillText(l, 90, y); y += fs * (zh ? 1.5 : 1.12); });
-  x.globalAlpha = 0.8; x.font = '500 34px ' + F; x.fillText('— ' + (state.lang === 'zh' ? '《' + E.zt + '》' : E.t), 90, y + 40); x.globalAlpha = 1;
-  x.globalAlpha = 0.8; x.font = '500 26px ' + F; x.fillText('whereismarx.com', 90, H - (FOOT - 622) * k - 40); x.globalAlpha = 1;
-  c.toBlob((b) => {
-    const img = new Image(); img.src = URL.createObjectURL(b!); img.alt = 'Quote card'; img.style.width = 'min(420px,80vw)';
-    const wrap = document.createElement('div'); wrap.appendChild(img);
-    const file = new File([b!], 'whereismarx-quote.png', { type: 'image/png' });
-    const act = document.createElement('div'); act.className = 'lab'; act.style.cssText = 'display:flex;gap:18px;justify-content:center;margin-top:14px';
-    const dl = document.createElement('a'); dl.href = img.src; dl.download = 'whereismarx-quote.png'; dl.textContent = tx('Download', '下载图片');
-    act.appendChild(dl);
-    if ((navigator as any).canShare?.({ files: [file] })) {
-      const sh = document.createElement('button'); sh.type = 'button'; sh.textContent = tx('Share', '分享'); sh.onclick = () => navigator.share({ files: [file], title: title(), url: link() }).catch(() => {});
-      act.appendChild(sh);
-    }
-    wrap.appendChild(act);
-    modal(wrap);
-  }, 'image/png');
+/* the essay, or the passage selected, as a picture to post (src/scripts/card.ts) */
+function card(quote = '') {
+  const zh = state.lang === 'zh';
+  modal(cardPanel({ slug: E.slug, no: E.no || '', url: link(), title: title(), line: (zh ? E.zq : E.q) || '', lens: zh ? E.zl : E.l, zh }, quote.replace(/\s+/g, ' '), (t) => ($('mnote').textContent = t)), $('mnote').textContent || '');
 }
 
 /* figures open larger */
