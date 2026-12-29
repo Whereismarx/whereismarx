@@ -34,11 +34,11 @@ def bars(ttl,nt,rows,x0,k,step=38,y0=78,col=lambda r:PALE,tot=249):
 
 def f1():
     W,H=(296,108); b=lambda x,y,h,s=False: box(x+W/2,y+H/2,W,H,h,s); xl,xr,ya,yb=24,440,60,252
-    o=MARK+title(t('追问得到的知识，到不了推动追问的理由','What questioning learns never reaches the reason that drives it'))
+    o=MARK+title(t('追问得到的知识，到不了推动追问的原因','What questioning learns never reaches the cause that drives it'))
     o+=ln('M172 252V170')+ln('M320 114H438')+ln('M588 168V250')+ln('M440 306H392M368 306H320',False,dash=True)+ln('M388 292L380 320M380 292L372 320',False)
     for x,y,h,s,p,n,d in ((xl,ya,BLUE,0,t('施动者的位置','The place of the agent'),t('$　主角','$   The protagonist'),t('规则在他身上行不通','The rule does not work on him')),
       (xr,ya,'#7688A1',0,t('他者的位置','The place of the other'),t('S1　规则','S1   The rule'),t('直接宣布，不给理由','Announced outright, no reason given')),
-      (xl,yb,OCHRE,1,t('真理的位置','The place of truth'),t('a　缺失的理由','a   The missing reason'),t('推动追问，主角自己看不见','Drives the questioning, unseen by him')),
+      (xl,yb,OCHRE,1,t('真理的位置','The place of truth'),t('a　追问的原因','a   The cause of questioning'),t('推动追问，主角自己看不见','Drives the questioning, unseen by him')),
       (xr,yb,GREEN,0,t('产物的位置','The place of the product'),t('S2　反转','S2   The twist'),t('说明如何运作，不说为什么','Says how it works, not why'))):
         o+=b(x,y,h,s)+tx(x+16,y+25,p,S.Q,QUIET)+tx(x+16,y+55,n,S.T+1,w=600)+tx(x+16,y+84,d)
     o+=tx(379,103,t('追问','questions'),S.Q,QUIET,'middle')+tx(184,216,t('推动','drives'),S.Q,QUIET)+tx(600,216,t('交出','yields'),S.Q,QUIET)+tx(380,346,t('没有通路','no way through'),S.Q,QUIET,'middle')
