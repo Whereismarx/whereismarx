@@ -1,0 +1,6 @@
+---
+import Essay from '../../[year]/[slug].astro';
+import { essayPaths } from '../../../lib/content';
+export const getStaticPaths = essayPaths;
+---
+<Essay {...Astro.props} />

@@ -1,11 +1,12 @@
 /* Going from one page to another, the camera moves: every page looks at the same building, only from another framing.
    The move is played on the page being left; the next page then opens on exactly the framing where it ended. */
 import { root, store } from './common';
+import { bare } from '../lib/lang';
 
 type Kind = 'home' | 'hero';
 type View = { s: number; x: number; y: number }; // screen = drawing * s + (x, y)
 const T = 1150, EASE = 'cubic-bezier(.62,0,.18,1)';
-const kindOf = (path: string): Kind | null => (path === '/' ? 'home' : /^\/(about|essays\/[^/]+)\/?$/.test(path) ? 'hero' : null);
+const kindOf = (path: string): Kind | null => (bare(path) === '/' ? 'home' : /^\/(about|(\d{4}|undated)\/[^/]+)\/?$/.test(bare(path)) ? 'hero' : null);
 let played: Animation[] = [], busy = false;
 
 /* sizes the next page will have, read from the shared style sheet */
@@ -62,8 +63,8 @@ function play(url: string, to: Kind): boolean {
     { paddingLeft: side + 'px', paddingRight: side + (to === 'hero' ? m0.bar : -Math.min(m0.bar, innerWidth - root.clientWidth)) + 'px', transform: `translateY(${-head.getBoundingClientRect().top}px)` },
   ]);
   // the window of the essay being opened is the one that burns brightest
-  const slug = url.match(/\/essays\/([^/?#]+)/)?.[1];
-  if (slug) svg.querySelectorAll<SVGGElement>('.lp').forEach((l) => l.classList.toggle('on', l.dataset.slug === slug));
+  const path = bare(url).replace(/\/$/, '');
+  if (svg.querySelector(`.lp[data-path="${CSS.escape(path)}"]`)) svg.querySelectorAll<SVGGElement>('.lp').forEach((l) => l.classList.toggle('on', l.dataset.path === path));
   return true;
 }
 

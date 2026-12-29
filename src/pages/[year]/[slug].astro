@@ -4,16 +4,15 @@ import Base from '../../layouts/Base.astro';
 import Scene from '../../components/Scene.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import { getEssays, relatedFor, LENSES, LZ, REL_ZH, weight, ym, ymd, type Essay } from '../../lib/content';
+import { langOf, inLang } from '../../lib/lang';
+import { getEssays, essayPaths, relatedFor, LENSES, LZ, REL_ZH, weight, ym, ymd, type Essay } from '../../lib/content';
 import type { Rendered } from '../../lib/render';
 
-export async function getStaticPaths() {
-  const list = await getEssays();
-  return list.filter((a) => a.status !== 'forthcoming').map((a) => ({ params: { slug: a.slug }, props: { slug: a.slug } }));
-}
+export const getStaticPaths = essayPaths;
+const lang = langOf(Astro.url.pathname);
 const list = await getEssays();
 const a = list.find((x) => x.slug === Astro.props.slug) as Essay;
-const url = new URL('/essays/' + a.slug, Astro.site).href;
+const url = new URL(a.path, Astro.site).href, urlZh = new URL(inLang(a.path, 'zh'), Astro.site).href;
 const zhTitle = a.zhTitle || a.title;
 const zhQ = a.zhQuestion || a.question;
 const both = !!(a.en && a.zh);
@@ -38,7 +37,7 @@ const toc = (r: Rendered) => r.heads.map((h) => `<a href="#${h.id}"><span>${esc(
 const desc = a.question || a.zhQuestion || a.title;
 const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 ---
-<Base title={a.title + ' — Whereismarx'} titleZh={zhTitle + ' — Whereismarx'} description={desc} image={ogImage}>
+<Base title={a.title + ' — Whereismarx'} titleZh={zhTitle + ' — Whereismarx'} description={desc} descriptionZh={a.zhQuestion || desc} image={ogImage} translated={!!(a.zh || a.zhTitle)}>
 <section class="hero">
   <Scene id="scene" on={a.slug} />
   <Header current="essay" />
@@ -94,7 +93,7 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
     {rel.length > 0 && (
       <section id="related"><span class="lab" set:html={bi('Continue through the archive', '沿着档案继续读')} />
         {rel.map(({ e, type }) => (
-          <a href={e.status === 'forthcoming' ? undefined : '/essays/' + e.slug} class={e.status === 'forthcoming' ? 'plan' : ''} data-plan={e.status === 'forthcoming' ? '1' : undefined}>
+          <a href={e.status === 'forthcoming' ? undefined : inLang(e.path, lang)} class={e.status === 'forthcoming' ? 'plan' : ''} data-plan={e.status === 'forthcoming' ? '1' : undefined}>
             <span class="lab" set:html={bi('↳ ' + (type === 'shares' ? 'shares a lens' : type), '↳ ' + REL_ZH[type])} />
             <span set:html={bi(esc(e.title + (e.status === 'forthcoming' ? ' (forthcoming)' : '')), esc((e.zhTitle || e.title) + (e.status === 'forthcoming' ? '（待写）' : '')))} />
           </a>
@@ -118,7 +117,7 @@ const ogImage = ((a.en || a.zh)?.html.match(/<img src="([^"]+)"/) || [])[1];
 <div id="where" class="lab"><div id="whereR"><button type="button" id="whereB" aria-expanded="false"><span id="whereT"></span><span id="whereL"></span></button><button type="button" id="whereU" data-up set:html={bi('Top ↑', '顶部 ↑')} /></div><div id="whereList" hidden></div></div>
 <div id="qbar" role="toolbar" aria-label="Selection"><button type="button" id="qCard"></button><button type="button" id="qX"></button></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="box"><div id="mbody"></div><div class="row lab"><span id="mnote"></span><button type="button" id="mclose"></button></div></div></div>
-<script type="application/json" id="wim-essay" set:html={JSON.stringify({ url, t: a.title, zt: zhTitle, no: a.no }).replace(/</g, '\\u003c')} />
+<script type="application/json" id="wim-essay" set:html={JSON.stringify({ url, urlZh, t: a.title, zt: zhTitle, no: a.no }).replace(/</g, '\\u003c')} />
 
 <style is:global>
 html{scroll-padding-top:40px}
@@ -259,8 +258,9 @@ html[data-theme=night] #text figure.chart img,html[data-theme=night] #modal img.
 <script>
 import qrcode from 'qrcode-generator';
 import { initCommon, state, $, glide, toast, tx, PALETTE } from '../../scripts/common';
-const E = JSON.parse($('wim-essay').textContent || '{}') as { url: string; t: string; zt: string; no: string };
+const E = JSON.parse($('wim-essay').textContent || '{}') as { url: string; urlZh: string; t: string; zt: string; no: string };
 initCommon();
+const link = () => (state.lang === 'zh' ? E.urlZh : E.url);
 const title = () => (state.lang === 'zh' ? E.zt : E.t);
 
 /* switching language keeps the reader at the same point of the same section */
@@ -435,12 +435,12 @@ function modal(node: Node, note?: string) {
   $('modal').classList.add('show');
 }
 function share(k: string, quote?: string) {
-  if (k === 'x') window.open('https://x.com/intent/post?text=' + encodeURIComponent(quote ? '“' + quote + '” — ' + title() : title() + ' — Whereismarx') + '&url=' + encodeURIComponent(E.url), '_blank', 'noopener');
-  else if (k === 'in') window.open('https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(E.url), '_blank', 'noopener');
-  else if (k === 'copy') navigator.clipboard.writeText(E.url).then(() => toast(tx('Link copied', '链接已复制')), () => toast(E.url));
+  if (k === 'x') window.open('https://x.com/intent/post?text=' + encodeURIComponent(quote ? '“' + quote + '” — ' + title() : title() + ' — Whereismarx') + '&url=' + encodeURIComponent(link()), '_blank', 'noopener');
+  else if (k === 'in') window.open('https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link()), '_blank', 'noopener');
+  else if (k === 'copy') navigator.clipboard.writeText(link()).then(() => toast(tx('Link copied', '链接已复制')), () => toast(link()));
   else if (k === 'wx') {
     const d = document.createElement('div');
-    const q = qrcode(0, 'M'); q.addData(E.url); q.make();
+    const q = qrcode(0, 'M'); q.addData(link()); q.make();
     d.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
     const s = d.firstElementChild as SVGElement; s.style.width = '240px'; s.style.background = '#fff';
     modal(d, tx('Scan with WeChat to open on your phone, then share from there.', '用微信扫码，在手机上打开后转发。'));
@@ -452,7 +452,7 @@ document.querySelectorAll<HTMLElement>('[data-sh]').forEach((b) => (b.onclick = 
 document.addEventListener('copy', (e) => {
   const s = getSelection(), t = String(s);
   if (!s || !t.trim() || !$('text').contains(s.anchorNode)) return;
-  e.clipboardData!.setData('text/plain', t + '\n\n— ' + (state.lang === 'zh' ? '《' + E.zt + '》' : E.t) + ', Whereismarx\n' + E.url);
+  e.clipboardData!.setData('text/plain', t + '\n\n— ' + (state.lang === 'zh' ? '《' + E.zt + '》' : E.t) + ', Whereismarx\n' + link());
   e.preventDefault();
   toast(tx('Copied with source attached', '已复制，并附上出处'));
 });
@@ -509,7 +509,7 @@ async function quoteCard(t: string) {
     const dl = document.createElement('a'); dl.href = img.src; dl.download = 'whereismarx-quote.png'; dl.textContent = tx('Download', '下载图片');
     act.appendChild(dl);
     if ((navigator as any).canShare?.({ files: [file] })) {
-      const sh = document.createElement('button'); sh.type = 'button'; sh.textContent = tx('Share', '分享'); sh.onclick = () => navigator.share({ files: [file], title: title(), url: E.url }).catch(() => {});
+      const sh = document.createElement('button'); sh.type = 'button'; sh.textContent = tx('Share', '分享'); sh.onclick = () => navigator.share({ files: [file], title: title(), url: link() }).catch(() => {});
       act.appendChild(sh);
     }
     wrap.appendChild(act);

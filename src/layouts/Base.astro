@@ -5,36 +5,44 @@ import '../styles/global.css';
 import garamond from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url';
 import Analytics from '@vercel/analytics/astro';
 
-interface Props { title: string; titleZh?: string; description?: string; image?: string; bodyClass?: string }
-const { title, titleZh = title, description = 'Whereismarx — an observatory archive of essays read through six lenses: desire, norm, value, impermanence, sign and form.', image = '/images/og.png', bodyClass } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+import { langOf, inLang } from '../lib/lang';
+interface Props { title: string; titleZh?: string; description?: string; descriptionZh?: string; translated?: boolean; image?: string; bodyClass?: string }
+const { title, titleZh = title, description = 'Whereismarx — an observatory archive of essays read through six lenses: desire, norm, value, impermanence, sign and form.', descriptionZh, translated = true, image = '/images/og.png', bodyClass } = Astro.props;
+const lang = langOf(Astro.url.pathname), zh = lang === 'zh';
+const here = Astro.url.pathname.replace(/(.)\/$/, '$1');
+const at = (l: 'en' | 'zh') => new URL(inLang(here, l), Astro.site).href;
+const canonical = zh && !translated ? at('en') : at(lang); // without a translation the English address is the one that counts
+const shownTitle = zh ? titleZh : title;
+const shownDesc = zh ? descriptionZh || '一座观测档案：用欲望、规则、价值、无常、符号、形式六个视角阅读的文章。' : description;
 ---
 <!DOCTYPE html>
-<html lang="en" data-lang="en" data-theme="night" data-title-en={title} data-title-zh={titleZh}>
+<html lang={zh ? 'zh-CN' : 'en'} data-lang={lang} data-theme="night" data-title-en={title} data-title-zh={titleZh}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<meta name="description" content={description}>
+<title>{shownTitle}</title>
+<meta name="description" content={shownDesc}>
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#2b3a47">
 <link rel="expect" href="#scene" blocking="render">
 <link rel="preload" as="font" type="font/woff2" href={garamond} crossorigin>
 <link rel="canonical" href={canonical}>
+{translated && <><link rel="alternate" hreflang="en" href={at('en')}><link rel="alternate" hreflang="zh" href={at('zh')}><link rel="alternate" hreflang="x-default" href={at('en')}></>}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Whereismarx">
-<meta property="og:title" content={title}>
-<meta property="og:description" content={description}>
+<meta property="og:title" content={shownTitle}>
+<meta property="og:locale" content={zh ? 'zh_CN' : 'en_US'}>
+<meta property="og:description" content={shownDesc}>
 <meta property="og:url" content={canonical}>
 {image && <meta property="og:image" content={new URL(image, Astro.site)}>}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="Whereismarx" href="/rss.xml">
 <script is:inline>
-/* Before the first paint: restore this visit's language, day/night and motion choices. */
+/* Before the first paint: the language the address asks for, this visit's day/night and motion choices. */
 (function(){
   var g=function(k){try{return sessionStorage.getItem(k)}catch(e){return null}};
-  var r=document.documentElement,l=g('wim-lang')||'en',t=g('wim-theme')||'night';
+  var r=document.documentElement,l=/^\/zh(\/|$)/.test(location.pathname)?'zh':'en',t=g('wim-theme')||'night';
   r.dataset.lang=l;r.dataset.theme=t;
   if(l==='zh'){document.title=r.dataset.titleZh}
   if(t==='day'){var d={s1:'#9da6ab',s2:'#9da6ab',r1:'#b4bec5',r2:'#9da6ab',r3:'#9aa6b8',r4:'#1d2634',under:'#6f7b92',ink:'#17212c',dim:'#47566a',paper:'#e9edee',panel:'rgba(246,249,249,.60)',line:'rgba(23,33,44,.16)',lampo:'0'};for(var k in d)r.style.setProperty('--'+k,d[k]);document.querySelector('meta[name=theme-color]').content='#9da6ab'}
@@ -44,7 +52,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
 })();
 </script>
-<script type="speculationrules" is:inline>{"prefetch":[{"where":{"or":[{"href_matches":"/"},{"href_matches":"/about"},{"href_matches":"/essays/*"}]},"eagerness":"moderate"}]}</script>
+<script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/keystatic*"}},{"not":{"href_matches":"/rss.xml"}},{"not":{"href_matches":"/images/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body class={bodyClass}>
 <a class="skip" href="#text">Skip to text</a>

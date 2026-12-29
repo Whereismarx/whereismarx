@@ -2,14 +2,17 @@
 import Base from '../layouts/Base.astro';
 import Scene from '../components/Scene.astro';
 import Header from '../components/Header.astro';
+import { langOf, inLang } from '../lib/lang';
 import { getEssays, getAbout, strongLinks, LENSES, LZ, weight, ym } from '../lib/content';
 
+const lang = langOf(Astro.url.pathname);
 const list = await getEssays();
 const about = await getAbout();
 const strong = strongLinks(list);
 const idx = new Map(list.map((a, i) => [a.slug, i]));
 const data = list.map((a) => ({
   s: a.slug,
+  p: a.path,
   t: a.title,
   zt: a.zhTitle || a.title,
   q: a.question || a.title,
@@ -37,7 +40,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 <h1 class="sr">Whereismarx</h1>
 <section id="card" aria-live="polite"><div class="in">
-  <a href={first ? '/essays/' + first.slug : '/about'} id="clink"><span id="cq" class="bi b"><span class="en"><span class="cm lab" id="cmE"></span><span id="cqE">{first ? first.question || first.title : about.question}</span></span><span class="zh"><span class="cm lab" id="cmZ"></span><span id="cqZ">{first ? first.zhQuestion || first.question : about.questionZh}</span></span></span><span id="ct"><span class="bi"><span class="en"><span id="ctE">{first ? first.title : 'About'}</span><span class="ar" aria-hidden="true">→</span></span><span class="zh"><span id="ctZ">{first ? first.zhTitle || first.title : '关于'}</span><span class="ar" aria-hidden="true">→</span></span></span></span></a>
+  <a href={inLang(first ? first.path : '/about', lang)} id="clink"><span id="cq" class="bi b"><span class="en"><span class="cm lab" id="cmE"></span><span id="cqE">{first ? first.question || first.title : about.question}</span></span><span class="zh"><span class="cm lab" id="cmZ"></span><span id="cqZ">{first ? first.zhQuestion || first.question : about.questionZh}</span></span></span><span id="ct"><span class="bi"><span class="en"><span id="ctE">{first ? first.title : 'About'}</span><span class="ar" aria-hidden="true">→</span></span><span class="zh"><span id="ctZ">{first ? first.zhTitle || first.title : '关于'}</span><span class="ar" aria-hidden="true">→</span></span></span></span></a>
   <div id="cr" class="readout" aria-label="Lenses used"></div>
 </div></section>
 
@@ -55,7 +58,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
   <div id="rows">
     {list.length === 0 && <p class="empty lab" set:html={bi('The archive is being catalogued.', '档案正在编目中。')} />}
     {list.map((a, i) => (
-      <a class={'row' + (a.status === 'forthcoming' ? ' plan' : '')} href={a.status === 'forthcoming' ? undefined : '/essays/' + a.slug} data-i={i} role="link" tabindex="0">
+      <a class={'row' + (a.status === 'forthcoming' ? ' plan' : '')} href={a.status === 'forthcoming' ? undefined : inLang(a.path, lang)} data-i={i} role="link" tabindex="0">
         <span class={'no lab' + (a.status === 'draft' ? ' draftmark' : '')}>{a.status === 'draft' ? 'draft' : a.no}</span>
         <span class="ti"><span class="tt bi"><span class="en">{a.title + (a.fiction ? ' †' : '')}{a.status !== 'forthcoming' && <span class="go" aria-hidden="true">{'\u00a0'}→</span>}</span><span class="zh">{(a.zhTitle || a.title) + (a.fiction ? ' †' : '')}{a.status !== 'forthcoming' && <span class="go" aria-hidden="true">{'\u00a0'}→</span>}</span></span></span>
         <span class="ln lab"><span class="lm bi"><span class="en">{a.main.slice(0, 3).toLowerCase()}</span><span class="zh">{LZ[a.main][0]}</span></span><span class="rt bi"><span class="en"></span><span class="zh"></span></span></span>
@@ -193,7 +196,7 @@ body.home .site-head>*{pointer-events:auto}
 </style>
 
 <script>
-import { initCommon, state, $, root, glide, toast, tx } from '../scripts/common';
+import { initCommon, state, $, root, glide, toast, tx, inLang } from '../scripts/common';
 import { go } from '../scripts/camera';
 type Row = { s: string; t: string; zt: string; q: string; zq: string; m: string[]; a: string[]; ym: string; no: string; min: number; fic: boolean; plan: boolean; draft: boolean; rel: [number, string][] };
 const L = ['Desire', 'Norm', 'Value', 'Impermanence', 'Sign', 'Form'];
@@ -269,7 +272,7 @@ function fill(i: number) {
   setZh($('cqZ'), a.zq);
   $('ctE').textContent = a.t + (a.plan ? ' (forthcoming)' : '');
   $('ctZ').textContent = a.zt + (a.plan ? '（待写）' : '');
-  ($('clink') as HTMLAnchorElement).href = a.plan ? '#' : '/essays/' + a.s;
+  ($('clink') as HTMLAnchorElement).href = a.plan ? '#' : inLang(a.p, state.lang);
   $('cr').innerHTML = L.map((l) => { const w = wt(a, l); return '<div><u class="' + (w === 2 ? 'm' : w === 1 ? 'a' : '') + '"></u><em class="lab bi"><span class="en">' + l.slice(0, 3).toLowerCase() + '</span><span class="zh">' + LZ[l][0] + '</span></em></div>'; }).join('');
   fit();
   shown = i;
@@ -302,13 +305,13 @@ rowsEl.forEach((el, i) => {
   el.onmouseenter = () => { if (canHover.matches) show(i); };
   el.onmouseleave = () => { if (canHover.matches) show(-1); };
   if (A[i].plan) el.onclick = () => toast(tx('Forthcoming — not yet written', '待写 —— 尚未完成'));
-  el.onkeydown = (e) => { if (e.key === 'Enter' && !A[i].plan) { e.preventDefault(); go('/essays/' + A[i].s); } };
+  el.onkeydown = (e) => { if (e.key === 'Enter' && !A[i].plan) { e.preventDefault(); go(inLang(A[i].p, state.lang)); } };
 });
 lampEls.forEach((g) => {
   const i = A.findIndex((x) => x.s === g.dataset.slug);
   g.onmouseenter = () => { if (canHover.matches) show(i); };
   g.onmouseleave = () => { if (canHover.matches) show(-1); };
-  g.onclick = () => { if (!canHover.matches && shown !== i) { feat = i; card(i); } else if (!A[i].plan) go('/essays/' + A[i].s); };
+  g.onclick = () => { if (!canHover.matches && shown !== i) { feat = i; card(i); } else if (!A[i].plan) go(inLang(A[i].p, state.lang)); };
 });
 $('clink').onclick = (e) => { if (shown !== null && A[shown]?.plan) { e.preventDefault(); toast(tx('Forthcoming — not yet written', '待写 —— 尚未完成')); } };
 $('clink').onmouseenter = () => (hoverCard = true);

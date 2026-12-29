@@ -129,7 +129,12 @@ export default config({
       schema: {
         title: fields.slug({
           name: { label: 'Title', validation: { isRequired: true } },
-          slug: { label: 'URL', description: 'whereismarx.com/essays/…  (set once; changing it later breaks old links)' },
+          slug: { label: 'Folder 文件夹名', description: 'Only the name of the folder the essay is kept in. 只是存放用的文件夹名，不是网址。' },
+        }),
+        link: fields.text({
+          label: 'Short title for the link 链接短标题',
+          description: 'whereismarx.com/<year of Date>/<this>, e.g. 2026/at-whose-cost. Two to five English words, lower case, joined by hyphens. Decide it before publishing and leave it, and the year of the date, alone afterwards. Empty = the folder name. 发布前定好，发布后不要改；日期的年份也不要改。',
+          validation: { pattern: { regex: /^([a-z0-9]+(-[a-z0-9]+)*)?$/, message: 'Lower-case letters, digits and single hyphens only 只能用小写字母、数字和短横线' } },
         }),
         question: fields.text({
           label: 'Topic sentence',

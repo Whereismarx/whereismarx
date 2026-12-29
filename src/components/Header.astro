@@ -1,17 +1,19 @@
 ---
+import { langOf, inLang } from '../lib/lang';
 interface Props { current?: 'home' | 'about' | 'essay' }
 const { current = 'essay' } = Astro.props;
+const to = (p: string) => inLang(p, langOf(Astro.url.pathname));
 const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}</span><span class="zh">${zh}</span></span>`;
 ---
 <header class="site-head">
-  <a class="brand" href="/">Whereismarx<small class="lab" set:html={bi('Observatory archive · vol. 1', '观测档案 · 第一卷')} /></a>
+  <a class="brand" href={to('/')}>Whereismarx<small class="lab" set:html={bi('Observatory archive · vol. 1', '观测档案 · 第一卷')} /></a>
   <nav>
     {/* one evenly spaced row per language, both ending at the same point; the language switch never moves. The items are the same on every page */}
     <span class="bi navrows">
       {([['en', 'Archive', 'About', 'Day', 'Night'], ['zh', '档案', '关于', '昼', '夜']] as const).map(([l, ar, ab, d, n]) => (
         <span class={'navrow ' + l}>
-          <a href="/" class={current === 'home' ? 'cur' : ''} aria-current={current === 'home' ? 'page' : undefined} data-archive>{ar}</a>
-          <a href="/about" class={current === 'about' ? 'cur' : ''} aria-current={current === 'about' ? 'page' : undefined}>{ab}</a>
+          <a href={to('/')} class={current === 'home' ? 'cur' : ''} aria-current={current === 'home' ? 'page' : undefined} data-archive>{ar}</a>
+          <a href={to('/about')} class={current === 'about' ? 'cur' : ''} aria-current={current === 'about' ? 'page' : undefined}>{ab}</a>
           <span class="pair"><button type="button" data-set-theme="day">{d}</button><button type="button" data-set-theme="night">{n}</button></span>
         </span>
       ))}

@@ -1,4 +1,5 @@
 ---
+import { langOf, inLang, bare } from '../lib/lang';
 /* The building. Two drawings of the same place, in the same coordinates: a wide one for landscape
    windows and a tall one for phones. Every published essay is one lit window in the shelf at its foot;
    a forthcoming one is a window still dark. The six bays of the shelf are the six lenses, in order.
@@ -23,7 +24,7 @@ const essays = (await getEssays()).filter((a) => a.status !== 'draft');
   for (const gap of [34, 24, 15, 5]) for (let k = 0; k < n; k++) {
     const c = (h + k * 23) % n, x = 679 - BAY * (6 - bay) + COLS[c % COLS.length], y = ROWS[Math.floor(c / COLS.length)];
     if (lamps.some((l) => Math.hypot(l.x - x, l.y - y) < gap)) continue;
-    lamps.push({ slug: a.slug, lens: a.main, x, y, w: PW, plan });
+    lamps.push({ slug: a.slug, path: a.path, lens: a.main, x, y, w: PW, plan });
     return;
   }
 });
@@ -89,7 +90,7 @@ const STARS = Object.fromEntries(([['wide', 880, 260, -240, 860, 120, 1], ['tall
       <g clip-path={`url(#sky-${v.k})`}><g class="stars"><rect x="860" y={v.art[1]} width="300" height={690 - v.art[1]} fill={`url(#dusk-${v.k})`}/>
         {STARS[v.k].map((s) => <g opacity={s.o}><circle cx={s.x} cy={s.y} r={s.r} class={s.tw && 'tw'} style={s.tw && `animation-delay:-${s.tw}s`}/></g>)}</g><g class="meteors" style="opacity:var(--lampo)"></g></g>
       <g class="lamps">{lamps.map((l, i) => (
-        <g class={'lp' + (l.plan ? ' plan' : '') + (l.slug === on ? ' on' : '')} data-slug={l.slug} data-lens={l.lens} transform={`translate(${(l.x + v.dx).toFixed(1)} ${l.y}) scale(${v.lamp})`}>
+        <g class={'lp' + (l.plan ? ' plan' : '') + (l.slug === on ? ' on' : '')} data-slug={l.slug} data-path={l.path} data-lens={l.lens} transform={`translate(${(l.x + v.dx).toFixed(1)} ${l.y}) scale(${v.lamp})`}>
           {!l.plan && <g style="opacity:var(--lampo)"><g class="lamp" style={`animation-delay:-${(i * 1.7) % 7}s`}><circle r="40" fill={`url(#lg-${v.k})`}/></g></g>}
           <rect class="pane" x={-l.w / 2} y={-PH / 2} width={l.w} height={PH}/>
           <circle class="hit" r={v.hit} fill="transparent"/>
@@ -98,8 +99,8 @@ const STARS = Object.fromEntries(([['wide', 880, 260, -240, 860, 120, 1], ['tall
       {/* someone walking in, a lantern in hand: the only measure of how large the rest is */}
       <g class="walker" transform={`translate(${v.walker[0]} ${v.walker[1]}) scale(${v.walker[2]})`}>
         {/* he is the author: a click on him leads to About (the header has the same link for keyboards and screen readers) */}
-        <a class="me" href="/about" tabindex="-1">
-        {!Astro.url.pathname.startsWith('/about') && <circle class="reach" cx="0" cy="-9" r="28" fill="transparent"/>}
+        <a class="me" href={inLang('/about', langOf(Astro.url.pathname))} tabindex="-1">
+        {!bare(Astro.url.pathname).startsWith('/about') && <circle class="reach" cx="0" cy="-9" r="28" fill="transparent"/>}
         <text class="wl en" y="-27" text-anchor="middle">About</text><text class="wl zh" y="-27" text-anchor="middle">关于</text>
         <g style="opacity:var(--lampo)"><g class="lamp" style="animation-delay:-3.1s"><circle cx="3.1" cy="-7.2" r="22" fill={`url(#lg-${v.k})`}/></g></g>
         <g transform="scale(.2)">

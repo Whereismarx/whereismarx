@@ -8,7 +8,8 @@ export const LZ: Record<string, string> = { Desire: '欲望', Norm: '规则', Va
 export const REL_ZH: Record<string, string> = { extends: '延伸', contrasts: '对照', context: '背景', responds: '回应', shares: '同一视角' };
 
 export type Essay = {
-  slug: string;
+  slug: string; // the folder it is kept in
+  path: string; // its address: year and short title, e.g. /2026/at-whose-cost
   title: string;
   question: string;
   status: 'draft' | 'published' | 'forthcoming';
@@ -49,6 +50,7 @@ async function load(): Promise<Essay[]> {
     const readable = status !== 'forthcoming';
     out.push({
       slug,
+      path: '/' + ((e.date || '').slice(0, 4) || 'undated') + '/' + ((e as any).link?.trim() || slug),
       title: e.title || slug,
       question: (e.question || '').trim(),
       status,
@@ -84,6 +86,13 @@ async function load(): Promise<Essay[]> {
   });
   return out;
 }
+
+/** one page for every essay that can be read */
+export const essayPaths = async () =>
+  (await getEssays()).filter((a) => a.status !== 'forthcoming').map((a) => {
+    const [, year, slug] = a.path.split('/');
+    return { params: { year, slug }, props: { slug: a.slug } };
+  });
 
 export const weight = (a: Essay, l: string) => (a.main === l ? 2 : a.secondary.includes(l) ? 1 : 0);
 export const lensesOf = (a: Essay) => [a.main, ...a.secondary];

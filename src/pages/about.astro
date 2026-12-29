@@ -20,7 +20,7 @@ const LENS = [
 const lines = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/([?？])\s*(?=\S)/, '$1<br>').replace(/ (\S+)$/, '&nbsp;$1');
 const bi = (en: string, zh: string) => `<span class="bi"><span class="en">${en}</span><span class="zh">${zh}</span></span>`;
 ---
-<Base title="About — Whereismarx" titleZh="关于 — Whereismarx" description="About Marx, the observer behind Whereismarx, and the six lenses the archive is read through.">
+<Base title="About — Whereismarx" titleZh="关于 — Whereismarx" descriptionZh="关于 Whereismarx 背后的观测者 Marx，以及阅读这座档案的六个视角。" description="About Marx, the observer behind Whereismarx, and the six lenses the archive is read through.">
 <section class="hero">
   <Scene id="scene" />
   <Header current="about" />

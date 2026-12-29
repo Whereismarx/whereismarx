@@ -23,9 +23,9 @@ npm run dev
 
 ## 文件在哪
 
-- 文章：`src/content/essays/<网址>/`（`index.yaml` 信息、`content.mdoc` 英文正文、`zh/content.mdoc` 中文正文）
+- 文章：`src/content/essays/<文件夹名>/`（`index.yaml` 信息、`content.mdoc` 英文正文、`zh/content.mdoc` 中文正文）
 - 图片：`public/images/essays/`
-- 页面：`src/pages/`（首页 `index.astro`、文章 `essays/[slug].astro`、关于 `about.astro`）
+- 页面：`src/pages/`（首页 `index.astro`、文章 `[year]/[slug].astro`，中文版在 `zh/` 下，内容相同、关于 `about.astro`）
 - 后台字段：`keystatic.config.tsx`
 - 旧网站备份：`_old-site/`
 

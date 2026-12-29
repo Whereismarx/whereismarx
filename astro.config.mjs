@@ -17,13 +17,13 @@ export default defineConfig({
   vite: { build: { chunkSizeWarningLimit: 4000 } },
   // old addresses from the first version of the site
   redirects: {
-    '/zh': '/',
+    // before links were written as year and short title (2026-12)
+    '/essays/at-whose-cost': '/2026/at-whose-cost',
     '/en': '/',
-    '/zh/about': '/about',
     '/en/about': '/about',
-    '/zh/blog': '/',
+    '/zh/blog': '/zh',
     '/en/blog': '/',
-    '/zh/blog/20260413': '/',
+    '/zh/blog/20260413': '/zh',
     '/en/blog/20260413': '/',
   },
 });

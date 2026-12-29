@@ -1,7 +1,8 @@
 /* Shared behaviour on every page: language, day/night, motion and meteors. */
 import { initCamera } from './camera';
+import { langOf, inLang, type Lang } from '../lib/lang';
 
-export type Lang = 'en' | 'zh';
+export { inLang, type Lang };
 export type Theme = 'day' | 'night';
 
 export const root = document.documentElement;
@@ -21,7 +22,7 @@ export const PALETTE: Record<Theme, Record<string, string>> = {
 };
 
 export const state = {
-  lang: (store('wim-lang') as Lang) || 'en',
+  lang: langOf(location.pathname), // the address decides
   theme: (store('wim-theme') as Theme) || 'night',
 };
 
@@ -33,12 +34,21 @@ const mark = () => {
   document.querySelectorAll<HTMLElement>('[data-motion-zh]').forEach((i) => (i.textContent = still ? '关' : '开'));
 };
 
+/* links lead to pages in the language being read */
+const localize = () =>
+  document.querySelectorAll('a[href^="/"]:not([href^="//"])').forEach((a) => {
+    const h = a.getAttribute('href')!;
+    if (!/^\/(rss\.xml|images|keystatic)/.test(h)) a.setAttribute('href', inLang(h, state.lang));
+  });
+
 export function setLang(l: Lang) {
   if (l === state.lang) return;
   dispatchEvent(new CustomEvent('wim:beforelang', { detail: l }));
   state.lang = l;
-  store('wim-lang', l);
   root.dataset.lang = l;
+  root.lang = l === 'zh' ? 'zh-CN' : 'en';
+  history.replaceState(history.state, '', inLang(location.pathname, l) + location.search + location.hash);
+  localize();
   const t = l === 'zh' ? root.dataset.titleZh : root.dataset.titleEn;
   if (t) document.title = t;
   mark();
@@ -146,6 +156,7 @@ export function initCommon() {
       })
   );
   root.dataset.lang = state.lang;
+  localize();
   mark();
   document.querySelectorAll<SVGSVGElement>('.scene svg.art').forEach(sky);
   addEventListener('scroll', tint, { passive: true });
