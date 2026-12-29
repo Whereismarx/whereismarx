@@ -30,7 +30,15 @@ IN int slab(const V*lo,const V*hi,V o,V iv,float tm,float*tn,int*ax){float t1=(l
  if(c<a||c<1e-3f||a>tm)return 0;*tn=a;*ax=k;return 1;}
 /* ---- flared piers ---- */
 typedef struct{float cx,ax,fx,hx,z0,z1,fz;int id;float ny0,ny1,nx0,nx1,nd;}P;P pr[16];int np=0; // half width ax + fx*exp(-y/hx); front z0 - fz*exp
-IN float pd(const P*p,V q){float e=expf(-q.y/p->hx),e2=expf(-q.y/(p->hx*3.2f));float w=p->ax+p->fx*(.72f*e+.28f*e2);float dx=fabsf(q.x-p->cx)-w;float zf=p->z0-p->fz*e;float dz=fmaxf(zf-q.z,q.z-p->z1);float d=fmaxf(dx,dz);
+/* ---- the hanging slabs on the near pier: how far its face stands out at x,y. Their feet are cut on one slope, above
+   the words on the page; every third stands flat and far out, the others lean away from the light ---- */
+const float RM=9; // the furthest any slab comes out
+float slabs(float x,float y){
+ float p=TALL?19.5f:17,x0=TALL?-19:-39;int i=floorf((x0-x)/p);if(i<0||y<(TALL?120:78))return 0;float f=x0-x-i*p; // f 0..p from the right edge
+ float a=14*.0174533f,l=-((x-(TALL?-20:-40))*-sinf(a)+(y-(TALL?176:150))*cosf(a))+(hs(i,1,500)-.5f)*7,w,out;
+ if(i%3==1){w=p*(.80f-.22f*hs(i,2,501));out=5.0f+3.6f*hs(i,3,502);}else{w=p*(.90f-.10f*hs(i,2,501));out=1.5f+.25f*f;}
+ return out*ss(.30f,-.30f,fmaxf(fmaxf(-f,f-w),l));}
+IN float pd(const P*p,V q){float e=expf(-q.y/p->hx),e2=expf(-q.y/(p->hx*3.2f));float w=p->ax+p->fx*(.72f*e+.28f*e2);float dx=fabsf(q.x-p->cx)-w;float zf=p->z0-p->fz*e;float fr=zf-q.z;if(p->id==11&&q.y>70){if(fr>RM+.6f)fr-=RM;else{fr-=slabs(q.x,q.y);if(fr>.05f)fr=fmaxf(fr*.32f,.05f);}}float dz=fmaxf(fr,q.z-p->z1);float d=fmaxf(dx,dz);
  if(p->nd>0){float n=fmaxf(fmaxf(fmaxf(p->nx0-q.x,q.x-p->nx1),fmaxf(p->ny0-q.y,q.y-p->ny1)),q.z-(p->z0+p->nd));d=fmaxf(d,-n);}return d;}
 /* ---- ground ---- */
 float gh(float x,float z){if(SC==0)return 0;float a=20*(fbm(x*.0085f+3,z*.0075f+9,60,3)-.5f)*ss(20,140,z)+22*(fbm(x*.004f,z*.004f+2,61,2)-.5f);a+=.6f*(fbm(x*.09f,z*.09f,62,3)-.5f);
@@ -40,8 +48,8 @@ typedef struct{float t;V n;int mat,id;}H;
 int hit(V o,V d,float tm,H*h,int any){V iv=v(1/d.x,1/d.y,1/d.z);h->t=tm;int f=0;
  if(nb){int st[64],sp=0;st[sp++]=0;while(sp){N*q=&nd[st[--sp]];float tn;int ax;if(!slab(&q->lo,&q->hi,o,iv,h->t,&tn,&ax))continue;if(q->l>=0){st[sp++]=q->l;st[sp++]=q->r;continue;}
   for(int i=q->s;i<q->s+q->n;i++){B*c=&b[ord[i]];if(slab(&c->lo,&c->hi,o,iv,h->t,&tn,&ax)&&tn>1e-3f){h->t=tn;h->n=v(0,0,0);((float*)&h->n)[ax]=((float*)&d)[ax]>0?-1:1;h->mat=c->mat;h->id=c->id;f=1;if(any)return 1;}}}}
- for(int i=0;i<np;i++){P*p=&pr[i];float W=p->ax+p->fx;V lo=v(p->cx-W,-20,p->z0-p->fz),hi=v(p->cx+W,4000,p->z1);float tn;int ax;if(!slab(&lo,&hi,o,iv,h->t,&tn,&ax))continue;float t=fmaxf(tn,0);
-  for(int k=0;k<420&&t<h->t;k++){V q=add(o,mul(d,t));if(q.y<-20||q.y>4000||q.z>p->z1+1||fabsf(q.x-p->cx)>W+1){if(k>0&&t>tn+2)break;}float e=pd(p,q);if(e<.012f+t*2e-5f){if(t<.05f&&k<2){t+=.05f;continue;}h->t=t;const float s=.05f;V n=v(pd(p,v(q.x+s,q.y,q.z))-pd(p,v(q.x-s,q.y,q.z)),pd(p,v(q.x,q.y+s,q.z))-pd(p,v(q.x,q.y-s,q.z)),pd(p,v(q.x,q.y,q.z+s))-pd(p,v(q.x,q.y,q.z-s)));h->n=nrm(n);h->mat=0;h->id=p->id;f=1;if(any)return 1;break;}t+=fmaxf(e*.8f,.02f);}}
+ for(int i=0;i<np;i++){P*p=&pr[i];float W=p->ax+p->fx;V lo=v(p->cx-W,-20,p->z0-p->fz-(p->id==11?RM+.5f:0)),hi=v(p->cx+W,4000,p->z1);float tn;int ax;if(!slab(&lo,&hi,o,iv,h->t,&tn,&ax))continue;float t=fmaxf(tn,0);
+  for(int k=0;k<1800&&t<h->t;k++){V q=add(o,mul(d,t));if(q.y<-20||q.y>4000||q.z>p->z1+1||fabsf(q.x-p->cx)>W+1){if(k>0&&t>tn+2)break;}float e=pd(p,q);if(e<.012f+t*2e-5f){if(t<.05f&&k<2){t+=.05f;continue;}h->t=t;const float s=.05f;V n=v(pd(p,v(q.x+s,q.y,q.z))-pd(p,v(q.x-s,q.y,q.z)),pd(p,v(q.x,q.y+s,q.z))-pd(p,v(q.x,q.y-s,q.z)),pd(p,v(q.x,q.y,q.z+s))-pd(p,v(q.x,q.y,q.z-s)));h->n=nrm(n);h->mat=0;h->id=p->id;f=1;if(any)return 1;break;}t+=fmaxf(e*.8f,.02f);}}
  if(SC==0){if(d.y<0){float t=-o.y/d.y;if(t>1e-3f&&t<h->t){h->t=t;h->n=v(0,1,0);h->mat=1;h->id=0;f=1;if(any)return 1;}}}
  else{float t=.05f,pt=0,pdif=1;for(int k=0;k<220&&t<h->t&&t<1600;k++){V q=add(o,mul(d,t));if(q.y>22&&d.y>=0)break;float g=q.y-gh(q.x,q.z);if(g<0){if(k==0)break;float a=pt,c=t;for(int j=0;j<7;j++){float m=.5f*(a+c);V u=add(o,mul(d,m));if(u.y-gh(u.x,u.z)<0)c=m;else a=m;}q=add(o,mul(d,c));h->t=c;float s=.25f+c*.0015f;h->n=nrm(v(gh(q.x-s,q.z)-gh(q.x+s,q.z),2*s,gh(q.x,q.z-s)-gh(q.x,q.z+s)));h->mat=1;h->id=0;f=1;if(any)return 1;break;}pt=t;t+=fmaxf(g*.55f,.03f+t*.004f);}
   if(d.y<0){float t=(WL-o.y)/d.y;if(t>1e-3f&&t<h->t){h->t=t;h->n=v(0,1,0);h->mat=4;h->id=0;f=1;if(any)return 1;}}}
@@ -78,7 +86,8 @@ V direct(V p,V n,unsigned*s){V out=v(0,0,0);V l=nrm(add(L,mul(v(rf(s)-.5f,rf(s)-
 V albedo(V p,V*n,H*h,float*em){*em=0;if(h->mat==1)return galb(p);if(h->mat==4)return v(.02f,.025f,.028f);return conc(p,n,h->id,h->mat==3||h->id==11||h->id==15,em);}
 V EMC;
 V light(V p,V n,unsigned*s,int depth){ // irradiance/pi
- V thr=v(1,1,1),out=v(0,0,0);for(int k=0;;k++){out=add(out,had(thr,direct(p,n,s)));V d=cosd(n,s);H h;if(!hit(p,d,1e5,&h,0)){out=add(out,had(thr,sky(d)));break;}if(h.mat==2)break;if(k>=depth){break;}
+ V thr=v(1,1,1),out=v(0,0,0);for(int k=0;;k++){out=add(out,had(thr,direct(p,n,s)));V d=cosd(n,s);H h;if(!hit(p,d,1e5,&h,0)){V K=sky(d);float g=fmaxf(0,dot(d,v(-.80f,.44f,-.41f)));g*=g;g*=g;K=mul(K,NIGHT?.10f+12.6f*g*g:.22f+8.8f*g*g); // the sky is brightest high on the left, behind the viewer: this is what models the shaded wall
+   out=add(out,had(thr,K));break;}if(h.mat==2)break;if(k>=depth){break;}
   V q=add(p,mul(d,h.t)),m=h.n;float e;V a=albedo(q,&m,&h,&e);thr=had(thr,a);p=add(q,mul(h.n,.05f));n=m;}
  return out;}
 V EYE;

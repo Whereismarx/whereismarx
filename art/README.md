@@ -9,3 +9,4 @@ scene.c is the place and its light, by day also the sunbeam in the air; grade.py
 stars, the meteors and the thinning of the grass into the page are drawn by src/components/Scene.astro.
 shapes.py prints the outlines of the great masses that src/components/Scene.astro draws until the pictures have arrived.
 `wide` and `tall` are two compositions: see sceneB() in scene.c.
+The slabs that hang on the near pier are slabs() in scene.c: their widths, depths and the slope their feet are cut on.
