@@ -82,6 +82,7 @@ const components = {
         description: 'Chart: a diagram on a white background; it is recoloured to sit quietly in night mode. Photo: shown exactly as it is.',
         options: [
           { label: 'Chart / diagram 图表', value: 'chart' },
+          { label: 'Finished chart, colours kept 成品图表（保留原色）', value: 'sheet' },
           { label: 'Photo 照片', value: 'photo' },
         ],
         defaultValue: 'chart',

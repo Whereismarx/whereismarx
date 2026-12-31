@@ -126,14 +126,16 @@ export function renderBody(doc: Node, lang: Lang, footnotes = false): Rendered {
     const img = (s: string, more = {}) => new Tag('img', { src: s, alt: alt || caption || '', loading: 'lazy', decoding: 'async', ...sizeOf(s), ...more });
     // a chart drawn twice, name.png for day and name-night.png for night, shows the one that fits; others are recoloured by the page
     const dark = src.replace(/(\.\w+)$/, '-night$1');
-    const duo = tone !== 'photo' && dark !== src && existsSync('public' + decodeURI(dark));
-    const kids: RenderableTreeNode[] = duo ? [img(src, { class: 'd' }), img(dark, { class: 'n' })] : [img(src)];
+    const duo = tone === 'chart' && dark !== src && existsSync('public' + decodeURI(dark));
+    const kids: RenderableTreeNode[] = tone === 'sheet' ? [new Tag('div', { class: 'on' }, [img(src)])] : duo ? [img(src, { class: 'd' }), img(dark, { class: 'n' })] : [img(src)];
     // a figure without a caption (e.g. a cover picture) is shown without a number
     if (caption) {
-      const no = ++fN;
-      kids.push(new Tag('figcaption', {}, [new Tag('span', { class: 'lab' }, [lang === 'zh' ? '图 ' + no : 'Fig. ' + no]), caption]));
+      // an essay that numbers its own figures (2a, 2b …) writes the number at the head of the caption
+      const own = caption.match(/^(?:Figure|Fig\.?|图)\s*(\d+[a-z]?)[.。:：]?\s+/);
+      const no = own ? own[1] : ++fN;
+      kids.push(new Tag('figcaption', {}, [new Tag('span', { class: 'lab' }, [(lang === 'zh' ? '图 ' : 'Fig. ') + no]), own ? caption.slice(own[0].length) : caption]));
     }
-    return new Tag('figure', { class: 'zoom ' + (size === 'small' ? 'side' : 'full') + (tone === 'photo' ? ' photo' : duo ? ' duo' : ' chart'), tabindex: '0' }, kids);
+    return new Tag('figure', { class: 'zoom ' + (size === 'small' ? 'side' : 'full') + (tone === 'photo' ? ' photo' : tone === 'sheet' ? ' sheet' : duo ? ' duo' : ' chart'), tabindex: '0' }, kids);
   };
 
   const config: Config = {
